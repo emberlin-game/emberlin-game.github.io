@@ -3,11 +3,11 @@ const GR=['D','C','B','A','S','SS'];
 const SPEC={
   // sk: 고유 기술 2개 (c = 엠버 게이지 소모량. 효과가 클수록 많이 쓴다)
   // ss: 1레벨 SS급 초기치 [체력,공격,방어,속도] / gr: SS급 성장률 (총성장률 = 체력/4+공격+방어+속도)
-  rat:{n:'들쥐',el:'무',ss:[25,6,4,6],gr:[5.2,1.3,.9,2],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
+  rat:{n:'들쥐',el:'무',ss:[25,6,4,6],gr:[7,1.15,.8,1.8],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
     sk:[{n:'갉아먹기',t:'gnaw',p:.8,c:1},{n:'재빨리 숨기',t:'hide',c:2}]},
   turtle:{n:'이끼거북',el:'숲',ss:[45,6,10,3],gr:[9.2,1.5,2.5,.7],note:'등껍질 틈의 결정이 자라면 숲의 수호신이 된다고 전해진다.',
     sk:[{n:'이끼 회복',t:'heal',p:.18,c:3},{n:'등껍질 박치기',t:'hit',p:1.3,c:2,fx:'leaf'}]},
-  snake:{n:'번개독사',el:'번개',ss:[33,10,5,7],gr:[6,2.3,1,2.2],note:'폭풍이 치는 밤, 그을린 땅에서만 알을 깬다.',
+  snake:{n:'번개독사',el:'번개',ss:[33,10,5,7],gr:[7.2,2.15,.95,2.1],note:'폭풍이 치는 밤, 그을린 땅에서만 알을 깬다.',
     sk:[{n:'맹독 물기',t:'poison',p:.6,c:2},{n:'번개 송곳니',t:'hit',p:1.5,c:3,fx:'bolt'}]}
 };
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
@@ -20,6 +20,7 @@ const skD=(s,long)=>({hit:long?`공격력의 ${s.p}배 피해`:`${s.p}배 공격
 const egOf=s=>SPEC[s].eg||RULE.eg;
 const tier=c=>c>=RULE.midC?'중급':'초급',ecB=c=>`<i class="ec${c>=RULE.midC?' mid':''}">${c}</i>`; // 기술 등급과 소모량 표시
 const RULE={
+  hpMin:6.5,                                       // 모든 엠버린의 체력 성장은 이 값을 넘는다. 모자라면 총성장률은 그대로 두고 공방속에서 옮겨 온다
   lowD:.35, lowN:2, psnD:.08, psnN:3, psnB:.3,    // 방어 낮춤: 세기와 턴 / 독: 턴마다 최대 체력의 비율과 턴. 우두머리는 체력이 높으니 비율 대신 건 엠버린 공격력의 psnB배
   reCost:[500,1000,2000,4000,8000],               // 다시 태어나기(초기치·성장률 다시 뽑기) 값 (한 마리에 5번)
   bookR:{i:1000, g:3000},                         // 카드북에서 초기 / 성장 급수 D~SS를 모두 채웠을 때 받는 인연 포인트
@@ -64,7 +65,7 @@ function elem(a,b){if(a==b)return 1;const la=LIGHT.includes(a),lb=LIGHT.includes
 const els=s=>SPEC[s].el2?[SPEC[s].el,SPEC[s].el2]:[SPEC[s].el];
 function elemS(a,b){let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
 // 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
-Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[205,30,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}]}});
+Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[215,30,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}]}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
@@ -80,7 +81,7 @@ function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]
 let uid=Date.now();
 function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:RULE.initP),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG:RULE.growP[GR[g]]),T=tot(S.gr),
     bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T-rnd(.10,.02):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
-  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;
+  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포인트로 더한 값
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>stat(m,i)-evAdd(m,i); // stat0: 추가분을 뺀 타고난 능력치. SS와 비교할 때 쓴다
@@ -88,7 +89,7 @@ const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>s
 const ssStat=(m,i)=>Math.floor((SPEC[m.s].ss[i]+SPEC[m.s].gr[i]*(m.lv-1))+1e-6);
 const maxHp=m=>stat(m,0);
 // nd: 정해진 성장에서 벗어난 만큼. 운은 레벨마다 있지만 멀리 가면 되돌아온다
-function levelUp(m){const b=maxHp(m),D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});if(m.hp>0)m.hp+=maxHp(m)-b}
+function levelUp(m){const b=maxHp(m),D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,!i&&m.g[0]>RULE.hpMin?m.c0[0]+(RULE.hpMin+.01)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});if(m.hp>0)m.hp+=maxHp(m)-b}
 // 지금까지 실제로 오른 수치의 평균
 function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:clamp(5-Math.round((tot(SPEC[m.s].gr)-t)/RULE.gap),0,5),sure:m.lv>=RULE.knowLv}}
 const isWild=m=>m.cl>1;
