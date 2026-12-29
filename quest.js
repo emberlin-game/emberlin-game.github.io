@@ -30,7 +30,7 @@ const QS=[
  {id:'grass',n:'높은 풀숲에서 3번 이기기',need:3,ring:10,go:()=>huntTab(),h:huntH('grass'),ok:q=>q.c>=3,
   t:()=>`${imgs('turtle1','snake1')}<p>Lv.5 거북과 독사가 나와요.<br>팀 <b>Lv.6</b>이면 넉넉해요.</p>`,how:'<b>사냥</b> → 높은 풀숲 <b>가기</b>'},
  {id:'auto',n:'자동 포획 켜 두기',need:1,gold:200,ring:10,keep:1,go:()=>{F.seal=0;sealTab()},h:()=>G.d.auto.on?'':!SH.open?'#nSeal':inS('포획')?(F.seal?'#sbx [data-a="hunt"]':'.cg>button'):'',ok:()=>G.d.auto.on&&SPOT[G.d.auto.k].one&&!G.task,
-  t:()=>`<p><b>끝없이 잡아서 SS급을 키워 봐요!</b></p><table class="qt"><tr><th>남길 급수</th><td>처음엔 <b>전부</b> 추천</td></tr><tr><th>게임을 꺼도</th><td>${RULE.offMaxH}시간까지 절반 속도로 사냥</td></tr></table>`,how:'<b>포획</b> → 엠버린 → <b>잡으러 가기</b>'}];
+  t:()=>`<p><b>끝없이 잡아서 SS급을 키워 봐요!</b></p><table class="qt"><tr><th>남길 급수</th><td>처음엔 <b>전부</b><br>오래 켜둘 땐 <b>A급 이상</b></td></tr><tr><th>게임을 꺼도</th><td>${RULE.offMaxH}시간까지 절반 속도로 사냥</td></tr></table>`,how:'<b>포획</b> → 엠버린 → <b>잡으러 가기</b>'}];
 const QL=()=>human()?[...QS,...CH1]:QS;
 const qNo=()=>{const i=Q.s.i,q=Q.cur();return q.ch?[`${q.ch}장`,i-QS.length+1,CH1.length]:['퀘스트',i+1,QS.length]};
 const Q={get s(){return G.d.q||(G.d.q=G.party().length>2&&topLv()>=10?{i:QS.length,c:0,s:1}:{i:0,c:0,s:0})},cur(){return QL()[Q.s.i]},is(id){const q=Q.cur();return!!q&&q.id==id}};
