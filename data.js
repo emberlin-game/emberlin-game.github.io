@@ -18,7 +18,7 @@ const RULE={
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoBonus:1.1,
   encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
-  lv1Rate:.35, lv1Solo:.6, scRate:.7, scSolo:.95, // sc: 향수를 뿌렸을 때
+  lv1Rate:.035, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
   rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foes:5,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~5). 맵에 foes가 있으면 그 값을 따른다
@@ -76,8 +76,8 @@ function gainXp(m,foes){m.xp+=xpOf(m,foes);let u=0;while(m.lv<RULE.maxLv&&m.xp>=
 const goldOf=f=>f.reduce((a,m)=>a+3+m.lv,0);
 // 사냥 장소 (x, y는 그림 좌표)
 const SPOT={
-  snake:{n:'그을린 땅',x:1400,y:1120,r:150,s:'snake',lv:[2,3],one:1},
-  turtle:{n:'이끼 연못',x:640,y:1140,r:140,s:'turtle',lv:[2,3],one:1},
+  snake:{n:'그을린 땅',x:1400,y:1120,r:150,s:'snake',lv:[2,3],one:1,l1:[.35,.6]},
+  turtle:{n:'이끼 연못',x:640,y:1140,r:140,s:'turtle',lv:[2,3],one:1,l1:[.35,.6]},
   rat:{n:'들쥐 굴',x:960,y:1560,r:190,s:'rat',lv:[2,3]},
   grass:{n:'높은 풀숲',x:960,y:600,r:230,lv:[5,5]},
   mid:{n:'앞마당',lv:[2,4]}
@@ -86,7 +86,7 @@ const SPOT={
 //   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
 const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}]};
 const spotAt=(x,y)=>{for(const k of['snake','turtle'])if(Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330?'rat':y<730?'grass':'mid'};
-function wildGroup(k,n){const S=SPOT[k],a=[];if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick(['turtle','snake']),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<(n==1?(sc?RULE.scSolo:RULE.lv1Solo):sc?RULE.scRate:RULE.lv1Rate))a[0]=newMon(S.s,1);return a}
+function wildGroup(k,n){const S=SPOT[k],a=[];if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick(['turtle','snake']),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<Math.min(.95,(S.l1?S.l1[n==1?1:0]:RULE.lv1Rate)*(sc?2:1)))a[0]=newMon(S.s,1);return a}
 
 // ── 글씨체: t는 제목, b는 본문 (Google Fonts) ──
 const FONTS={
