@@ -28,6 +28,8 @@ const RULE={
   knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoBonus:1.1,
   encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
   lv1Rate:.035, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
+  rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
+  rareG:[0,.15,.50,.27,.06,.02],                  // 희귀 색 Lv.1의 성장 급수 확률
   rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foes:5,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~5). 맵에 foes가 있으면 그 값을 따른다
@@ -65,9 +67,9 @@ function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]
   while(r>.01){if(r>=1&&Math.random()<.5){const i=ri(1,3);if(a[i]>1){a[i]--;r--;continue}}a[0]-=2;r-=.5}
   for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
 let uid=Date.now();
-function newMon(s,lv,ig,gg){const S=SPEC[s],g=lv>1?roll([.5,.5]):ig??roll(RULE.initP),i0=rollInit(s,g),q=gg??roll(RULE.growP[GR[g]]),T=tot(S.gr),
+function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:RULE.initP),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG:RULE.growP[GR[g]]),T=tot(S.gr),
     t=lv>1?T-RULE.wildGap+rnd(.15,-.15):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
-  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:Math.random()<RULE.rare};
+  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]*(m.ev?RULE.evoBonus:1)+1e-6));
 // 같은 레벨까지 평균대로 자란 SS급의 능력치
