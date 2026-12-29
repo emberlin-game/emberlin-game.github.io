@@ -17,7 +17,7 @@ const RULE={
   gap:.4, wildGap:2.6,                             // 급수 사이 성장률 간격 / 야생(2레벨 이상)은 SS보다 2.6 낮음
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoBonus:1.1,
-  encField:.035, encWalkZone:.08, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
+  encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
   lv1Rate:.35, lv1Solo:.6, rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foes:5,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~5). 맵에 foes가 있으면 그 값을 따른다
