@@ -31,7 +31,7 @@ const RULE={
   rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foes:5,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~5). 맵에 foes가 있으면 그 값을 따른다
-  cardCost:8, bag:60, wh:200, offRate:.5, offMaxH:12, offSec:13
+  cardCost:8, bag:20, wh:200, offRate:.5, offMaxH:12, offSec:13
 };
 // 그림 안에서 움직이는 관절: [x,y,범위,위상,가로폭,세로폭], 5번째는 꼬리
 const J={
