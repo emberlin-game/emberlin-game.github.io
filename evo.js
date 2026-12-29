@@ -21,7 +21,7 @@ function evoScene(m,from,to,auto){return new Promise(res=>{
     const pil=after?Math.max(0,1-u*1.3):Math.max(0,(t-T1)/(T2-T1));if(pil){const W2=R*(.25+pil*.95);const q=g.createLinearGradient(cx-W2,0,cx+W2,0);q.addColorStop(0,S.c[1]+'00');q.addColorStop(.3,S.c[1]+'99');q.addColorStop(.5,'#ffffffee');q.addColorStop(.7,S.c[1]+'99');q.addColorStop(1,S.c[1]+'00');g.globalAlpha=pil*.85;g.fillStyle=q;g.fillRect(cx-W2,-20,W2*2,cy+R+20);g.globalAlpha=1}
     // 입자 만들기
     if(!after&&!calm)for(let i=0;i<(t<T1?3:5);i++){const a=r()*6.283,q=R*(1.7+r());part(cx+Math.cos(a)*q,cy+Math.sin(a)*q,-Math.cos(a)*q*1.1-Math.sin(a)*q*.9,-Math.sin(a)*q*1.1+Math.cos(a)*q*.9,.85,3+r()*5)}
-    if(after&&!boom){boom=true;sfx('boom');$('evt').classList.add('on');if(!calm)for(let i=0;i<170;i++){const a=r()*6.283,v=120+r()*620;part(cx,cy,Math.cos(a)*v,Math.sin(a)*v-80,.9+r()*1.5,4+r()*9)}if(auto)setTimeout(end,3800)}
+    if(after&&!boom){boom=true;sfx('boom');vox({...m,ev:1},'cry',{at:.7,v:1.1});$('evt').classList.add('on');if(!calm)for(let i=0;i<170;i++){const a=r()*6.283,v=120+r()*620;part(cx,cy,Math.cos(a)*v,Math.sin(a)*v-80,.9+r()*1.5,4+r()*9)}if(auto)setTimeout(end,3800)}
     if(after&&!calm&&r()<.5)part(cx+(r()-.5)*w,-10,(r()-.5)*40,90+r()*90,3,3+r()*6);
     // 엠버린
     if(!after){const k=Math.min(1,t/T1);if(t<T1){draw(A,.62+.03*Math.sin(t*14)*k,1,m.rare);draw(wa,.62+.03*Math.sin(t*14)*k,k*.95)}else{const q=(t-T1)/(T2-T1),b=.5-.5*Math.cos((t-T1)*Math.PI*2.4),s=.62+q*.34;draw(wa,s,1-b*Math.min(1,q*1.6));draw(wz,s,b*Math.min(1,q*1.6))}}

@@ -18,7 +18,7 @@ async function boarScene(){if(G.busy||B.on)return;if(c1()>0||!Q.is('boar'))retur
   await chat([[ME,'바우야, 나야. …나를 못 알아보는구나.'],['','덩굴이 바우의 뿔을 더 세게 조인다. 붉은 눈이 이쪽을 노려본다.'],[ME,'조금만 참아. 내가 꼭 풀어 줄게!']]);
   G.busy=1;heal();const r=await battle([makeBoar()],{auto:true});await settle(r);G.busy=0;G.rest=performance.now()+600;
   if(!r.win){heal();if(r.lost)setPos('town',1240,930);G.save();hud();await chat(r.lost?[['촌장 마루','다친 데는 없고? 국 끓여 놨다. 바우도 분명 널 기다릴 게다.'],[ME,'레벨을 조금 더 올리고, 이끼거북을 앞줄에 세워 보자.']]:[[ME,'일단 물러나자. 다시 올게, 바우야.']]);return}
-  G.d.c1=1;heal();G.save();sfx('boom');
+  G.d.c1=1;heal();G.save();sfx('boom');vox({s:'boar'},'cry',{r:1.2,v:.7,at:1.2});
   await chat([['','뿔에 감긴 덩굴이 툭, 하고 끊어졌다. 붉은빛이 눈에서 천천히 걷힌다.'],['바우','…꿀? 꾸울!'],[ME,'그래, 나야! 이제 집에 가자, 바우.']]);
   G.busy=1;sfx('evo');await scene({img:'handle',t:'나무 자루를 얻었다',s:'바우가 파헤친 자리에 묻혀 있었다.<br>아주 오래된 것 같은데 하나도 썩지 않았다.'});G.busy=0;G.save()}
 async function maruScene(){if(G.busy||B.on)return;if(!Q.is('maru')){TQ=[];talkShow(['촌장 마루',c1()>=3?'바우 녀석, 오늘 아침에도 코를 어찌나 골던지. 허허.':c1()?'잘 데려왔다. 정말 잘했어.':'바우가 없으니 아침이 너무 조용하구나.']);TT=setTimeout(talkNext,5000);return}

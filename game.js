@@ -7,8 +7,23 @@ const G={d:fresh(),map:'town',p:{x:965,y:1240,lx:930,ly:1250,dir:1,ldir:1,path:[
   save(){if(!G.d.mons.length)return;G.d.t=Date.now();G.d.map=G.map;G.d.x=G.p.x;G.d.y=G.p.y;try{localStorage.setItem(KEY,JSON.stringify(G.d))}catch(e){}}};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v!==SAVEV){localStorage.setItem(KEY+'-old',JSON.stringify(s));localStorage.removeItem(KEY);return false}if(s&&s.mons&&s.mons.length&&s.hero){const f=fresh();G.d={...f,...s,auto:{...f.auto,...s.auto}};if(!G.d.auto.set)G.d.auto.min=0;return true}}catch(e){}return false}
 // 소리
-let AC;addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||webkitAudioContext);AC.resume()}catch(e){}});
-function sfx(k){if(!AC||!G.d.snd||document.hidden)return;const S={hit:[[190,70,.09,'square',.05]],big:[[240,45,.2,'sawtooth',.08]],throw:[[420,900,.18,'triangle',.05]],seal:[[520,520,.1,'triangle',.07],[780,780,.12,'triangle',.07,.1],[1040,1040,.25,'triangle',.07,.2]],heal:[[500,900,.3,'sine',.06]],up:[[660,660,.1,'triangle',.06],[990,990,.2,'triangle',.06,.1]],charge:[[90,520,3.4,'sawtooth',.035],[180,1040,3.4,'triangle',.05]],boom:[[160,32,1.1,'sawtooth',.13],[784,784,.5,'triangle',.07,.15],[988,988,.5,'triangle',.07,.3],[1175,1175,.9,'triangle',.08,.45]],evo:[[220,880,1.4,'triangle',.07],[1040,1320,.6,'triangle',.07,1.5]]}[k];for(const[a,b,d,w,v,o=0]of S){const t=AC.currentTime+o,n=AC.createOscillator(),g=AC.createGain();n.type=w;n.frequency.setValueAtTime(a,t);n.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(g).connect(AC.destination);n.start(t);n.stop(t+d)}}
+// 녹음 파일(sound.js)을 처음 화면을 누를 때 풀어 두고, 부를 때마다 높낮이를 조금씩 바꿔 낸다
+let AC,OUT;const BUF={},SLAST={};let CRY=null;
+addEventListener('pointerdown',()=>{try{if(!AC){AC=new(window.AudioContext||webkitAudioContext);const c=AC.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.004;c.release.value=.18;const z=AC.createGain();z.gain.value=.78;OUT=AC.createGain();OUT.gain.value=.8;OUT.connect(c).connect(z).connect(AC.destination);window.SNDOUT=z;
+  for(const k in SND){const b=atob(SND[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);AC.decodeAudioData(a.buffer,x=>{BUF[k]=x},()=>{})}}if(AC.state!='running')AC.resume()}catch(e){}});
+// v 크기, r 빠르기(낮을수록 굵은 소리), at 몇 초 뒤, len 최대 길이, cry 울음(한 번에 하나만)
+function play(k,{v=1,r=1,at=0,len=0,cry=0,j=.06}={}){if(!AC||!BUF[k]||!G.d.snd||document.hidden)return;const now=AC.currentTime,t=now+at;if(t-(SLAST[k]??-9)<.06)return;SLAST[k]=t;
+  const n=AC.createBufferSource(),g=AC.createGain();n.buffer=BUF[k];n.playbackRate.value=r*(1+(Math.random()*2-1)*j);g.gain.setValueAtTime(v,t);n.connect(g).connect(OUT);
+  if(cry){if(CRY&&CRY.end>t){CRY.g.gain.setTargetAtTime(0,t,.03);CRY.n.stop(t+.15)}CRY={n,g,end:t+BUF[k].duration/r}}
+  if(len&&len<BUF[k].duration/r)g.gain.setTargetAtTime(0,t+len*.6,len*.13);n.start(t);if(len)n.stop(t+len*1.3)}
+const SFX={hit:[['punch',{v:.7,r:1.1}]],big:[['punch',{v:1.05,r:.8}]],bite:[['bite',{v:.8}]],zap:[['zap',{v:.9}]],throw:[['throw',{v:.9}]],dodge:[['throw',{v:.5,r:1.6}]],seal:[['seal',{v:.95,j:0}]],heal:[['seal',{v:.6,r:.75,j:0}]],up:[['levelup',{v:.7,r:1.15,j:0,len:1.6}]],charge:[['charge',{v:.8,j:0}]],boom:[['punch',{v:1.2,r:.5}],['levelup',{v:1,at:.1,j:0}]],evo:[['levelup',{v:.9,j:0}]]};
+function sfx(k){for(const[n,o]of SFX[k]||[])play(n,o)}
+// 엠버린 목소리: 종족마다 다르고, 진화하면 굵어진다. 빠른 배속에서는 덜 운다
+const VDIE={rat:1.75,snake:1.4,turtle:.95,boar:.75};
+function vox(m,k,o={}){if(!SND[m.s+'_cry'])return;const q=m.ev?.77:1,v=(o.v||1)*(m.ev?1.15:1),r=(o.r||1)*q,s=B.on?B.spd:1;
+  if(k=='die')return play('death',{v:.75*v,r:(VDIE[m.s]||1.2)*(m.ev?.82:1),len:s>1?.8:1.3,cry:1});
+  if(k=='hurt'&&Math.random()>[0,.75,.4,0,.15][s]||k=='atk'&&s==4&&Math.random()>.5)return;
+  play(m.s+'_'+k,{v:(k=='hurt'?.8:1)*v,r,at:o.at||0,len:k=='cry'&&s>1?1.2/s+.3:0,cry:1})}
 const heal=()=>G.d.mons.forEach(m=>m.hp=maxHp(m));
 function setPos(map,x,y){G.map=map;const o=G.lead()&&G.lead().ev?104:54;Object.assign(G.p,{x,y,lx:x-o,ly:y-6,dir:1,ldir:1,up:false,path:[]});if(!free(MAPS[map],G.p.lx,G.p.ly)){G.p.lx=x-20;G.p.ly=y-14}hud()}
 function goTo(map,x,y,then){G.task={map,x,y,then};plan()}
