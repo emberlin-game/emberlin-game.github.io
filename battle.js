@@ -63,7 +63,7 @@ function sealCard(f,x,y,s,a,k){f.save();f.translate(x,y);f.rotate(a);const w=s,h
 const fx=(k,o)=>B.fx.push({k,t0:performance.now(),d:700,seed:Math.random()*1e6|0,...o});
 const mid=u=>({x:u.x,y:u.y-u.k*.45});
 const say=s=>$('bmsg').textContent=s,nm=u=>SPEC[u.m.s].n;
-function plate(u){const m=u.m,h=Math.max(0,m.hp);u.pl.className='pl'+(u.side&&m.lv==1?' one':'')+(m.rare?' rare':'')+(u.psn?' psn':'');u.pl.innerHTML=`<div class="n"><span>${SPEC[m.s].n}</span><span>Lv.${m.lv}</span></div><div class="hp"><u style="width:${h/u.mx*100}%;background:${h/u.mx<.3?'#e0633f':'#8ec63f'}"></u></div>`}
+function plate(u){const m=u.m,h=Math.max(0,m.hp);u.pl.className='pl'+(u.side&&m.lv==1?' one':'')+(m.rare?' rare':'')+(u.psn?' psn':'');u.pl.innerHTML=`<div class="n"><span>${SPEC[m.s].n}</span><span>Lv.${m.lv}</span></div><div class="hp"><u style="width:${h/u.mx*100}%;background:${h/u.mx<.3?'#e0633f':'#8ec63f'}"></u></div><div class="eg${u.eg>=RULE.egMax?' mx':''}"><u style="width:${u.eg/RULE.egMax*100}%"></u></div>`}
 const live=s=>B.u.filter(u=>u.side==s&&!u.dead&&!u.gone);
 // 공격과 방어의 비율로 정해지므로 어느 레벨에서든 비슷한 횟수로 승부가 난다
 // 진형 보너스를 더한 전투 능력치 (앞줄: 체력·방어, 뒷줄: 공격·속도)
@@ -75,22 +75,23 @@ async function hurt(u,n,o={}){n=Math.max(1,Math.round(n));u.m.hp-=n;if(o.soft)u.
 async function strike(a,d,p,kind,bite){const dx=(d.x-a.x)*.45,dy=(d.y-a.y)*.45;a.tox=(a.side?1:-1)*16;vox(a.m,'atk');moPlay(a,bite?'gnaw':kind=='bolt'?'bolt':a.m.s=='turtle'&&kind=='leaf'?'bash':'atk',p>1.3?1.15:1);await sleep(190);a.tox=dx;a.toy=dy;await sleep(190);
   if(d.dodge>0&&Math.random()<.7){d.dodge--;d.tox=d.side?46:-46;sfx('dodge');moPlay(d,'dodge');fx('num',{...mid(d),s:'회피',c:'#d8f0ff'});await sleep(200);d.tox=0;a.tox=a.toy=0;await sleep(240);return false}if(d.dodge>0)d.dodge--;
   const cr=Math.random()<.08;if(kind)fx(kind,mid(d));if(kind=='bolt')B.shake=8;await hurt(d,dmg(a,d,p)*rnd(1.1,.9)*(cr?1.5:1),{big:cr||p>1.3,c:cr?'#ffd84a':'#fff',snd:kind=='bolt'?'zap':kind=='psn'||bite||!kind&&a.m.s=='snake'?'bite':''});await sleep(110);a.tox=a.toy=0;await sleep(220);return true}
-function ai(a){const foes=live(a.side?0:1),S=SPEC[a.m.s].sk,rdy=i=>a.cd[i]<=0,find=t=>S.findIndex((s,i)=>s.t==t&&rdy(i));
-  let h=find('heal');if(h>=0&&live(a.side).some(u=>u.m.hp/u.mx<.55))return{k:'sk',i:h};
+function ai(a){const foes=live(a.side?0:1),S=SPEC[a.m.s].sk,rdy=i=>a.eg>=S[i].c,find=t=>S.findIndex((s,i)=>s.t==t&&rdy(i));
+  let h=find('heal');if(h>=0&&live(a.side).some(u=>u.m.hp/u.mx<.55))return{k:'sk',i:h};const save=h<0&&S.some(s=>s.t=='heal')&&live(a.side).some(u=>u.m.hp/u.mx<.55); /* 다친 동료가 있으면 회복할 만큼 모은다 */
   h=find('hide');if(h>=0&&!a.dodge&&a.m.hp/a.mx<.75)return{k:'sk',i:h};
-  const atk=(t,g)=>{const i=S.findIndex((s,i)=>rdy(i)&&['hit','poison','gnaw','all'].includes(s.t)&&(s.t!='gnaw'||!t.low)&&(s.t!='poison'||!t.psn));return i>=0&&(!g||Math.random()<.45)&&dmg(a,t,1)<t.m.hp?{k:'sk',i,t}:{k:'atk',t}};
+  const atk=(t,g)=>{const ok=S.map((s,i)=>i).filter(i=>['hit','poison','gnaw','all'].includes(S[i].t)&&(S[i].t!='gnaw'||!t.low)&&(S[i].t!='poison'||!t.psn));
+    /* 다음에 쓸 기술을 하나 정해 두고 게이지를 모은다 */if(!ok.includes(a.plan))a.plan=ok.length?pick(ok):-1;const i=a.plan;if(i>=0&&rdy(i)&&(!save||a.eg-S[i].c>=5)&&(!g||a.eg>=RULE.egMax||Math.random()<.6)&&dmg(a,t,1)<t.m.hp){a.plan=-1;return{k:'sk',i,t}}return{k:'atk',t}};
   if(a.side){let r=Math.random()*foes.reduce((s,u)=>s+(u.back?1:RULE.frontHit),0);return atk(foes.find(u=>(r-=u.back?1:RULE.frontHit)<0)||foes[0],1)}
   const want=foes.filter(B.want),oth=foes.filter(u=>!B.want(u));if(oth.length)return atk(oth.reduce((x,y)=>x.m.hp<y.m.hp?x:y));
   const t=want[0],p=find('poison');const ck=pickCard(t.m)||1;if(t.m.hp/t.mx<CARD[ck].at||qEasy(t)||dmg(a,t,1)*1.65>=t.m.hp)return{k:'cap',t,ck};return p>=0&&!t.psn?{k:'sk',i:p,t}:{k:'atk',t}}
 function choose(a){return new Promise(res=>{const S=SPEC[a.m.s].sk;B.act=a;B.wait=v=>{B.wait=null;B.act=null;$('acts').innerHTML='';res(v)};if(!B.sel||B.sel.dead||B.sel.gone)B.sel=live(1)[0];
-  const draw=B.cmd=()=>{if(!B.wait)return;const t=B.sel;$('who').textContent=`${nm(a)} 차례 · 대상: ${nm(t)} Lv.${t.m.lv}`;
-    const b=[['공격','기본 공격',{k:'atk'}],...S.map((s,i)=>[s.n,a.cd[i]>0?a.cd[i]+'턴 뒤':s.d,{k:'sk',i},a.cd[i]>0]),['방어','피해 절반',{k:'def'}],...[1,2,3].filter(k=>k==1||cardN(k)).map(k=>['봉인 '+Math.round(chance(t,k)*100)+'%',CARD[k].n+' '+cardN(k)+'장',{k:'cap',ck:k},SPEC[t.m.s].boss||cardN(k)<1||G.d.mons.length>=bagMax(),'go k'+k]),['도망','70%',{k:'run'}]];
+  const draw=B.cmd=()=>{if(!B.wait)return;const t=B.sel;$('who').textContent=`${nm(a)} 차례 · 엠버 ${a.eg}/${RULE.egMax} · 대상: ${nm(t)} Lv.${t.m.lv}`;
+    const b=[['공격','기본 공격',{k:'atk'}],...S.map((s,i)=>[`<i class="ec">${s.c}</i>${s.n}`,a.eg<s.c?`엠버 ${s.c-a.eg} 부족`:s.d,{k:'sk',i},a.eg<s.c]),['방어','피해 절반',{k:'def'}],...[1,2,3].filter(k=>k==1||cardN(k)).map(k=>['봉인 '+Math.round(chance(t,k)*100)+'%',CARD[k].n+' '+cardN(k)+'장',{k:'cap',ck:k},SPEC[t.m.s].boss||cardN(k)<1||G.d.mons.length>=bagMax(),'go k'+k]),['도망','70%',{k:'run'}]];
     $('acts').innerHTML=b.map((x,i)=>`<button data-i="${i}" class="${x[4]||''}" ${x[3]?'disabled':''}>${x[0]}<small>${x[1]}</small></button>`).join('');for(const e of $('acts').children)e.onclick=()=>B.wait&&B.wait({...b[e.dataset.i][2],t:B.sel})};draw()})}
 async function act(a,c){const n=nm(a);if(SPEC[a.m.s].boss&&!a.rage&&a.m.hp<a.mx*.5){a.rage=1;say('덩굴이 바우를 더 세게 조인다! 바우가 울부짖는다');fx('boom',mid(a));B.shake=14;vox(a.m,'cry',{v:1.2,r:.8});moPlay(a,'roar',1.4);await sleep(900)}if(c.k=='def'){a.def=true;moPlay(a,'guard');say(`${n}: 몸을 웅크렸다`);await sleep(450);return}
   if(c.k=='atk'){say(`${n}의 공격`);await strike(a,c.t,1);return}
   if(c.k=='cap')return capture(c.t,c.ck||1);
   if(c.k=='run'){say('도망치는 중…');await sleep(400);if(Math.random()<.7)B.fled=true;else{say('도망치지 못했다!');await sleep(500)}return}
-  const s=SPEC[a.m.s].sk[c.i];a.cd[c.i]=s.cd+1;say(`${n}의 ${s.n}!`);
+  const s=SPEC[a.m.s].sk[c.i];a.eg-=s.c;plate(a);say(`${n}의 ${s.n}!`);
   if(s.t=='all'){moPlay(a,'slam');a.toy=-a.k*.16;await sleep(330);a.toy=0;await sleep(150);B.shake=16;vox(a.m,'atk',{r:.85});for(const t of live(1-a.side)){fx('leaf',mid(t));await hurt(t,dmg(a,t,s.p)*rnd(1.1,.9)*(t.dodge>0?.4:1),{big:1});if(t.dodge>0)t.dodge--;await sleep(90)}return sleep(320)}
   if(s.t=='heal'){const t=live(a.side).reduce((x,y)=>x.m.hp/x.mx<y.m.hp/y.mx?x:y),h=Math.round(t.mx*s.p);t.m.hp=Math.min(t.mx,t.m.hp+h);fx('heal',mid(t));fx('num',{...mid(t),s:'+'+h,c:'#c6ea6b'});sfx('heal');moPlay(a,'cast');plate(t);return sleep(650)}
   if(s.t=='hide'){a.dodge=2;a.top=.55;moPlay(a,'hide');sfx('dodge');fx('leaf',mid(a));await sleep(500);a.top=1;return}
@@ -98,11 +99,11 @@ async function act(a,c){const n=nm(a);if(SPEC[a.m.s].boss&&!a.rage&&a.m.hp<a.mx*
 async function capture(t,ck=1){if(SPEC[t.m.s].boss){say('덩굴이 카드를 튕겨 냈다! 우두머리는 봉인할 수 없다');return sleep(800)}if(cardN(ck)<1){say('카드가 없다');return sleep(400)}useCard(ck);const p=chance(t,ck);say(`${CARD[ck].n}를 던졌다! (${Math.round(p*100)}%)`);const c=mid(t);sfx('throw');fx('card',{x:c.x,y:c.y,x0:B.w*.1,y0:B.h,d:1500,fly:.28});await sleep(430);t.fw=1;t.tsc=.08;t.toy=-t.k*.4;await sleep(1050);t.fw=0;
   if(Math.random()<p){t.gone=true;t.top=0;t.op=0;fx('star',c);sfx('seal');say(`${eul(nm(t))} 카드에 봉인했다!`);B.got.push(t.m);await sleep(650)}else{t.tsc=1;t.toy=0;say('봉인을 뿌리쳤다!');vox(t.m,'atk');moPlay(t,'roar');fx('num',{...c,s:'실패',c:'#f3e7c6'});await sleep(500)}}
 async function battle(foes,opt={}){const D=G.d;fixPos();B.on=true;B.fx=[];B.got=[];B.fled=false;B.sel=null;B.want=u=>opt.want?opt.want(u.m)&&pickCard(u.m)&&D.mons.length+B.got.length<bagMax():false;B.auto=!!opt.auto;$('plates').innerHTML='';
-  const mk=(m,side)=>{const pl=document.createElement('div');$('plates').append(pl);const u={m,side,cd:[0,0],ox:side?60:0,oy:0,tox:0,toy:0,fl:side?0:1,tfl:0,sc:side?1:.1,tsc:1,op:0,top:1,pl};u.back=side?!!FOE[foes.length][foes.indexOf(m)][2]:m.pos<3;u.mx=Math.round(us(u,0));m.hp=side?u.mx:Math.max(1,Math.round(m.hp/maxHp(m)*u.mx));plate(u);return u};
+  const mk=(m,side)=>{const pl=document.createElement('div');$('plates').append(pl);const u={m,side,eg:0,plan:-1,ox:side?60:0,oy:0,tox:0,toy:0,fl:side?0:1,tfl:0,sc:side?1:.1,tsc:1,op:0,top:1,pl};u.back=side?!!FOE[foes.length][foes.indexOf(m)][2]:m.pos<3;u.mx=Math.round(us(u,0));m.hp=side?u.mx:Math.max(1,Math.round(m.hp/maxHp(m)*u.mx));plate(u);return u};
   B.u=[...G.party().filter(m=>m.hp>0).map(m=>mk(m,0)),...foes.map(m=>mk(m,1))];B.w=0;$('battle').classList.remove('hide');$('hud').classList.add('hide');layout();ui();for(const u of live(0))fx('summon',{...mid(u),r:u.k,d:800});
   const one=foes.find(f=>f.lv==1),rare=foes.find(f=>f.rare);const boss=foes.find(f=>SPEC[f.s].boss);say(boss?`우두머리 ${SPEC[boss.s].n}!`:rare?'희귀 색 엠버린이다!':one?`Lv.1 ${SPEC[one.s].n} 출현!`:'야생 엠버린이 나타났다!');{const c=boss||rare||one||foes[0];vox(c,'cry',{at:.12});moPlay(B.u.find(u=>u.m==c),'roar',boss?1.4:1)}await sleep(rare?1300:850);
   while(live(0).length&&live(1).length&&!B.fled){const q=[...live(0),...live(1)].map(u=>[u,us(u,3)*rnd(1.1,.9)]).sort((a,b)=>b[1]-a[1]);
-    for(const[u]of q){if(u.dead||u.gone||B.fled||!live(0).length||!live(1).length)continue;u.def=false;u.cd=u.cd.map(c=>Math.max(0,c-1));if(u.low)u.low--;
+    for(const[u]of q){if(u.dead||u.gone||B.fled||!live(0).length||!live(1).length)continue;u.def=false;u.eg=Math.min(RULE.egMax,u.eg+RULE.eg);plate(u);if(u.low)u.low--;
       if(u.psn){u.psn--;fx('psn',mid(u));await hurt(u,u.mx*.08,{soft:true,c:'#d7a5f2'});await sleep(300)}
       if(!u.side&&!B.auto)$('who').textContent='';await act(u,u.side||B.auto?ai(u):await choose(u))}}
   const win=live(0).length>0&&!B.fled,beat=B.u.filter(u=>u.side&&(u.dead||u.gone)).map(u=>u.m),res={win,lost:!live(0).length,got:B.got,beat};if(win){say('승리!');for(const u of live(0))moPlay(u,'cheer');for(const u of live(0))fx('num',{x:mid(u).x,y:mid(u).y+u.k*.34,s:`+${xpOf(u.m,beat)} EXP`,c:'#ffe37a',xp:1,d:1500*Math.max(1,B.spd*.6)});await sleep(500+550*Math.max(1,B.spd*.6))}else if(res.lost){say('모두 카드로 돌아갔다…');await sleep(900)}

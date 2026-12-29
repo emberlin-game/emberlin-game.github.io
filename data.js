@@ -1,15 +1,17 @@
 // ── 수치와 규칙: 밸런스를 바꿀 때는 이 파일만 고치면 됩니다 ──
 const GR=['D','C','B','A','S','SS'];
 const SPEC={
+  // sk: 고유 기술 2개 (c = 엠버 게이지 소모량. 효과가 클수록 많이 쓴다)
   // ss: 1레벨 SS급 초기치 [체력,공격,방어,속도] / gr: SS급 성장률 (총성장률 = 체력/4+공격+방어+속도)
   rat:{n:'들쥐',el:'무',ss:[25,6,4,6],gr:[5.2,1.3,.9,2],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
-    sk:[{n:'갉아먹기',d:'방어 낮춤',t:'gnaw',p:.8,cd:2},{n:'재빨리 숨기',d:'2번 회피',t:'hide',cd:4}]},
+    sk:[{n:'갉아먹기',d:'방어 낮춤',t:'gnaw',p:.8,c:2},{n:'재빨리 숨기',d:'2번 회피',t:'hide',c:3}]},
   turtle:{n:'이끼거북',el:'숲',ss:[45,6,10,3],gr:[9.2,1.5,2.5,.7],note:'등껍질 틈의 결정이 자라면 숲의 수호신이 된다고 전해진다.',
-    sk:[{n:'이끼 회복',d:'아군 회복',t:'heal',p:.28,cd:3},{n:'등껍질 박치기',d:'강한 공격',t:'hit',p:1.5,cd:2,fx:'leaf'}]},
+    sk:[{n:'이끼 회복',d:'아군 회복',t:'heal',p:.28,c:5},{n:'등껍질 박치기',d:'강한 공격',t:'hit',p:1.5,c:3,fx:'leaf'}]},
   snake:{n:'번개독사',el:'번개',ss:[33,10,5,7],gr:[6,2.3,1,2.2],note:'폭풍이 치는 밤, 그을린 땅에서만 알을 깬다.',
-    sk:[{n:'맹독 물기',d:'3턴 중독',t:'poison',p:.6,cd:3},{n:'번개 송곳니',d:'강한 공격',t:'hit',p:1.5,cd:2,fx:'bolt'}]}
+    sk:[{n:'맹독 물기',d:'3턴 중독',t:'poison',p:.6,c:3},{n:'번개 송곳니',d:'아주 강한 공격',t:'hit',p:1.7,c:4,fx:'bolt'}]}
 };
 const RULE={
+  eg:2, egMax:10,                                 // 엠버 게이지: 턴마다 쌓이는 양과 한계. 기술의 c가 소모량
   initP:[.2375,.55,.20,.01,.002,.0005],           // 1레벨 초기 급수 확률 D C B A S SS
   growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
     D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
@@ -43,7 +45,7 @@ function elem(a,b){if(a==b)return 1;const la=LIGHT.includes(a),lb=LIGHT.includes
 const els=s=>SPEC[s].el2?[SPEC[s].el,SPEC[s].el2]:[SPEC[s].el];
 function elemS(a,b){let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
 // 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
-Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[315,30,25,15],sk:[{n:'덩굴 돌진',d:'강한 공격',t:'hit',p:1.45,cd:3,fx:'leaf'},{n:'땅 울리기',d:'모두 공격',t:'all',p:.62,cd:4}]}});
+Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[285,30,25,15],sk:[{n:'덩굴 돌진',d:'강한 공격',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',d:'모두 공격',t:'all',p:.62,c:6}]}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
