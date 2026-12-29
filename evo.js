@@ -3,7 +3,7 @@ const EVO={rat:{c:['#fff3c4','#ffd84a','#e0a33a'],k:'spark'},turtle:{c:['#e6ffb0
 function white(img,col){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c}
 function evoScene(m,from,to,auto){return new Promise(res=>{
   const e=$('scene'),S=EVO[m.s],A=IMG[from],Z=IMG[to],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T1=1.5,T2=3.6;
-  e.innerHTML=`<canvas id="evc"></canvas><div id="evt"><h2>${iga(SPEC[m.s].n)}<br>성체로 진화했다!</h2><p>모든 능력치가 10% 강해졌어요</p></div>`;e.classList.remove('hide');
+  e.innerHTML=`<canvas id="evc"></canvas><div id="evt"><h2>${iga(SPEC[m.s].n)}<br>성체로 진화했다!</h2><p>성체 특기를 하나 고를 수 있어요</p></div>`;e.classList.remove('hide');
   const c=$('evc'),g=c.getContext('2d'),d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight,cx=w/2,cy=h*.42,R=Math.min(w*.4,h*.24);c.width=w*d;c.height=h*d;
   const wa=white(A,'#fffbe8'),wz=white(Z,'#fffbe8'),P=[],r=rng(m.id%1e6|0);let t0=performance.now()-(calm?T2*1000:0),boom=false,over=false,last=t0;
   const draw=(img,s,al=1,hue)=>{const q=s*R*2/Math.max(img.width,img.height),W2=img.width*q,H2=img.height*q;g.globalAlpha=al;if(hue)g.filter='hue-rotate(150deg)';g.drawImage(img,cx-W2/2,cy+R*.95-H2,W2,H2);g.filter='none';g.globalAlpha=1};

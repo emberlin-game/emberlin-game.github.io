@@ -1,0 +1,4 @@
+// ── 진화 특기: 성체가 되면 능력치 하나를 골라 5% 올린다 (한 번 고르면 바꿀 수 없다. 다시 태어나면 새로) ──
+const evoGain=(m,i)=>Math.floor(m.st[i]*RULE.evoBonus+1e-6)-Math.floor(m.st[i]+1e-6);
+function evoBox(m){if(!evoWait(m))return'';return`<div class="evb"><b>성체 특기를 골라 주세요</b><span class="mut">하나만 +${Math.round((RULE.evoBonus-1)*100)}% · 바꿀 수 없어요</span><div class="evg">${STN.map((n,i)=>`<button class="${F.ep==m.id+':'+i?'go':''}" data-a="evp" data-v="${m.id}:${i}">${F.ep==m.id+':'+i?`${n}, 확실한가요?`:n}<small>+${evoGain(m,i)}</small></button>`).join('')}</div></div>`}
+Object.assign(A,{evp(v){const[id,i]=v.split(':').map(Number),m=G.mon(id);if(!m||!evoWait(m))return;if(F.ep!=v){F.ep=v;return redraw(()=>detail(m))}F.ep=0;const r=m.hp/maxHp(m);m.evp=i;m.hp=Math.round(maxHp(m)*r);sfx('evo');toast(`${SPEC[m.s].n}: ${STN[i]} +${Math.round((RULE.evoBonus-1)*100)}%!`);redraw(()=>detail(m))}});
