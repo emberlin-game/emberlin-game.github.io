@@ -9,6 +9,11 @@ const RIG={
   turtle1:{n:[.66,.55],d:[.85,-.5],r:[.09,.22],paw:[.9,.82,.15],px:.15},
   turtle2:{n:[.62,.6],d:[.75,-.66],r:[.1,.25],paw:[.87,.85,.15],px:.18},
   boar1:{n:[.62,.55],d:[.9,-.43],r:[.07,.19],paw:[.82,.86,.14],px:.12}};
+// 걷는 다리 [x, 위쪽 끝 y, 반너비, 박자]: 대각선 다리가 함께 움직인다
+const PI=Math.PI,LEG={
+  rat1:[[.38,.86,.09,0],[.6,.86,.07,PI],[.82,.78,.08,PI],[-9,0,.1,0]],rat2:[[.17,.7,.09,0],[.49,.72,.07,PI],[.64,.74,.09,PI],[.92,.72,.09,0]],
+  turtle1:[[.13,.64,.1,0],[-9,0,.1,0],[.44,.66,.135,PI],[.89,.62,.12,PI]],turtle2:[[.14,.7,.1,0],[-9,0,.1,0],[.39,.7,.125,PI],[.87,.68,.125,PI]],
+  boar1:[[.1,.7,.08,0],[.33,.72,.07,PI],[.48,.7,.09,PI],[.79,.7,.1,0]]},NOLEG=[-9,0,.1,0,-9,0,.1,0,-9,0,.1,0,-9,0,.1,0];
 const PK=['x','y','b','sq','sh','h','hx','hy','pw','ph'],REST={x:0,y:0,b:0,sq:1,sh:0,h:0,hx:0,hy:0,pw:0,ph:0};
 // [시점 0~1, 자세] — .53이 상대에게 닿는 순간
 const MO={
@@ -46,6 +51,15 @@ function moPlay(u,k,a=1){if(!u.dead||k=='die')u.mo={k,a,t0:performance.now(),d:M
 function poseAt(s,k,q,a=1){const L=moOf(s,k);if(q>=1&&k!='die')return REST;q=clamp(q,0,1);let i=1;while(i<L.length-1&&L[i][0]<q)i++;const[A,p]=L[i-1],[Z,z]=L[i];let e=clamp((q-A)/(Z-A),0,1);e=Z>.5&&Z<.56?e*e:e*e*(3-2*e);
   const o={};for(const c of PK){const r=REST[c],f=p[c]??r,t=z[c]??r;o[c]=r+(f+(t-f)*e-r)*a}return o}
 function poseOf(u,now,spd=1){const m=u.mo;if(!m)return REST;const q=(now-m.t0)*spd/m.d;m.q=q;if(q>=1&&m.k!='die'){u.mo=null;return REST}return poseAt(u.m.s,m.k,q,m.a)}
-function setPose(fk,p,asp){const gl=GL.gl,L=GL.L,R=RIG[fk]||RIG.rat1,c=R.cut||[2,2];gl.uniform4f(L.N,...R.n,...R.d);gl.uniform4f(L.D,R.r[0],R.r[1],R.xl??-1,asp);gl.uniform2f(L.C,...c);gl.uniform3f(L.E,p.h,p.hx,p.hy);gl.uniform3f(L.G,...R.paw);gl.uniform2f(L.Y,p.pw,p.ph);gl.uniform3f(L.M,p.b,p.sh,R.px)}
+function setPose(fk,p,asp){const gl=GL.gl,L=GL.L,R=RIG[fk]||RIG.rat1,c=R.cut||[2,2];gl.uniform4f(L.N,...R.n,...R.d);gl.uniform4f(L.D,R.r[0],R.r[1],R.xl??-1,asp);gl.uniform2f(L.C,...c);gl.uniform3f(L.E,p.h,p.hx,p.hy);gl.uniform3f(L.G,...R.paw);gl.uniform2f(L.Y,p.pw,p.ph);gl.uniform3f(L.M,p.b,p.sh,R.px);gl.uniform3f(L.V,0,0,0)}
+// 필드에서 따라다니는 엠버린: 실제로 움직인 거리만큼 발을 굴린다
+const PET={x:0,y:0,ph:0,am:0,t:0};
+function drawPet(g,m,p,w,t){const k=form(m),im=IMG[k],h=w*im.height/im.width,tx=GL.ok&&tex(k),D=PET,d=Math.hypot(p.lx-D.x,p.ly-D.y),dt=Math.min(.1,Math.max(.001,t-D.t));D.x=p.lx;D.y=p.ly;D.t=t;
+  const v=d<90?d/dt:0;D.ph=(D.ph+Math.min(dt*21,(d<90?d:0)/w*7.5))%(PI*2);D.am+=((v>12?1:0)-D.am)*Math.min(1,dt*(v>12?14:7));if(!tx)return false;
+  const T=g.getTransform(),s=Math.hypot(T.a,T.b),W=Math.ceil(w*1.6*s),H=Math.ceil(h*1.45*s),gl=GL.gl,L=GL.L,o=gl.canvas;if(o.width<W||o.height<H){o.width=Math.max(o.width,W);o.height=Math.max(o.height,H)}
+  const a=D.am,sn=m.s=='snake',c=Math.cos(D.ph*2),ph=t*(m.s=='turtle'?1.9:2.7),bob={rat:.05,turtle:.008,snake:0,boar:.02}[m.s]||.02,po={...REST,y:-Math.abs(Math.sin(D.ph))*bob*a,b:Math.sin(D.ph)*(m.s=='turtle'?.02:sn?0:.03)*a,h:(sn?Math.sin(D.ph)*.1+.06:c*.05)*a};
+  gl.viewport(0,o.height-H,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform2f(L.R,W,H);gl.uniform2f(L.P,W/2,H*.9+po.y*w*s);gl.uniform2f(L.Z,w*s,h*s);
+  for(const[u,z]of[['T',ph],['F',1],['Q',1+.008*Math.sin(ph)],['O',1],['W',0],['H',m.rare?2.6:0],['K',0]])gl.uniform1f(L[u],z);gl.uniform4fv(L.J,J[k].flatMap(j=>[j[0],j[1],j[2],j[3]]));gl.uniform2fv(L.A,J[k].flatMap(j=>[j[4]*1.25,j[5]*1.25]));
+  setPose(k,po,h/w);gl.uniform4fv(L.I,LEG[k]?LEG[k].flat():NOLEG);gl.uniform3f(L.V,D.ph,a,sn?1:0);gl.drawArrays(gl.TRIANGLES,0,GL.n);g.drawImage(o,0,0,W,H,-W/2/s,-H*.9/s,W/s,H/s);return true}
 // 카드 상세의 그림을 누르면 울음과 공격 동작을 번갈아 보여준다
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.porc');if(!c||B.on||c.mo)return;const s=c.dataset.k.slice(0,-1),L=['roar','atk',{rat:'gnaw',snake:'bolt',turtle:'bash'}[s]||'atk'],k=L[c.nx=((c.nx??-1)+1)%3];c.mo={k,t0:performance.now(),d:(MOD[k]||700)*1.25};vox({s,ev:c.dataset.k.endsWith('2')},k=='roar'?'cry':'atk',{at:k=='roar'?.2:.1})});

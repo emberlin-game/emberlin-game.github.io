@@ -2,8 +2,10 @@
 const $=i=>document.getElementById(i);
 const GL={ok:false,tex:{}};
 function initGL(){const c=$('bgl'),gl=GL.gl=c.getContext('webgl',{premultipliedAlpha:true,antialias:true});if(!gl)return;
-  const vs=`attribute vec2 a;uniform vec2 R,P,Z;uniform float T,F,Q;uniform vec4 J[6];uniform vec2 A[6];uniform vec4 N,D;uniform vec3 E,G,M;uniform vec2 C,Y;varying vec2 v;
+  const vs=`attribute vec2 a;uniform vec2 R,P,Z;uniform float T,F,Q;uniform vec4 J[6];uniform vec2 A[6];uniform vec4 N,D;uniform vec3 E,G,M;uniform vec2 C,Y;uniform vec4 I[4];uniform vec3 V;varying vec2 v;
   void main(){v=a;vec2 p=a;float pin=smoothstep(1.,.84,a.y);for(int i=0;i<6;i++){vec2 d=a-J[i].xy;float w=exp(-dot(d,d)/(J[i].z*J[i].z));p+=A[i]*w*sin(T+J[i].w)*(i==4?1.:pin);}
+  if(V.y>.001){for(int i=0;i<4;i++){float lw=smoothstep(I[i].y,I[i].y+.2,a.y)*(1.-smoothstep(I[i].z*.8,I[i].z*1.5,abs(a.x-I[i].x))),lp=V.x+I[i].w;p.x+=.062*sin(lp)*lw*V.y;p.y-=.075*max(0.,cos(lp))*lw*V.y;}
+    p.x+=V.z*.035*sin(V.x+a.y*6.)*(1.-a.y*.6)*V.y;p.y+=V.z*.022*sin(V.x+a.x*10.)*smoothstep(.55,.75,a.y)*V.y;}
   vec2 gd=a-G.xy;p+=Y*exp(-dot(gd,gd)/(G.z*G.z));
   float wh=smoothstep(D.x,D.y,dot(a-N.xy,N.zw))*smoothstep(D.z,D.z+.1,a.x)*(1.-smoothstep(C.x,C.x+.06,a.x)*smoothstep(C.y-.06,C.y,a.y));
   vec2 hd=(p-N.xy)*vec2(1.,D.w);float ha=E.x*wh,hs=sin(ha),hc=cos(ha);p=N.xy+vec2(hd.x*hc-hd.y*hs,hd.x*hs+hd.y*hc)/vec2(1.,D.w)+E.yz*wh;
@@ -13,7 +15,7 @@ function initGL(){const c=$('bgl'),gl=GL.gl=c.getContext('webgl',{premultipliedA
   r=mix(r,vec3(1.,.97,.8)*c.a,W);r=mix(r,vec3(.62,.3,.8)*c.a,K);gl_FragColor=vec4(r,c.a)*O;}`;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
   const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);gl.useProgram(p);
-  GL.u=n=>gl.getUniformLocation(p,n);const L=GL.L={};for(const n of['R','P','Z','T','F','Q','J','A','O','W','H','K','N','D','E','G','M','C','Y'])L[n]=GL.u(n);
+  GL.u=n=>gl.getUniformLocation(p,n);const L=GL.L={};for(const n of['R','P','Z','T','F','Q','J','A','O','W','H','K','N','D','E','G','M','C','Y','I','V'])L[n]=GL.u(n);
   const N=22,b=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=(i,j)=>[(x+i)/N,(y+j)/N];b.push(...q(0,0),...q(1,0),...q(0,1),...q(1,0),...q(1,1),...q(0,1))}GL.n=b.length/2;
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b),gl.STATIC_DRAW);const l=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);GL.tex={};GL.ok=true}

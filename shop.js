@@ -1,6 +1,6 @@
-// ── 골드 쓰는 곳: 카드, 향수, 감정, 넓히기, 먹이. 자동사냥 1시간에 5천 골드 안팎을 기준으로 잡은 값 ──
+// ── 골드 쓰는 곳: 카드, 향수, 감정, 넓히기. 자동사냥 1시간에 5천 골드 안팎을 기준으로 잡은 값 ──
 const CARD={1:{n:'빈 카드',f:'ring',c:8,up:0,cap:.95,at:.4,d:'가장 기본이 되는 카드'},2:{n:'은빛 카드',f:'ring2',c:30,up:.2,cap:.98,at:.6,d:'봉인 확률 +20%'},3:{n:'금빛 카드',f:'ring3',c:100,up:.45,cap:1,at:.9,d:'봉인 확률 +45%. 거의 놓치지 않아요'}};
-const PRICE={ap:60,food:3,scent:[[50,100],[300,500]],bag:[3000,8000,18000,35000,60000],wh:[4000,10000,22000,45000]}; // food: 1골드에 경험치 3
+const PRICE={ap:60,scent:[[50,100],[300,500]],bag:[3000,8000,18000,35000,60000],wh:[4000,10000,22000,45000]};
 const cardN=k=>G.d[CARD[k].f]||0,useCard=k=>{G.d[CARD[k].f]=cardN(k)-1};
 // 자동으로 던질 카드: 고른 카드 → 없으면 아랫급. 희귀 색에는 가진 것 중 가장 좋은 카드
 function pickCard(m){for(let k=m.rare?3:G.d.auto.ck||1;k>0;k--)if(cardN(k)>0)return k;return 0}
@@ -11,10 +11,8 @@ function apOf(m){const q=clamp(5-Math.round((tot(SPEC[m.s].gr)-(m.g[0]/4+m.g[1]+
 const apStar=m=>m.ap&&m.lv<RULE.knowLv?`<span class="ap a${m.ap}">${'★'.repeat(m.ap)}</span>`:'';
 const AP=['','잔잔한 기운','제법 좋은 기운','강한 기운! A급 이상'];
 async function appraise(m,quiet){if(!canAp(m)||G.d.gold<PRICE.ap)return false;G.d.gold-=PRICE.ap;m.ap=apOf(m);if(quiet)return true;G.save();if(m.ap==3){sfx('evo');const b=G.busy;G.busy=1;await scene({img:form(m),rare:m.rare,t:'강한 기운이 느껴진다!',s:`성장 급수가 <b>A급 이상</b>이에요.<br>S일지 SS일지는 키워 봐야 알 수 있어요.`});G.busy=b}else{sfx('seal');toast(`${SPEC[m.s].n}: ${AP[m.ap]}`)}return true}
-// 먹이: 가진 엠버린 가운데 가장 높은 레벨까지만 따라잡을 수 있다
-const foodCap=m=>Math.min(RULE.maxLv,Math.max(...G.d.mons.map(o=>o.lv))),foodCost=(m,n=1)=>{let c=0;for(let i=0;i<n;i++)c+=Math.ceil((xpNeed(m.lv+i)-(i?0:Math.min(m.xp,xpNeed(m.lv)-1)))/PRICE.food);return c};
-function growBox(m){const cap=foodCap(m),left=cap-m.lv,n=Math.min(5,left),b=k=>`<button class="go" data-a="feed" data-v="${m.id}:${k}" ${G.d.gold<foodCost(m,k)?'disabled':''}>먹이 Lv.+${k}<small>${foodCost(m,k)}골드</small></button>`;
-  return `<div class="sum gbx" style="display:block"><div class="opt"><span>키우기</span><span class="mut">가진 골드 ${G.d.gold}</span></div><div class="row">${left>0?b(1)+(n>1?b(n):''):''}${canAp(m)?`<button class="tl" data-a="ap1" data-v="${m.id}" ${G.d.gold<PRICE.ap?'disabled':''}>기운 감정<small>${PRICE.ap}골드</small></button>`:''}</div>${m.ap&&m.lv<RULE.knowLv?`<p class="mut">감정 결과 ${apStar(m)} ${AP[m.ap]}</p>`:''}<p class="mut">${left>0?`먹이로는 가장 높은 엠버린의 레벨(Lv.${cap})까지 따라잡을 수 있어요.`:'지금 가장 높은 레벨이라 먹이 대신 사냥으로 키워야 해요.'}</p></div>`}
+// 성장 기운 감정 칸 (레벨은 사냥으로만 오른다)
+function growBox(m){const can=canAp(m),r=m.ap&&m.lv<RULE.knowLv;if(!can&&!r)return'';return `<div class="sum gbx" style="display:block"><div class="opt"><span>성장 기운</span><span class="mut">가진 골드 ${G.d.gold}</span></div>${can?`<div class="row"><button class="tl" data-a="ap1" data-v="${m.id}" ${G.d.gold<PRICE.ap?'disabled':''}>기운 감정<small>${PRICE.ap}골드</small></button></div>`:''}${r?`<p class="mut">감정 결과 ${apStar(m)} ${AP[m.ap]}</p>`:''}</div>`}
 // 상점
 function shopTab(){const D=G.d,t=F.sh=F.sh||'card',tab=(k,n)=>`<button data-a="shop" data-v="${k}" class="${t==k?'on':''}">${n}</button>`,buy=(a,v,n,c)=>`<button class="go" data-a="${a}" data-v="${v}" ${D.gold<c?'disabled':''}>${n}<small>${c}골드</small></button>`;let h='';
   if(t=='card')h=[1,2,3].map(k=>{const C=CARD[k];return`<div class="shp"><i class="cd c${k}"></i><div><h3>${C.n} <span class="mut">${cardN(k)}장 있음</span></h3><p class="mut">${C.d}</p><div class="row">${[1,10,50].map(n=>buy('buy',k+':'+n,n+'장',n*C.c)).join('')}</div></div></div>`}).join('')+'<p class="mut">자동으로 던질 카드는 <b>포획</b> → 엠버린을 고르면 나오는 칸에서 정해요. 색이 다른 희귀 엠버린에게는 언제나 가진 것 중 가장 좋은 카드를 던져요.</p>';
@@ -27,6 +25,5 @@ const SHOP_A={shop(v){F.sh=v;F.apd=null;shopTab()},buy(v){const[k,n]=v.split(':'
   upg(k){const l=G.d[k+'U']||0,c=PRICE[k][l];if(!c||G.d.gold<c)return;G.d.gold-=c;G.d[k+'U']=l+1;sfx('evo');toast(`${k=='bag'?'카드 보관함':'창고'}이 ${k=='bag'?bagMax():whMax()}칸이 됐어요`);redraw(shopTab)},
   async apc(id){const m=G.mon(id);(F.apd=F.apd||new Set).add(m.id);await appraise(m);redraw(shopTab)},async ap1(id){const m=G.mon(id);await appraise(m);redraw(()=>detail(m))},
   apall(){F.apd=F.apd||new Set;const r=[0,0,0,0];for(const m of sorted(G.d.mons.filter(canAp))){if(!appraiseOne(m))break;F.apd.add(m.id);r[m.ap]++}sfx(r[3]?'evo':'seal');toast(r[3]?`★★★ 강한 기운 ${r[3]}마리 발견!`:`${r[1]+r[2]}마리 감정. 이번엔 강한 기운이 없었어요`);redraw(shopTab)},
-  async feed(v){const[id,n]=v.split(':').map(Number),m=G.mon(id);for(let i=0;i<n;i++){const c=foodCost(m);if(G.d.gold<c||m.lv>=foodCap(m))break;G.d.gold-=c;m.xp=0;levelUp(m);m.fd=(m.fd||0)+1}m.hp=maxHp(m);noteGrow(m);sfx('up');if(m.lv>=RULE.evoLv&&!m.ev){sheet();G.busy=1;await evolve(m);G.busy=0;return detail(m)}redraw(()=>detail(m))},
   wap(){F.wf=0;const D=G.d,L=F.wt=='out'?D.wh:D.mons.filter(m=>!D.party.includes(m.id));F.ws=new Set(L.filter(m=>!m.lock&&!m.rare&&m.ap==1&&m.lv<RULE.knowLv).map(m=>m.id));if(!F.ws.size)toast('기운 ★로 감정된 카드가 없어요');redraw(whTab)}};
 function appraiseOne(m){if(!canAp(m)||G.d.gold<PRICE.ap)return false;G.d.gold-=PRICE.ap;m.ap=apOf(m);return true}
