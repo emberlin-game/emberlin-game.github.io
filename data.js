@@ -82,7 +82,8 @@ function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?ro
     bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T-rnd(.10,.02):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
   const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
-const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+(m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0)+1e-6));
+const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포인트로 더한 값
+const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>stat(m,i)-evAdd(m,i); // stat0: 추가분을 뺀 타고난 능력치. SS와 비교할 때 쓴다
 // 같은 레벨까지 평균대로 자란 SS급의 능력치
 const ssStat=(m,i)=>Math.floor((SPEC[m.s].ss[i]+SPEC[m.s].gr[i]*(m.lv-1))+1e-6);
 const maxHp=m=>stat(m,0);
