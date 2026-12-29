@@ -23,7 +23,8 @@ const RULE={
   hpMin:6.5,                                       // 모든 엠버린의 체력 성장은 이 값을 넘는다. 모자라면 총성장률은 그대로 두고 공방속에서 옮겨 온다
   lowD:.35, lowN:2, psnD:.08, psnN:3, psnB:.3,    // 방어 낮춤: 세기와 턴 / 독: 턴마다 최대 체력의 비율과 턴. 우두머리는 체력이 높으니 비율 대신 건 엠버린 공격력의 psnB배
   reCost:[500,1000,2000,4000,8000],               // 다시 태어나기(초기치·성장률 다시 뽑기) 값 (한 마리에 5번)
-  bookR:{i:1000, g:3000},                         // 카드북에서 초기 / 성장 급수 D~SS를 모두 채웠을 때 받는 인연 포인트
+  bookR:{i:1000, g:3000, is:1000, gs:3000},       // 카드북 인연 포인트: 초기 / 성장 급수 D~S 완성, SS 왕관(초기 is / 성장 gs)
+  ssUp:[0,.0001,.00025],                          // 초기 급수를 D~A / D~S까지 채운 종류는 Lv.1 초기 SS 확률이 이만큼 오른다 (0.05 → 0.06 → 0.075%). 늘린 만큼 C에서 뺀다
   longT:12, longUp:.12,                           // 회복만 하다 끝나지 않는 싸움 막기: 12바퀴 뒤부터 바퀴마다 피해 +12%
   evB:.05, evS:3.47, evP:3, hideEv:.2, hideN:3, hitMin:.15, // 명중 = 95% - 347% x (속도 차 / 속도 합)의 세제곱. 상대가 1.5배 92%, 2배 82%, 3배 52%, 4배 20%. 내가 빠르면 100%까지. 숨기는 3턴 -20%, 방어형에게 명중 보너스는 주지 않는다 (역할은 앞줄에서 대신 맞기, 중급부터 도발과 피해 감소). 무엇이 겹쳐도 15%는 맞는다
   midC:4,                                         // 이 소모량부터 중급 기술
@@ -79,7 +80,8 @@ function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]
   while(r>.01){if(r>=1&&Math.random()<.5){const i=ri(1,3);if(a[i]>1){a[i]--;r--;continue}}a[0]-=2;r-=.5}
   for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
 let uid=Date.now();
-function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:RULE.initP),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG:RULE.growP[GR[g]]),T=tot(S.gr),
+const ssT=s=>{const v=((G.d&&G.d.book||{})[s]||{}).i||0;return(v&31)==31?2:(v&15)==15?1:0},initPof=s=>{const u=RULE.ssUp[ssT(s)];return u?RULE.initP.map((p,i)=>i==5?p+u:i==1?p-u:p):RULE.initP};
+function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG:RULE.growP[GR[g]]),T=tot(S.gr),
     bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T+rnd(.004,.001):q==4?T-rnd(.46,.01):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
   const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
