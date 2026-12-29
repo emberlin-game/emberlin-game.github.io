@@ -35,7 +35,7 @@ const RULE={
   btP:.10, btMin:.02, btMax:.08,                  // 한계 돌파: 성장 SS급 가운데 이 확률로 SS 기준을 넘는다. 레벨당 +0.02~0.08 = Lv.100에 +2~9포인트(체력 4 = 1)
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
-  knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoBonus:1.05, // 진화하면 고른 능력치 하나(m.evp)만 5%
+  knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
   encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
   lv1Rate:.035, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
   rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
@@ -71,7 +71,7 @@ const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])retu
 const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
 const tot=a=>a[0]/4+a[1]+a[2]+a[3];
 const form=m=>m.s+(m.ev?2:1);
-const STN=['체력','공격','방어','속도'],evoWait=m=>!!m.ev&&!(m.evp>=0); // 진화했지만 아직 특기를 고르지 않음
+const STN=['체력','공격','방어','속도'],evoWait=m=>!!m.ev&&!Array.isArray(m.evp); // 진화했지만 아직 포인트를 나누지 않음 (m.evp: 체공방속에 준 포인트)
 const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // SS 초기치 총합과의 차이
 function initG(m){const d=lack(m);return d<.4?5:d<.9?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
 function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]),pick([1,1.5]),.5,0][g],a=[...SPEC[s].ss];let r=d;
@@ -82,7 +82,7 @@ function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?ro
     bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T-rnd(.10,.02):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
   const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
-const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]*(m.ev&&m.evp===i?RULE.evoBonus:1)+1e-6));
+const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+(m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0)+1e-6));
 // 같은 레벨까지 평균대로 자란 SS급의 능력치
 const ssStat=(m,i)=>Math.floor((SPEC[m.s].ss[i]+SPEC[m.s].gr[i]*(m.lv-1))+1e-6);
 const maxHp=m=>stat(m,0);
