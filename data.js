@@ -18,7 +18,8 @@ const RULE={
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoBonus:1.1,
   encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
-  lv1Rate:.35, lv1Solo:.6, rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
+  lv1Rate:.35, lv1Solo:.6, scRate:.7, scSolo:.95, // sc: 향수를 뿌렸을 때
+  rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foes:5,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~5). 맵에 foes가 있으면 그 값을 따른다
   cardCost:8, bag:60, wh:200, offRate:.5, offMaxH:12, offSec:13
@@ -69,7 +70,7 @@ function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(
 const isWild=m=>m.cl>1;
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, Lv.20부터는 성장 급수도 반영
-function bondOf(m){const L=m.lv-m.cl;if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
+function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
 const xpOf=(m,foes)=>{let g=0;for(const f of foes)g+=(8+4*f.lv)*clamp(1-(m.lv-f.lv-3)*.06,.15,1);return Math.round(g)};
 function gainXp(m,foes){m.xp+=xpOf(m,foes);let u=0;while(m.lv<RULE.maxLv&&m.xp>=xpNeed(m.lv)){m.xp-=xpNeed(m.lv);levelUp(m);u++}return u}
 const goldOf=f=>f.reduce((a,m)=>a+3+m.lv,0);
@@ -85,7 +86,7 @@ const SPOT={
 //   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
 const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}]};
 const spotAt=(x,y)=>{for(const k of['snake','turtle'])if(Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330?'rat':y<730?'grass':'mid'};
-function wildGroup(k,n){const S=SPOT[k],a=[];if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick(['turtle','snake']),ri(...S.lv)));if(S.one&&Math.random()<(n==1?RULE.lv1Solo:RULE.lv1Rate))a[0]=newMon(S.s,1);return a}
+function wildGroup(k,n){const S=SPOT[k],a=[];if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick(['turtle','snake']),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<(n==1?(sc?RULE.scSolo:RULE.lv1Solo):sc?RULE.scRate:RULE.lv1Rate))a[0]=newMon(S.s,1);return a}
 
 // ── 글씨체: t는 제목, b는 본문 (Google Fonts) ──
 const FONTS={
