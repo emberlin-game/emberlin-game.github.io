@@ -103,7 +103,7 @@ async function battle(foes,opt={}){const D=G.d;fixPos();B.on=true;B.fx=[];B.got=
   B.u=[...G.party().filter(m=>m.hp>0).map(m=>mk(m,0)),...foes.map(m=>mk(m,1))];B.w=0;$('battle').classList.remove('hide');$('hud').classList.add('hide');layout();ui();for(const u of live(0))fx('summon',{...mid(u),r:u.k,d:800});
   const one=foes.find(f=>f.lv==1),rare=foes.find(f=>f.rare);const boss=foes.find(f=>SPEC[f.s].boss);say(boss?`우두머리 ${SPEC[boss.s].n}!`:rare?'희귀 색 엠버린이다!':one?`Lv.1 ${SPEC[one.s].n} 출현!`:'야생 엠버린이 나타났다!');{const c=boss||rare||one||foes[0];vox(c,'cry',{at:.12});moPlay(B.u.find(u=>u.m==c),'roar',boss?1.4:1)}await sleep(rare?1300:850);
   while(live(0).length&&live(1).length&&!B.fled){const q=[...live(0),...live(1)].map(u=>[u,us(u,3)*rnd(1.1,.9)]).sort((a,b)=>b[1]-a[1]);
-    for(const[u]of q){if(u.dead||u.gone||B.fled||!live(0).length||!live(1).length)continue;u.def=false;u.eg=Math.min(RULE.egMax,u.eg+RULE.eg);plate(u);if(u.low)u.low--;
+    for(const[u]of q){if(u.dead||u.gone||B.fled||!live(0).length||!live(1).length)continue;u.def=false;u.eg=Math.min(RULE.egMax,u.eg+egOf(u.m.s));plate(u);if(u.low)u.low--;
       if(u.psn){u.psn--;fx('psn',mid(u));await hurt(u,u.mx*.08,{soft:true,c:'#d7a5f2'});await sleep(300)}
       if(!u.side&&!B.auto)$('who').textContent='';await act(u,u.side||B.auto?ai(u):await choose(u))}}
   const win=live(0).length>0&&!B.fled,beat=B.u.filter(u=>u.side&&(u.dead||u.gone)).map(u=>u.m),res={win,lost:!live(0).length,got:B.got,beat};if(win){say('승리!');for(const u of live(0))moPlay(u,'cheer');for(const u of live(0))fx('num',{x:mid(u).x,y:mid(u).y+u.k*.34,s:`+${xpOf(u.m,beat)} EXP`,c:'#ffe37a',xp:1,d:1500*Math.max(1,B.spd*.6)});await sleep(500+550*Math.max(1,B.spd*.6))}else if(res.lost){say('모두 카드로 돌아갔다…');await sleep(900)}
