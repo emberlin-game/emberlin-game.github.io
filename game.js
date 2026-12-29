@@ -33,7 +33,7 @@ function stride(){const m=MAPS[G.map],p=G.p;hud();
   if(m.exit(p)){const[to,x,y]=m.to;setPos(to,x,y);toast(MAPS[to].n);G.save();if(to=='field')tell('yard');if(G.task)plan();return true}
   // 자동 이동이나 건물로 가는 길에서는 싸우지 않는다
   const trip=G.task&&(G.d.auto.on||G.task.then||G.task.map!=G.map);if(G.map=='field'&&p.y<1740&&!trip){const k=spotAt(p.x,p.y);if(Math.random()<(G.d.auto.on?RULE.encZone:SPOT[k].one?RULE.encWalkZone:RULE.encField)){encounter(k);return true}}return false}
-const wanted=m=>{const a=G.d.auto,s=SPOT[a.k];return a.on&&(m.rare||(s.one&&m.s==s.s&&(!a.lv1||m.lv==1))||(G.d.party.length<3&&G.d.auto.k!='rat'&&m.lv==1))};
+const wanted=m=>{const a=G.d.auto,s=SPOT[a.k];return a.on&&(m.rare&&m.lv==1||(s.one&&m.s==s.s&&(!a.lv1||m.lv==1))||(G.d.party.length<3&&G.d.auto.k!='rat'&&m.lv==1))};
 async function encounter(k,foes){if(B.on||G.busy)return;if(!G.party().some(m=>m.hp>0))heal();const D=G.d;foes=foes||qFoes(k)||qSoft(wildGroup(k,foeCount()));sheet();G.p.path=[];G.p.mv=false;G.busy=1;
   const r=await battle(foes,{auto:D.auto.on,want:wanted});await settle(r);G.busy=0;if(G.stopNext){G.stopNext=false;if(D.auto.on)stopAuto()}
   if(r.lost){heal();const t=G.task;setPos('town',1240,930);toast('치료소에서 모두 회복했어요');tell('lost');G.loss=(G.loss||0)+1;if(D.auto.on&&G.loss>=2)lostHelp();else if(D.auto.on&&t)plan();else G.task=null}else{if(r.beat.length||r.got.length)G.loss=0;if(r.beat.length)qev('win');if(G.task)plan()}
