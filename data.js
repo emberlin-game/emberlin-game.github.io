@@ -1,0 +1,100 @@
+// ── 수치와 규칙: 밸런스를 바꿀 때는 이 파일만 고치면 됩니다 ──
+const GR=['D','C','B','A','S','SS'];
+const SPEC={
+  // ss: 1레벨 SS급 초기치 [체력,공격,방어,속도] / gr: SS급 성장률 (총성장률 = 체력/4+공격+방어+속도)
+  rat:{n:'들쥐',el:'무',ss:[25,6,4,6],gr:[5.2,1.3,.9,2],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
+    sk:[{n:'갉아먹기',d:'방어 낮춤',t:'gnaw',p:.8,cd:2},{n:'재빨리 숨기',d:'2번 회피',t:'hide',cd:4}]},
+  turtle:{n:'이끼거북',el:'숲',ss:[45,6,10,3],gr:[9.2,1.5,2.5,.7],note:'등껍질 틈의 결정이 자라면 숲의 수호신이 된다고 전해진다.',
+    sk:[{n:'이끼 회복',d:'아군 회복',t:'heal',p:.28,cd:3},{n:'등껍질 박치기',d:'강한 공격',t:'hit',p:1.5,cd:2,fx:'leaf'}]},
+  snake:{n:'번개독사',el:'번개',ss:[33,10,5,7],gr:[6,2.3,1,2.2],note:'폭풍이 치는 밤, 그을린 땅에서만 알을 깬다.',
+    sk:[{n:'맹독 물기',d:'3턴 중독',t:'poison',p:.6,cd:3},{n:'번개 송곳니',d:'강한 공격',t:'hit',p:1.5,cd:2,fx:'bolt'}]}
+};
+const RULE={
+  initP:[.2375,.55,.20,.01,.002,.0005],           // 1레벨 초기 급수 확률 D C B A S SS
+  growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
+    D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
+    A:[.07,.18,.40,.25,.08,.02], S:[0,.05,.30,.35,.22,.08], SS:[0,0,.20,.30,.30,.20]},
+  gap:.4, wildGap:2.6,                             // 급수 사이 성장률 간격 / 야생(2레벨 이상)은 SS보다 2.6 낮음
+  noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
+  knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoBonus:1.1,
+  encField:.10, encZone:.16, lv1Rate:.35, lv1Solo:.6, rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
+  frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
+  foes:5,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~5). 맵에 foes가 있으면 그 값을 따른다
+  cardCost:8, bag:60, wh:200, offRate:.5, offMaxH:12, offSec:13
+};
+// 그림 안에서 움직이는 관절: [x,y,범위,위상,가로폭,세로폭], 5번째는 꼬리
+const J={
+  turtle1:[[.38,.32,.34,0,0,-.022],[.8,.22,.2,-.9,.012,-.026],[.44,.72,.13,.4,-.008,-.008],[.86,.7,.14,.4,.01,-.008],[.02,.58,.09,1.6,-.014,.008],[.12,.74,.12,.4,-.006,-.006]],
+  turtle2:[[.33,.42,.34,0,0,-.016],[.78,.34,.2,-.9,.010,-.02],[.7,.1,.26,-.9,.012,-.014],[.76,.52,.13,-1.5,.014,.004],[.04,.69,.09,1.6,-.012,.006],[.5,.6,.16,.3,-.006,-.01]],
+  snake1:[[.62,.19,.24,-.8,.024,-.014],[.5,.43,.18,-.3,.012,-.006],[.18,.78,.2,.5,-.008,-.012],[.85,.84,.16,1.1,.006,-.008],[.91,.48,.12,2.2,.03,-.01],[.35,.33,.1,-1.3,-.014,.004]],
+  snake2:[[.65,.26,.2,-.8,.018,-.012],[.3,.28,.18,-1.4,-.018,.004],[.5,.06,.2,-.8,.02,-.008],[.15,.74,.2,.5,-.007,-.011],[.9,.42,.15,2.2,.022,-.01],[.6,.55,.2,.1,.004,-.008]],
+  rat1:[[.4,.7,.28,0,-.004,-.018],[.77,.35,.22,-.7,.010,-.02],[.48,.2,.13,-1.3,-.012,-.008],[.9,.16,.11,-1.1,.012,-.006],[.06,.32,.17,2,.034,.01],[.67,.78,.1,.5,.008,-.012]],
+  rat2:[[.4,.55,.28,0,0,-.018],[.78,.36,.2,-.7,.010,-.018],[.58,.18,.13,-1.3,-.008,-.01],[.48,.32,.11,-1.9,-.02,.006],[.08,.13,.17,2,.034,.01],[.62,.6,.14,.4,.004,-.01]]
+};
+J.boar1=[[.36,.5,.32,0,0,-.014],[.8,.42,.22,-.8,.010,-.018],[.72,.16,.2,-.8,.012,-.012],[.93,.16,.14,-.9,.012,-.010],[.06,.6,.12,1.8,.022,.008],[.62,.66,.14,-.4,.008,-.008]];
+const SZ={boar1:1.75,turtle1:.92,turtle2:1.42,snake1:.86,snake2:1.36,rat1:.62,rat2:1.02};
+const LIGHT=['빛','악'];
+// 속성 배율: 무속성은 다섯 속성에 90%, 빛·악에 110%. 다섯 속성은 빛·악에 90%, 무속성에 125%. 빛↔악은 서로 125%. 다섯 속성은 불>숲>땅>번개>물>불 순서로 이긴다(125%/75%)
+const CYC=['불','숲','땅','번개','물'];
+function elem(a,b){if(a==b)return 1;const la=LIGHT.includes(a),lb=LIGHT.includes(b);if(la&&lb)return 1.25;if(a=='무')return lb?1.1:.9;if(b=='무')return la?1:1.25;if(lb)return .9;if(la)return 1;const i=CYC.indexOf(a),j=CYC.indexOf(b);return[1,1.25,1,1,.75][(j-i+5)%5]}
+// 두 속성: 모든 짝의 +와 -를 더한다 (50~150%)
+const els=s=>SPEC[s].el2?[SPEC[s].el,SPEC[s].el2]:[SPEC[s].el];
+function elemS(a,b){let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
+// 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
+Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[315,30,25,15],sk:[{n:'덩굴 돌진',d:'강한 공격',t:'hit',p:1.45,cd:3,fx:'leaf'},{n:'땅 울리기',d:'모두 공격',t:'all',p:.62,cd:4}]}});
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
+const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
+const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
+const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
+const tot=a=>a[0]/4+a[1]+a[2]+a[3];
+const form=m=>m.s+(m.ev?2:1);
+const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // SS 초기치 총합과의 차이
+function initG(m){const d=lack(m);return d<.4?5:d<.9?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
+function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]),pick([1,1.5]),.5,0][g],a=[...SPEC[s].ss];let r=d;
+  while(r>.01){if(r>=1&&Math.random()<.5){const i=ri(1,3);if(a[i]>1){a[i]--;r--;continue}}a[0]-=2;r-=.5}
+  for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
+let uid=Date.now();
+function newMon(s,lv,ig,gg){const S=SPEC[s],g=lv>1?roll([.5,.5]):ig??roll(RULE.initP),i0=rollInit(s,g),q=gg??roll(RULE.growP[GR[g]]),T=tot(S.gr),
+    t=lv>1?T-RULE.wildGap+rnd(.15,-.15):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
+  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:Math.random()<RULE.rare};
+  for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
+const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]*(m.ev?RULE.evoBonus:1)+1e-6));
+// 같은 레벨까지 평균대로 자란 SS급의 능력치
+const ssStat=(m,i)=>Math.floor((SPEC[m.s].ss[i]+SPEC[m.s].gr[i]*(m.lv-1))*(m.ev?RULE.evoBonus:1)+1e-6);
+const maxHp=m=>stat(m,0);
+function levelUp(m){const b=maxHp(m);m.lv++;m.st=m.st.map((v,i)=>v+Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)));if(m.hp>0)m.hp+=maxHp(m)-b}
+// 지금까지 실제로 오른 수치의 평균
+function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:clamp(5-Math.round((tot(SPEC[m.s].gr)-t)/RULE.gap),0,5),sure:m.lv>=RULE.knowLv}}
+const isWild=m=>m.cl>1;
+const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
+// 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, Lv.20부터는 성장 급수도 반영
+function bondOf(m){const L=m.lv-m.cl;if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
+const xpOf=(m,foes)=>{let g=0;for(const f of foes)g+=(8+4*f.lv)*clamp(1-(m.lv-f.lv-3)*.06,.15,1);return Math.round(g)};
+function gainXp(m,foes){m.xp+=xpOf(m,foes);let u=0;while(m.lv<RULE.maxLv&&m.xp>=xpNeed(m.lv)){m.xp-=xpNeed(m.lv);levelUp(m);u++}return u}
+const goldOf=f=>f.reduce((a,m)=>a+3+m.lv,0);
+// 사냥 장소 (x, y는 그림 좌표)
+const SPOT={
+  snake:{n:'그을린 땅',x:1400,y:1120,r:150,s:'snake',lv:[2,3],one:1},
+  turtle:{n:'이끼 연못',x:640,y:1140,r:140,s:'turtle',lv:[2,3],one:1},
+  rat:{n:'들쥐 굴',x:960,y:1560,r:190,s:'rat',lv:[2,3]},
+  grass:{n:'높은 풀숲',x:960,y:600,r:230,lv:[5,5]},
+  mid:{n:'앞마당',lv:[2,4]}
+};
+// 얻는 방법: zone(1레벨 출현지) / start(시작 엠버린) / quest(퀘스트, at이 있으면 바로 가기)
+//   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
+const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}]};
+const spotAt=(x,y)=>{for(const k of['snake','turtle'])if(Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330?'rat':y<730?'grass':'mid'};
+function wildGroup(k,n){const S=SPOT[k],a=[];if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick(['turtle','snake']),ri(...S.lv)));if(S.one&&Math.random()<(n==1?RULE.lv1Solo:RULE.lv1Rate))a[0]=newMon(S.s,1);return a}
+
+// ── 글씨체: t는 제목, b는 본문 (Google Fonts) ──
+const FONTS={
+  jua:{n:'둥글둥글',t:"'Jua'",b:"'Jua'",u:'Jua'},
+  gaegu:{n:'손글씨 동화',t:"'Gaegu'",b:"'Gaegu'",u:'Gaegu:wght@700',w:700,s:1.24,ls:'-.03em'},
+  dodum:{n:'깔끔하게',t:"'Do Hyeon'",b:"'Gowun Dodum'",u:'Do+Hyeon&family=Gowun+Dodum'},
+  bold:{n:'굵고 힘있게',t:"'Black Han Sans'",b:"'Gothic A1'",u:'Black+Han+Sans&family=Gothic+A1:wght@500;700;800'}
+};
+const FKEY='masu-font';let FNT='gaegu';
+const FT=()=>FONTS[FNT].t+',sans-serif',FB=()=>FONTS[FNT].b+',sans-serif';
+function setFont(k){if(!FONTS[k])k='gaegu';FNT=k;const f=FONTS[k],r=document.documentElement.style;fontLink(k);r.setProperty('--ft',FT());r.setProperty('--fb',FB());r.setProperty('--fs',f.s||1);r.setProperty('--ls',f.ls||0);document.documentElement.classList.toggle('w7',!!f.w);try{localStorage.setItem(FKEY,k)}catch(e){}}
+function fontLink(k){const id='f-'+k;if(k=='gaegu'||document.getElementById(id))return;const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${FONTS[k].u}&display=swap`;document.head.append(l)}
+if(typeof document!='undefined'){let k;try{k=localStorage.getItem(FKEY)}catch(e){}setFont(k||'gaegu')}
