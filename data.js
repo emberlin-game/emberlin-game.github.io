@@ -104,8 +104,8 @@ const FONTS={
   dodum:{n:'깔끔하게',t:"'Do Hyeon'",b:"'Gowun Dodum'",u:'Do+Hyeon&family=Gowun+Dodum'},
   bold:{n:'굵고 힘있게',t:"'Black Han Sans'",b:"'Gothic A1'",u:'Black+Han+Sans&family=Gothic+A1:wght@500;700;800'}
 };
-const FKEY='masu-font';let FNT='gaegu';
+const FKEY='masu-font2';let FNT='jua';
 const FT=()=>FONTS[FNT].t+',sans-serif',FB=()=>FONTS[FNT].b+',sans-serif';
-function setFont(k){if(!FONTS[k])k='gaegu';FNT=k;const f=FONTS[k],r=document.documentElement.style;fontLink(k);r.setProperty('--ft',FT());r.setProperty('--fb',FB());r.setProperty('--fs',f.s||1);r.setProperty('--ls',f.ls||0);document.documentElement.classList.toggle('w7',!!f.w);try{localStorage.setItem(FKEY,k)}catch(e){}}
+function setFont(k){if(!FONTS[k])k='jua';FNT=k;const f=FONTS[k],r=document.documentElement.style;fontLink(k);r.setProperty('--ft',FT());r.setProperty('--fb',FB());r.setProperty('--fs',f.s||1);r.setProperty('--ls',f.ls||0);document.documentElement.classList.toggle('w7',!!f.w);try{localStorage.setItem(FKEY,k)}catch(e){}}
 function fontLink(k){const id='f-'+k;if(k=='gaegu'||document.getElementById(id))return;const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${FONTS[k].u}&display=swap`;document.head.append(l)}
-if(typeof document!='undefined'){let k;try{k=localStorage.getItem(FKEY)}catch(e){}setFont(k||'gaegu')}
+if(typeof document!='undefined'){let k;try{k=localStorage.getItem(FKEY)}catch(e){}setFont(k||'jua')}

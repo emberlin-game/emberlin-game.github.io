@@ -3,13 +3,13 @@ const NIMG={};for(const k of['roan','moss','maru']){NIMG[k]=new Image;NIMG[k].sr
 const c1=()=>G.d.c1||0,human=()=>!G.d.hero||G.d.hero.r=='h',teamLv=n=>G.party().length>2&&G.party().every(m=>m.lv>=n);
 const CH1=[
  {id:'lv10',ch:1,n:'팀 셋 모두 Lv.10 만들기',need:1,ring:10,go:()=>huntTab(),h:()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${teamLv(6)?'grass':'rat'}"]`:'',ok:()=>teamLv(10)||c1()>0,
-  t:()=>`<div class="qst" style="background-image:url(img/s_h2.webp)"></div><p>바우의 발자국은 앞마당 북쪽, <b>가시덩굴</b>로 이어져요. 하지만 지금 바우는 우리를 알아보지 못해요.</p><p>팀 셋이 모두 <b>Lv.10</b>이 되면 바우 앞에 설 수 있을 거예요.</p>`,how:'<b>사냥</b> → 높은 풀숲에서 레벨을 올려요'},
+  t:()=>`<div class="qst" style="background-image:url(img/s_h2.webp)"></div><p>바우의 발자국은 북쪽 <b>가시덩굴</b>로 이어져요.<br>셋 모두 <b>Lv.10</b>이면 맞설 수 있어요!</p>`,how:'<b>사냥</b> → 높은 풀숲'},
  {id:'boar',ch:1,n:'덩굴뿔 바우 되찾기',need:1,ring:20,gold:300,go:()=>goBoar(),ok:()=>c1()>=1,
-  t:()=>`<div class="qim"><div style="width:190px"><div class="im" style="height:150px;background:linear-gradient(135deg,#a6d17c 50%,#d3ab78 50%)"><img src="${ART.boar1}" alt="덩굴뿔 바우"></div></div></div><p>드디어 찾았어요. 덩굴에 휘감긴 바우는 <b>숲과 땅, 두 속성</b>을 가진 <b>우두머리</b>예요. 카드에 봉인할 수 없으니 싸워서 덩굴을 떨쳐내야 해요.</p><p>숲의 <b>이끼거북</b>은 땅에 강하고, <b>번개독사</b>의 번개는 땅에 약해요. 체력이 절반 아래로 떨어지면 더 사나워지니 조심하세요.</p>`,how:'<b>하러 가기</b>를 누르면 가시덩굴 앞으로 가요. 져도 잃는 건 없어요'},
+  t:()=>`<div class="qim"><div style="width:190px"><div class="im" style="height:150px;background:linear-gradient(135deg,#a6d17c 50%,#d3ab78 50%)"><img src="${ART.boar1}" alt="덩굴뿔 바우"></div></div></div><p>덩굴을 떨쳐내 주세요! <b>봉인은 안 돼요.</b></p><table class="qt"><tr><th>속성</th><td>숲 + 땅</td></tr><tr><th>이끼거북</th><td>땅에 강해요</td></tr><tr><th>번개독사</th><td>땅에 약해요</td></tr><tr><th>체력 절반</th><td>더 사나워져요</td></tr></table>`,how:'바우와 싸우기. 져도 잃는 건 없어요'},
  {id:'maru',ch:1,n:'촌장 마루에게 자루 보여주기',need:1,gold:200,go:()=>goMaru(),ok:()=>c1()>=2,
-  t:()=>`<div class="qim"><div><div class="im" style="background:#f3e7c6"><img src="${ART.handle}" alt="나무 자루"></div></div><div><div class="im" style="background:#e6cf8a"><img src="img/n_maru.webp" alt="촌장 마루"></div></div></div><p>바우가 땅을 파헤친 자리에서 <b>하나도 썩지 않은 나무 자루</b>가 나왔어요. 촌장님은 뭔가 알고 계실지도 몰라요.</p>`,how:'마을 제단 옆 <b>촌장 마루</b>를 만나요'},
+  t:()=>`<div class="qim"><div><div class="im" style="background:#f3e7c6"><img src="${ART.handle}" alt="나무 자루"></div></div><div><div class="im" style="background:#e6cf8a"><img src="img/n_maru.webp" alt="촌장 마루"></div></div></div><p>바우가 판 자리에서 <b>썩지 않은 나무 자루</b>가 나왔어요.</p>`,how:'마을 제단 옆 <b>촌장 마루</b>를 만나요'},
  {id:'thorn',ch:1,n:'가시덩굴 앞으로 가기',need:1,ring:20,gold:500,go:()=>goThorn(),ok:()=>c1()>=3,
-  t:()=>`<p>누가, 왜 길을 막았을까요? 바우가 달아나려던 곳도, 발자국이 끊긴 곳도 모두 <b>가시덩굴</b>이었어요.</p><p>덩굴 앞에 누군가 서 있어요.</p>`,how:'앞마당 북쪽 끝 <b>가시덩굴</b>로 가요'}];
+  t:()=>`<p><b>가시덩굴</b> 앞에 누군가 서 있어요.</p>`,how:'앞마당 북쪽 끝 <b>가시덩굴</b>로 가요'}];
 // 한 줄씩 눌러서 넘기는 대화
 function chat(L){return new Promise(res=>{G.busy=1;G.p.path=[];TQ=[];clearTimeout(TT);let i=0;const e=$('talk'),nx=()=>{if(++i>=L.length){e.classList.add('hide');e.classList.remove('ct');e.onclick=talkNext;G.chat=null;G.busy=0;res()}else talkShow(L[i])};e.classList.add('ct');e.onclick=nx;G.chat=nx;talkShow(L[0])})}
 const goBoar=()=>{if(G.d.auto.on)stopAuto();goTo('field',965,600,boarScene)},goMaru=()=>{if(G.d.auto.on)stopAuto();goTo('town',875,1262,maruScene)},goThorn=()=>{if(G.d.auto.on)stopAuto();goTo('field',965,560,thornScene)};

@@ -3,12 +3,12 @@ const LES={on:0,s:0};
 const lesSk=a=>{const S=SPEC[a.m.s].sk;return S[0].c<=S[1].c?0:1}; // 싼 기술로 배운다
 // 누를 것: next(다음 단추) / 0 공격 / sk 기술 / def 방어 / auto 자동
 const LESSON=[
-  {k:'next',t:()=>'<b>번갈아</b> 싸우고, <b>속도</b>가 빠르면 먼저 움직이고 잘 피해요. 적의 체력을 0으로 만들면 이겨요.'},
-  {k:'next',h:'eg',t:()=>`체력 아래 10칸이 <b>엠버 게이지</b>예요. 차례마다 <b>${RULE.eg}칸</b>씩 차고, 기술을 쓸 때 들어요.`},
-  {k:'atk',t:()=>'먼저 <b>공격</b>을 눌러 보세요. 기본 공격은 엠버를 <b>쓰지 않아요.</b>'},
-  {k:'sk',t:a=>{const s=SPEC[a.m.s].sk[lesSk(a)];return`엠버가 <b>${a.eg}칸</b> 모였네요! 숫자만큼 엠버를 쓰는 <b>고유 기술</b>이에요. ${ecB(s.c)}<b>${s.n}</b>${eul(s.n).slice(s.n.length)} 눌러 보세요.`}},
-  {k:'def',t:()=>'적의 게이지가 많이 찼다면 <b>큰 기술</b>을 조심하세요. <b>방어</b>하면 피해가 <b>절반</b>이에요.'},
-  {k:'auto',t:()=>'잘했어요! 왼쪽 위 <b>자동</b>을 누르면 알아서 싸워요. 오른쪽 위에서는 <b>빠르기</b>를 바꿔요.'}];
+  {k:'next',t:()=>'<b>번갈아</b> 싸워요. <b>속도</b>가 빠르면 먼저!'},
+  {k:'next',h:'eg',t:()=>`이게 <b>엠버 게이지</b>예요. 차례마다 <b>${RULE.eg}칸</b>씩 차요.`},
+  {k:'atk',t:()=>'<b>공격</b>을 눌러 보세요. 엠버는 <b>0</b>!'},
+  {k:'sk',t:a=>{const s=SPEC[a.m.s].sk[lesSk(a)];return`엠버 <b>${a.eg}칸</b>! 숫자만큼 써서 <b>기술</b>을 써요.<br>${ecB(s.c)}<b>${s.n}</b>${eul(s.n).slice(s.n.length)} 눌러 보세요.`}},
+  {k:'def',t:()=>'적의 게이지가 찼어요! <b>방어</b>하면 피해가 <b>절반</b>.'},
+  {k:'auto',t:()=>'잘했어요! 이제 <b>자동</b>으로 끝내 봐요.'}];
 function lesDraw(a){const e=$('les');for(const x of document.querySelectorAll('.lh'))x.classList.remove('lh');if(!LES.on)return e.classList.add('hide');const L=LESSON[LES.s],b=[...$('acts').children],S=SPEC[a.m.s].sk;
   e.innerHTML=`<div class="f"></div><b>촌장 마루 <small>${LES.s+1}/${LESSON.length}</small></b><span>${L.t(a)}</span>${L.k=='next'?'<button class="go" id="lesN">다음</button>':''}`;e.classList.remove('hide');
   const on={atk:b[0],sk:b[1+lesSk(a)],def:b[1+S.length],auto:$('bauto')}[L.k];b.forEach(x=>x.disabled=x!==on);$('bauto').disabled=L.k!='auto';
