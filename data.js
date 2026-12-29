@@ -32,6 +32,8 @@ const RULE={
     D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
     A:[.07,.18,.40,.25,.08,.02], S:[0,.05,.30,.35,.22,.08], SS:[0,0,.20,.30,.30,.20]},
   gap:.4, wildGap:2.6,                             // 급수 사이 성장률 간격 / 야생(2레벨 이상)은 SS보다 2.6 낮음
+  btP:.10, btMin:.02, btMax:.08,                  // 한계 돌파: 성장 SS급 가운데 이 확률로 SS 기준을 넘는다. 레벨당 +0.02~0.08 = Lv.100에 +2~9포인트(체력 4 = 1)
+  back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoBonus:1.1,
   encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
@@ -76,14 +78,15 @@ function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]
   for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
 let uid=Date.now();
 function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:RULE.initP),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG:RULE.growP[GR[g]]),T=tot(S.gr),
-    t=lv>1?T-RULE.wildGap+rnd(.15,-.15):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
-  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};
+    bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T-rnd(.10,.02):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
+  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]*(m.ev?RULE.evoBonus:1)+1e-6));
 // 같은 레벨까지 평균대로 자란 SS급의 능력치
 const ssStat=(m,i)=>Math.floor((SPEC[m.s].ss[i]+SPEC[m.s].gr[i]*(m.lv-1))*(m.ev?RULE.evoBonus:1)+1e-6);
 const maxHp=m=>stat(m,0);
-function levelUp(m){const b=maxHp(m);m.lv++;m.st=m.st.map((v,i)=>v+Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)));if(m.hp>0)m.hp+=maxHp(m)-b}
+// nd: 정해진 성장에서 벗어난 만큼. 운은 레벨마다 있지만 멀리 가면 되돌아온다
+function levelUp(m){const b=maxHp(m),D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});if(m.hp>0)m.hp+=maxHp(m)-b}
 // 지금까지 실제로 오른 수치의 평균
 function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:clamp(5-Math.round((tot(SPEC[m.s].gr)-t)/RULE.gap),0,5),sure:m.lv>=RULE.knowLv}}
 const isWild=m=>m.cl>1;
