@@ -41,7 +41,9 @@ const RULE={
   encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
   lv1Rate:.035, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
   rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
-  rareG:[0,.15,.50,.27,.06,.02],                  // 희귀 색 Lv.1의 성장 급수 확률
+  rareG:{                                         // 희귀 색 Lv.1: 초기 급수별 성장 급수 확률. 어느 초기 급수든 일반보다 좋아야 한다
+    D:[0,.15,.50,.27,.06,.02], C:[0,.15,.50,.27,.06,.02], B:[0,.15,.50,.27,.06,.02],
+    A:[0,.13,.42,.29,.10,.06], S:[0,.02,.20,.35,.25,.18], SS:[0,0,.05,.27,.33,.35]},
   rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foes:5,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~5). 맵에 foes가 있으면 그 값을 따른다
@@ -81,7 +83,7 @@ function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]
   for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
 let uid=Date.now();
 const ssT=s=>{const v=((G.d&&G.d.book||{})[s]||{}).i||0;return(v&31)==31?2:(v&15)==15?1:0},initPof=s=>{const[S,W]=RULE.bookP[ssT(s)],P=[...RULE.initP];P[1]-=S-P[4]+W-P[5];P[4]=S;P[5]=W;return P};
-function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG:RULE.growP[GR[g]]),T=tot(S.gr),
+function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG[GR[g]]:RULE.growP[GR[g]]),T=tot(S.gr),
     bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T+rnd(.004,.001):q==4?T-rnd(.46,.01):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
   const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
