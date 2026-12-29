@@ -2,7 +2,7 @@
 const inS=t=>SH.open&&$('shT').textContent==t,own=s=>G.d.mons.find(m=>m.s==s&&!isWild(m)),inP=s=>G.party().find(m=>m.s==s),topLv=()=>Math.max(...G.d.mons.map(m=>m.lv));
 const huntH=k=>()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${k}"]`:'';
 const sealH=s=>()=>G.d.auto.on?'':!SH.open?'#nSeal':inS('포획')?(F.seal==s?'#sbx [data-a="hunt"]':`.cg>[data-v="${s}"]`):'';
-const lookH=s=>()=>!SH.open?'#nMon':inS('엠버린')?(F.pos?'.row>.go[data-a="mon"]':`.cel.${s}`):'';
+const lookH=s=>()=>!SH.open?'#nMon':inS('엠버린')?`.cel.${s}`:'';
 const imgs=(...k)=>`<div class="qim">${k.map(x=>`<div>${pic(x)}</div>`).join('')}</div>`;
 const QS=[
  {id:'fight',n:'싸우는 법 배우기',need:1,ring:5,go:()=>lesson(),h:()=>'',ok:q=>q.c>=1,
@@ -13,20 +13,20 @@ const QS=[
   t:()=>`<p>모두 쓰러져도 <b>잃는 건 없어요.</b><br>치료소에서 바로 회복돼요.</p>`,how:'마을 <b>치료소</b> 들르기'},
  {id:'cap1',n:'이끼거북 봉인하기',need:1,ring:5,sp:'turtle',go:()=>{F.seal=0;sealTab()},h:sealH('turtle'),ok:()=>!!own('turtle'),
   t:()=>`${imgs('turtle1')}<p>카드에 봉인해 <b>3마리 팀</b>을 만들어요.<br><b>Lv.1</b>로 잡아야 크게 자라요!</p>`,how:'<b>포획</b> → 이끼거북 → <b>잡으러 가기</b>'},
- {id:'team',n:'이끼거북을 팀에 넣기',need:1,gold:50,go:()=>{F.pos=0;monTab()},h:()=>!SH.open?'#nMon':inS('엠버린')?'.store .mon.turtle':'[data-a="in"]',ok:()=>!!inP('turtle'),
+ {id:'team',n:'이끼거북을 팀에 넣기',need:1,gold:50,go:()=>{monTab()},h:()=>!SH.open?'#nMon':inS('엠버린')?'.store .mon.turtle':'[data-a="in"]',ok:()=>!!inP('turtle'),
   t:()=>`<p>팀에 넣어야 함께 싸워요.<br>최대 <b>3마리</b></p>`,how:'<b>엠버린</b> → 이끼거북 → <b>팀에 넣기</b>'},
  {id:'cap2',n:'번개독사 봉인하기',need:1,ring:5,sp:'snake',go:()=>{F.seal=0;sealTab()},h:sealH('snake'),ok:()=>!!own('snake'),
   t:()=>`${imgs('snake1')}<p>몸은 약하지만 <b>공격이 아주 강해요.</b></p>`,how:'<b>포획</b> → 번개독사 → <b>잡으러 가기</b>'},
- {id:'form',n:'앞줄과 뒷줄 배치하기',need:1,gold:80,go:()=>{F.pos=0;monTab()},h:()=>!SH.open?'#nMon':!inS('엠버린')?'[data-a="in"]':!inP('snake')?'.store .mon.snake':!inP('turtle')?'.store .mon.turtle':inP('turtle').pos<3?(F.pos==inP('turtle').id?'.cel.no[data-v="3"],.cel.no[data-v="5"]':'.cel.turtle'):F.pos==inP('snake').id?'.cel.no[data-v="0"],.cel.no[data-v="2"],.cel.no[data-v="1"]':'.cel.snake',ok:()=>{const a=inP('turtle'),b=inP('snake');return a&&b&&a.pos>=3&&b.pos<3},
-  t:()=>`<table class="qt"><tr><th>앞줄</th><td>많이 맞아요 · 체력·방어 +5%</td></tr><tr><th>뒷줄</th><td>덜 맞아요 · 공격·속도 +5%</td></tr></table><p><b>거북은 앞, 독사는 뒤!</b></p>`,how:'<b>엠버린</b> → 이끼거북 → <b>앞줄 빈칸</b>'},
+ {id:'form',n:'앞줄과 뒷줄 배치하기',need:1,gold:80,go:()=>{monTab()},h:()=>!SH.open?'#nMon':!inS('엠버린')?(inS('이끼거북')&&inP('turtle')||inS('번개독사')&&inP('snake')?'[data-a="row"]':'[data-a="in"]'):!inP('snake')?'.store .mon.snake':!inP('turtle')?'.store .mon.turtle':inP('turtle').pos<3?'.cel.turtle':'.cel.snake',ok:()=>{const a=inP('turtle'),b=inP('snake');return a&&b&&a.pos>=3&&b.pos<3},
+  t:()=>`<table class="qt"><tr><th>앞줄</th><td>많이 맞아요 · 체력·방어 +5%</td></tr><tr><th>뒷줄</th><td>덜 맞아요 · 공격·속도 +5%</td></tr></table><p><b>거북은 앞, 독사는 뒤!</b></p>`,how:'이끼거북을 <b>꾹 눌러 앞줄로</b> 끌기'},
  {id:'elem',n:'속성 상성 맞히기',need:1,ring:5,go:()=>quiz(),h:()=>'',ok:q=>q.c>=1,
   t:()=>`<div class="wh" style="width:min(100%,220px)">${wheelSvg(1)}</div><table class="qt"><tr><th>화살표 방향</th><td>피해 <b>125%</b></td></tr><tr><th>반대 방향</th><td>피해 <b>75%</b></td></tr></table>`,how:'<b>문제 하나</b> 맞히기'},
- {id:'stat',n:'이끼거북 능력치 살펴보기',need:1,gold:50,go:()=>{F.pos=0;monTab()},h:lookH('turtle'),ok:q=>q.c>=1&&!SH.open,
-  t:()=>`<table class="qt"><tr><th>체력</th><td>버티는 힘</td></tr><tr><th>공격</th><td>때리는 힘</td></tr><tr><th>방어</th><td>피해 줄이기</td></tr><tr><th>속도</th><td>선공 · 회피 · 명중</td></tr></table><p>${raceOf().n} 특성: 팀 전체 <b>${raceOf().bn} +5%</b></p>`,how:'<b>엠버린</b> → 이끼거북 → <b>자세히 보기</b>'},
+ {id:'stat',n:'이끼거북 능력치 살펴보기',need:1,gold:50,go:()=>{monTab()},h:lookH('turtle'),ok:q=>q.c>=1&&!SH.open,
+  t:()=>`<table class="qt"><tr><th>체력</th><td>버티는 힘</td></tr><tr><th>공격</th><td>때리는 힘</td></tr><tr><th>방어</th><td>피해 줄이기</td></tr><tr><th>속도</th><td>선공 · 회피 · 명중</td></tr></table><p>${raceOf().n} 특성: 팀 전체 <b>${raceOf().bn} +5%</b></p>`,how:'<b>엠버린</b> → <b>이끼거북</b> 누르기'},
  {id:'lv5',n:'잡은 엠버린을 Lv.5로 키우기',need:1,ring:5,go:()=>huntTab(),h:huntH('rat'),ok:()=>G.d.mons.some(m=>m.s!='rat'&&!isWild(m)&&m.lv>=5),
   t:()=>`<p>같은 엠버린도 <b>자라는 힘</b>이 달라요.<br>키워 봐야 알 수 있어요!</p>`,how:'<b>사냥</b> → 들쥐 굴 <b>가기</b>'},
- {id:'grade',n:'성장률과 급수 확인하기',need:1,gold:80,go:()=>{F.pos=0;monTab()},h:lookH('turtle'),ok:q=>q.c>=1&&!SH.open,
-  t:()=>`<p><b class="g0">D</b> · <b class="g1">C</b> · <b class="g2">B</b> · <b class="g3">A</b> · <b class="g4">S</b> · <b class="g5">SS</b> 순서로 좋아요</p><table class="qt"><tr><th>초기 급수</th><td>잡자마자 보여요</td></tr><tr><th>성장 급수</th><td><b>Lv.${RULE.knowLv}</b>에 확실해져요</td></tr></table>`,how:'<b>엠버린</b> → 이끼거북 → <b>총성장률</b> 보기'},
+ {id:'grade',n:'성장률과 급수 확인하기',need:1,gold:80,go:()=>{monTab()},h:lookH('turtle'),ok:q=>q.c>=1&&!SH.open,
+  t:()=>`<p><b class="g0">D</b> · <b class="g1">C</b> · <b class="g2">B</b> · <b class="g3">A</b> · <b class="g4">S</b> · <b class="g5">SS</b> 순서로 좋아요</p><table class="qt"><tr><th>초기 급수</th><td>잡자마자 보여요</td></tr><tr><th>성장 급수</th><td><b>Lv.${RULE.knowLv}</b>에 확실해져요</td></tr></table>`,how:'<b>엠버린</b> → 이끼거북 눌러 <b>총성장률</b> 보기'},
  {id:'grass',n:'높은 풀숲에서 3번 이기기',need:3,ring:10,go:()=>huntTab(),h:huntH('grass'),ok:q=>q.c>=3,
   t:()=>`${imgs('turtle1','snake1')}<p>Lv.5 거북과 독사가 나와요.<br>팀 <b>Lv.6</b>이면 넉넉해요.</p>`,how:'<b>사냥</b> → 높은 풀숲 <b>가기</b>'},
  {id:'auto',n:'자동 포획 켜 두기',need:1,gold:200,ring:10,keep:1,go:()=>{F.seal=0;sealTab()},h:()=>G.d.auto.on?'':!SH.open?'#nSeal':inS('포획')?(F.seal?'#sbx [data-a="hunt"]':'.cg>button'):'',ok:()=>G.d.auto.on&&SPOT[G.d.auto.k].one&&!G.task,
