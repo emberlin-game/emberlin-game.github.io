@@ -80,7 +80,7 @@ function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]
   for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
 let uid=Date.now();
 function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:RULE.initP),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG:RULE.growP[GR[g]]),T=tot(S.gr),
-    bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T-rnd(.10,.02):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
+    bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T+rnd(.004,.001):q==4?T-rnd(.46,.01):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
   const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포인트로 더한 값
@@ -92,9 +92,17 @@ const maxHp=m=>stat(m,0);
 // 예전 엠버린을 체력 성장 6.5 규칙으로 바꾼다. 총성장률(급수)은 지키고 공방속에서 체력으로 옮긴다
 function hpFix(m){const n=m.lv-m.cl,hf=RULE.hpMin+rnd(.6,.06),shift=(a,h)=>{const T=tot(a),k=(T-h/4)/(T-a[0]/4);return k>.2?a.map((v,i)=>i?v*k:h):null},g0=m.g[0];if(g0<hf)m.g=shift(m.g,hf)||m.g;
   if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),h=Math.max(hf,a[0]+m.g[0]-g0);if(a[0]<h-.001){const b=shift(a,h)||m.g;m.st=b.map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0]}m.hp=Math.round(maxHp(m)*r)}}
-function levelUp(m){const b=maxHp(m),D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,!i&&m.g[0]>RULE.hpMin?m.c0[0]+(RULE.hpMin+.01)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});if(m.hp>0)m.hp+=maxHp(m)-b}
+// 총합의 운은 Lv.20에 다가갈수록 줄어 Lv.20부터는 타고난 총성장률과 같아진다. 그래서 확정된 급수가 흔들리지 않는다 (체력은 두고 공방속으로 맞춘다)
+function fixTot(m,p){if(m.cl!=1||m.lv<17)return;const n=m.lv-1,lim=Math.max(0,20-m.lv)*.4,a=m.st.map((v,i)=>v-p[i]),dv=tot(m.st)-tot(m.c0)-tot(m.g)*n,cut=dv-clamp(dv,-lim,lim),s=a[1]+a[2]+a[3];if(Math.abs(cut)<1e-6||s<1e-6)return;const k=Math.max(0,(s-cut)/s);m.st=a.map((v,i)=>p[i]+(i?v*k:v));m.nd=m.nd.map((d,i)=>i?d+a[i]*(k-1):d)}
+// 예전 저장: SS였던 엠버린은 7.00(종마다 SS 기준) 이상으로 올리고, 나머지는 실제로 자란 만큼을 그대로 굳힌다. 능력치는 내려가지 않는다
+function ssFix(m){if(m.cl!=1)return;const T=tot(SPEC[m.s].gr),n=m.lv-1,G0=tot(m.g),sc=(g,t)=>{const k=(t-g[0]/4)/(tot(g)-g[0]/4);return g.map((v,i)=>i?v*k:v)},a=n?m.st.map((v,i)=>(v-m.c0[i])/n):null,t0=a?tot(a):0,sure=m.lv>=RULE.knowLv;
+  let t=sure?t0:G0;const ss=t>=T-.2;if(ss)t=Math.max(t,G0,T+.002);else if(sure)t=Math.min(t,T-.01);
+  m.g=sc(m.g,t);if(!a)return;const up=sure?t-t0:ss?t-G0:0;if(up>0){const b=sc(a,t0+up);m.st=b.map((v,i)=>m.c0[i]+v*n)}}
+function levelUp(m){const b=maxHp(m),p0=m.st,D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,!i&&m.g[0]>RULE.hpMin?m.c0[0]+(RULE.hpMin+.01)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});fixTot(m,p0);if(m.hp>0)m.hp+=maxHp(m)-b}
 // 지금까지 실제로 오른 수치의 평균
-function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:clamp(5-Math.round((tot(SPEC[m.s].gr)-t)/RULE.gap),0,5),sure:m.lv>=RULE.knowLv}}
+// 성장 급수: 화면에 보이는 둘째 자리까지 반올림해 SS 기준과 같거나 높으면 SS, 조금이라도 모자라면 S 이하
+const gradeT=(s,t)=>{const T=tot(SPEC[s].gr);return Math.round(t*100)>=Math.round(T*100)?5:clamp(5-Math.round((T-t)/RULE.gap),0,4)};
+function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:gradeT(m.s,t),sure:m.lv>=RULE.knowLv}}
 const isWild=m=>m.cl>1;
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, Lv.20부터는 성장 급수도 반영
