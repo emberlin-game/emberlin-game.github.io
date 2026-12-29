@@ -22,7 +22,7 @@ const QS=[
  {id:'elem',n:'속성 상성 맞히기',need:1,ring:5,go:()=>quiz(),h:()=>'',ok:q=>q.c>=1,
   t:()=>`<div class="wh" style="width:min(100%,220px)">${wheelSvg(1)}</div><p>속성은 톱니바퀴처럼 물고 물려요. <b>화살표가 향하는 쪽</b>에게 피해를 <b>125%</b> 주고, 거꾸로는 <b>75%</b>만 줘요.</p><p>들쥐처럼 속성이 없는 <b>무속성</b>은 다섯 속성에게 약해요.</p>`,how:'그림을 보고 <b>문제 하나</b>를 맞혀 보세요'},
  {id:'stat',n:'이끼거북 능력치 살펴보기',need:1,gold:50,go:()=>{F.pos=0;monTab()},h:lookH('turtle'),ok:q=>q.c>=1&&!SH.open,
-  t:()=>{const R=raceOf();return`<table class="qt"><tr><th>체력</th><td>오래 버티는 힘</td></tr><tr><th>공격</th><td>높을수록 더 아프게 때려요</td></tr><tr><th>방어</th><td>받는 피해를 줄여요</td></tr><tr><th>속도</th><td>먼저 움직이고, 잘 피하고, 잘 맞혀요</td></tr></table><p><b>종족 특성</b>: 당신은 ${R.n}이라 팀의 엠버린 모두 <b>${R.bn} +5%</b>를 받고 싸워요.</p>`},how:'<b>엠버린</b> → 이끼거북 → <b>자세히 보기</b>. 다 보면 닫아 주세요'},
+  t:()=>{const R=raceOf();return`<table class="qt"><tr><th>체력</th><td>오래 버티는 힘</td></tr><tr><th>공격</th><td>높을수록 더 아프게 때려요</td></tr><tr><th>방어</th><td>받는 피해를 줄여요</td></tr><tr><th>속도</th><td>먼저 움직이고, 잘 피하고, 잘 맞혀요. 상대가 훨씬 빠르면 공격이 자주 빗나가요</td></tr></table><p><b>종족 특성</b>: 당신은 ${R.n}이라 팀의 엠버린 모두 <b>${R.bn} +5%</b>를 받고 싸워요.</p>`},how:'<b>엠버린</b> → 이끼거북 → <b>자세히 보기</b>. 다 보면 닫아 주세요'},
  {id:'lv5',n:'잡은 엠버린을 Lv.5로 키우기',need:1,ring:5,go:()=>huntTab(),h:huntH('rat'),ok:()=>G.d.mons.some(m=>m.s!='rat'&&!isWild(m)&&m.lv>=5),
   t:()=>`<p>같은 이끼거북이라도 <b>자라는 속도가 모두 달라요.</b> 레벨이 오를 때 능력치가 얼마나 오르는지를 <b>성장률</b>이라고 해요.</p><p>직접 키워 보면 이 녀석이 얼마나 대단한지 드러나요.</p>`,how:'<b>사냥</b> → 들쥐 굴 <b>가기</b>. 셋이 함께 싸우면 금방이에요'},
  {id:'grade',n:'성장률과 급수 확인하기',need:1,gold:80,go:()=>{F.pos=0;monTab()},h:lookH('turtle'),ok:q=>q.c>=1&&!SH.open,
