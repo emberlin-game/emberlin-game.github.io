@@ -36,7 +36,7 @@ const RULE={
   btP:.10, btMin:.02, btMax:.08,                  // 한계 돌파: 성장 SS급 가운데 이 확률로 SS 기준을 넘는다. 레벨당 +0.02~0.08 = Lv.100에 +2~9포인트(체력 4 = 1)
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
-  knowLv:20, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
+  knowLv:40, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
   encField:.01, encWalkZone:.03, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
   lv1Rate:.035, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
   rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
@@ -92,8 +92,8 @@ const maxHp=m=>stat(m,0);
 // 예전 엠버린을 체력 성장 6.5 규칙으로 바꾼다. 총성장률(급수)은 지키고 공방속에서 체력으로 옮긴다
 function hpFix(m){const n=m.lv-m.cl,hf=RULE.hpMin+rnd(.6,.06),shift=(a,h)=>{const T=tot(a),k=(T-h/4)/(T-a[0]/4);return k>.2?a.map((v,i)=>i?v*k:h):null},g0=m.g[0];if(g0<hf)m.g=shift(m.g,hf)||m.g;
   if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),h=Math.max(hf,a[0]+m.g[0]-g0);if(a[0]<h-.001){const b=shift(a,h)||m.g;m.st=b.map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0]}m.hp=Math.round(maxHp(m)*r)}}
-// 총합의 운은 Lv.20에 다가갈수록 줄어 Lv.20부터는 타고난 총성장률과 같아진다. 그래서 확정된 급수가 흔들리지 않는다 (체력은 두고 공방속으로 맞춘다)
-function fixTot(m,p){if(m.cl!=1||m.lv<17)return;const n=m.lv-1,lim=Math.max(0,20-m.lv)*.4,a=m.st.map((v,i)=>v-p[i]),dv=tot(m.st)-tot(m.c0)-tot(m.g)*n,cut=dv-clamp(dv,-lim,lim),s=a[1]+a[2]+a[3];if(Math.abs(cut)<1e-6||s<1e-6)return;const k=Math.max(0,(s-cut)/s);m.st=a.map((v,i)=>p[i]+(i?v*k:v));m.nd=m.nd.map((d,i)=>i?d+a[i]*(k-1):d)}
+// 총합의 운은 확정 레벨(knowLv)에 다가갈수록 줄어 그때부터는 타고난 총성장률과 같아진다. 그래서 확정된 급수가 흔들리지 않는다 (체력은 두고 공방속으로 맞춘다)
+function fixTot(m,p){if(m.cl!=1||m.lv<RULE.knowLv-6)return;const n=m.lv-1,lim=Math.max(0,RULE.knowLv-m.lv)*.4,a=m.st.map((v,i)=>v-p[i]),dv=tot(m.st)-tot(m.c0)-tot(m.g)*n,cut=dv-clamp(dv,-lim,lim),s=a[1]+a[2]+a[3];if(Math.abs(cut)<1e-6||s<1e-6)return;const k=Math.max(0,(s-cut)/s);m.st=a.map((v,i)=>p[i]+(i?v*k:v));m.nd=m.nd.map((d,i)=>i?d+a[i]*(k-1):d)}
 // 예전 저장: SS였던 엠버린은 7.00(종마다 SS 기준) 이상으로 올리고, 나머지는 실제로 자란 만큼을 그대로 굳힌다. 능력치는 내려가지 않는다
 function ssFix(m){if(m.cl!=1)return;const T=tot(SPEC[m.s].gr),n=m.lv-1,G0=tot(m.g),sc=(g,t)=>{const k=(t-g[0]/4)/(tot(g)-g[0]/4);return g.map((v,i)=>i?v*k:v)},a=n?m.st.map((v,i)=>(v-m.c0[i])/n):null,t0=a?tot(a):0,sure=m.lv>=RULE.knowLv;
   let t=sure?t0:G0;const ss=t>=T-.2;if(ss)t=Math.max(t,G0,T+.002);else if(sure)t=Math.min(t,T-.01);
@@ -105,7 +105,7 @@ const gradeT=(s,t)=>{const T=tot(SPEC[s].gr);return Math.round(t*100)>=Math.roun
 function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:gradeT(m.s,t),sure:m.lv>=RULE.knowLv}}
 const isWild=m=>m.cl>1;
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
-// 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, Lv.20부터는 성장 급수도 반영
+// 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
 function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
 const xpOf=(m,foes)=>{let g=0;for(const f of foes)g+=(8+4*f.lv)*clamp(1-(m.lv-f.lv-3)*.06,.15,1);return Math.round(g)};
 function gainXp(m,foes){m.xp+=xpOf(m,foes);let u=0;while(m.lv<RULE.maxLv&&m.xp>=xpNeed(m.lv)){m.xp-=xpNeed(m.lv);levelUp(m);u++}return u}
