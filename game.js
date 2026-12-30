@@ -161,7 +161,7 @@ const A={close:()=>sheet(),lesson:()=>lesson(),sort(k){const s=G.d.sort||{k:'gra
   gift(){for(const s of['turtle','snake']){if(G.d.mons.length>=bagMax())break;const m=newMon(s,1,3);m.hp=maxHp(m);G.d.mons.push(m);const b=rec(s);b.n++;b.i|=8;if(G.d.party.length<RULE.team)G.d.party.push(m.id)}monTab()},
   reset(){if(!F.rs){F.rs=1;return redraw(setTab)}F={};try{localStorage.removeItem(KEY)}catch(e){}sheet();begin()}};
 Object.assign(A,SHOP_A);
-$('shB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if($('shT').textContent=='엠버린'&&['mon','me'].includes(b.dataset.a))SH.bk={y:$('shB').scrollTop};A[b.dataset.a](b.dataset.v,b);G.save();hud()};
+$('shB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if($('shT').textContent=='엠버린'&&['mon','me','freeTab'].includes(b.dataset.a))SH.bk={y:$('shB').scrollTop};A[b.dataset.a](b.dataset.v,b);G.save();hud()};
 $('shX').onclick=()=>sheet();$('shK').onclick=()=>{const y=SH.bk?SH.bk.y:0;monTab();$('shB').scrollTop=y;G.save();hud()};$('sheet').onclick=e=>{if(e.target===$('sheet'))sheet()};
 $('nCatch').onclick=huntTab;$('nSeal').onclick=()=>{F.seal=0;sealTab()};$('nMon').onclick=()=>{F.pos=0;F.nw=new Set(G.d.nw||[]);G.d.nw=[];monTab();G.save();hud()};$('nMe').onclick=()=>A.me();$('nBook').onclick=()=>bookTab();$('nSet').onclick=()=>{F={};setTab()};// 귀환: 걷지 않고 바로 마을 광장으로
 $('nTown').onclick=()=>{if(G.busy||B.on)return;if(G.d.auto.on)stopAuto();sheet();G.task=null;setPos('town',965,1240);G.save();sfx('heal');W.c.animate([{filter:'brightness(2.6) saturate(.3)'},{filter:'none'}],{duration:450,easing:'ease-out'});toast(`${MAPS.town.n}로 귀환했어요`)};$('autoBar').onclick=stopAuto;
