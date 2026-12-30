@@ -65,8 +65,8 @@ const RULE={
   growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
     D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
     A:[.07,.18,.37,.25,.08,.05], S:[0,.05,.23,.35,.22,.15], SS:[0,0,.10,.30,.30,.30]},
-  // 성장 급수 구간: 최고 총성장률(SPEC gr 합, 보통 7.0)에서 몇 백분의 일 모자란가. SS 0~19(7.00~6.81), S ~30(6.80~6.70), A ~70(6.30), B ~110(5.90), C ~150(5.50), D ~190(5.10)
-  band:[190,150,110,70,30,19], sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
+  // 성장 급수 구간: 최고 총성장률(SPEC gr 합, 보통 7.0)에서 몇 백분의 일 모자란가. SS 0~19(7.00~6.81), S ~30(6.80~6.70), A ~40(6.60), B ~50(6.50), C ~60(6.40), D ~80(6.20)
+  band:[80,60,50,40,30,19], sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:40, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
@@ -103,7 +103,7 @@ function elemS(a,b){if(a=='hero'||b=='hero')return 1;let v=1;for(const x of els(
 // 캐릭터: 엠버린과 같은 방식으로 싸우지만 상성과 기술이 없고 봉인을 맡는다
 Object.defineProperty(SPEC,'hero',{value:{get n(){return G.d.hero?G.d.hero.name:'조련사'},el:'무',get sk(){return ['w','n','r'].map(gAt).filter(Boolean).map(gSk).filter(Boolean)},get eg(){return RULE.eg+gOn().reduce((a,x)=>a+(x.eg||0),0)}}});
 // 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
-Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[200,30,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}],rage:'덩굴이 바우를 더 세게 조인다! 바우가 울부짖는다',cap:'덩굴이 카드를 튕겨 냈다!'}});
+Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}],rage:'덩굴이 바우를 더 세게 조인다! 바우가 울부짖는다',cap:'덩굴이 카드를 튕겨 냈다!'}});
 J.tail1=[[.5,.45,.28,0,0,-.016],[.84,.25,.2,-.8,.010,-.02],[.06,.62,.12,1.9,.03,.012],[.2,.72,.14,1.5,.014,.01],[.74,.6,.14,-.3,.006,-.01],[.05,.42,.1,2.4,.035,-.015]];
 J.tail2=[[.55,.5,.28,0,0,-.014],[.89,.28,.2,-.8,.010,-.018],[.08,.62,.14,1.9,.028,.012],[.24,.76,.14,1.5,.012,.008],[.76,.2,.16,-1.4,.018,-.014],[.1,.36,.12,2.4,.035,-.016]];
 J.spike1=[[.42,.42,.3,0,0,-.016],[.82,.42,.2,-.8,.010,-.018],[.06,.62,.12,1.8,.022,.008],[.6,.6,.16,-.4,.006,-.008],[.9,.14,.12,-.9,.012,-.01],[.3,.62,.15,.4,0,-.006]];
@@ -111,7 +111,7 @@ J.spike2=[[.42,.4,.32,0,0,-.013],[.84,.47,.2,-.8,.010,-.016],[.07,.62,.12,1.8,.0
 J.grim1=[[.4,.42,.32,0,0,-.013],[.86,.42,.2,-.8,.010,-.016],[.06,.62,.12,1.8,.02,.008],[.64,.6,.14,-.4,.006,-.010],[.9,.16,.16,-.9,.010,-.010],[.5,.16,.18,0,0,-.012]];
 Object.assign(SZ,{tail1:1.04,tail2:1.36,spike1:.98,spike2:1.3,grim1:2});
 // 큰뿔 마수 그믐: 수인 1장의 우두머리
-Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',el:'땅',el2:'악',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[200,30,25,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
+Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',el:'땅',el2:'악',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
@@ -135,8 +135,8 @@ const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>s
 // S 기준: 초기치는 최고에서 체력 4를 뺀 값, 성장률은 최고의 6.8/7.0
 const sIni=s=>SPEC[s].ss.map((v,i)=>i?v:v-4),sGr=s=>{const g=SPEC[s].gr,T=tot(g);return g.map(v=>v*(T-RULE.sCut)/T)};
 // 급수 구간을 좁히며 옮긴 저장: 예전 구간에서의 급수와 순서를 지키도록 새 구간으로 끌어올린다. 능력치는 내려가지 않는다
-function reband(m){if(m.cl!=1)return;const O=[999,170,130,90,50,19],B=RULE.band,T=tot(SPEC[m.s].gr),t=tot(m.g),d=Math.round((T-t)*100);let q=0;for(let k=5;k>0;k--)if(d<=O[k]){q=k;break}if(q==5)return;
-  const nd=q==4?B[5]+1+(d-20)*(B[4]-B[5]-1)/30:q?d-20:Math.min(d-20,B[0]),up=(d-nd)/100;if(up<=.0001)return;const n=m.lv-1,k=(t+up)/t;m.g=m.g.map(v=>v*k);if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),z=tot(a),j=(z+up)/z;m.st=a.map((v,i)=>m.c0[i]+v*j*n);m.hp=Math.round(maxHp(m)*r)}}
+function reband(m,v){if(m.cl!=1)return;const O=v>1?[190,150,110,70,30,19]:[210,170,130,90,50,19],B=RULE.band,T=tot(SPEC[m.s].gr),t=tot(m.g),d=Math.min(O[0],Math.round((T-t)*100));let q=0;for(let k=5;k>0;k--)if(d<=O[k]){q=k;break}if(q==5)return;
+  const nd=B[q+1]+1+(d-O[q+1]-1)*(B[q]-B[q+1]-1)/(O[q]-O[q+1]-1),up=T-nd/100-t;if(up<=.0001)return;const n=m.lv-1,k=(t+up)/t;m.g=m.g.map(v=>v*k);if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),z=tot(a),j=(z+up)/z;m.st=a.map((v,i)=>m.c0[i]+v*j*n);m.hp=Math.round(maxHp(m)*r)}}
 // 최고(7.0)를 넘는 성장은 없다: 예전 한계 돌파 엠버린을 최고로 맞춘다
 function capTop(m){if(!m.bt)return;delete m.bt;delete m.btS;const T=tot(SPEC[m.s].gr)+.002,sc=g=>{const t=tot(g);return t>T?g.map(v=>v*T/t):g},n=m.lv-1;m.g=sc(m.g);if(n>0){const r=m.hp/maxHp(m);m.st=sc(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.hp=Math.max(m.hp>0?1:0,Math.round(maxHp(m)*Math.min(1,r)))}}
 const maxHp=m=>stat(m,0);
