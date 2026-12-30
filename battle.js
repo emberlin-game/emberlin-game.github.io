@@ -24,7 +24,7 @@ $('bgl').addEventListener('webglcontextlost',e=>{e.preventDefault();GL.ok=false}
 
 // 상세 화면 초상화: 전투와 같은 관절 움직임으로 숨 쉬게 그린다
 function portrait(t){if(!B.on)for(const c of document.querySelectorAll('.porc'))drawPor(c,t)}
-function drawPor(c,t){const k=c.dataset.k,im=IMG[k],d=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(!im.width||!w||!h)return;if(c.width!=w||c.height!=h){c.width=w;c.height=h}
+function drawPor(c,t){const k=c.dataset.k,im=IMG[k],d=2,w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(!im.width||!w||!h)return;if(c.width!=w||c.height!=h){c.width=w;c.height=h}
   const g=c.getContext('2d'),s=Math.min(w*.88/im.width,h*.84/im.height),W2=im.width*s,H2=im.height*s,x=w/2,y=h/2+H2/2+h*.02,ph=t*(k.startsWith('turtle')?1.9:2.7);g.clearRect(0,0,w,h);g.fillStyle='#1c262038';g.beginPath();g.ellipse(x,y-H2*.02,W2*.42,H2*.07,0,0,7);g.fill();
   const tx=GL.ok&&tex(k);if(!tx){g.save();g.translate(x,y);g.scale(1,1+.02*Math.sin(ph));if(c.dataset.r)g.filter='hue-rotate(150deg)';g.drawImage(im,-W2/2,-H2,W2,H2);g.restore();return}
   const gl=GL.gl,L=GL.L,o=gl.canvas;if(o.width!=w||o.height!=h){o.width=w;o.height=h}gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform2f(L.R,w,h);gl.uniform2f(L.P,x,y);gl.uniform2f(L.Z,W2,H2);for(const[u,v]of[['T',ph],['F',1],['Q',1+.008*Math.sin(ph)],['O',1],['W',0],['H',c.dataset.r?2.6:0],['K',0]])gl.uniform1f(L[u],v);
