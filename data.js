@@ -14,7 +14,28 @@ const SPEC={
 const pc=v=>Math.round(v*100)+'%';
 const skD=(s,long)=>({hit:long?`공격력의 ${s.p}배 피해`:`${s.p}배 공격`,all:long?`적 모두에게 ${s.p}배 피해`:`모두 ${s.p}배`,
   gnaw:long?`${s.p}배 피해 · ${RULE.lowN}턴 방어 -${pc(RULE.lowD)}`:`${s.p}배 · 방어 -${pc(RULE.lowD)}`,poison:long?`${s.p}배 피해 · ${RULE.psnN}턴 독 (턴마다 체력 ${pc(RULE.psnD)}, 우두머리는 공격력의 ${RULE.psnB}배)`:`${s.p}배 · ${RULE.psnN}턴 독`,
-  heal:long?`가장 다친 동료 체력 ${pc(s.p)} 회복`:`체력 ${pc(s.p)} 회복`,hide:`${RULE.hideN}턴 회피 +${pc(RULE.hideEv)}`})[s.t];
+  volley:long?`${s.p}배 화살을 2~3번. 처음은 고른 적, 다음부터는 아무 적에게나 (같은 적은 피해 ${pc(s.dr?.[1])} → ${pc(s.dr?.[2])})`:`${s.p}배 2~3번`,
+  pierce:long?`고른 적과 그 앞뒤의 적에게 ${s.p}배 피해`:`앞뒤 ${s.p}배`,taunt:long?`고른 적이 ${s.n1}턴 동안 나만 공격 (우두머리는 ${s.nb}턴)`:`${s.n1}턴 나만 공격`,
+  heal:s.mix?long?`고른 동료를 회복: 동료 최대 체력의 ${pc(s.mix[0])} + 내 최대 체력의 ${pc(s.mix[1])}`:'고른 동료 회복':long?`가장 다친 동료 체력 ${pc(s.p)} 회복`:`체력 ${pc(s.p)} 회복`,hide:`${RULE.hideN}턴 회피 +${pc(RULE.hideEv)}`})[s.t];
+// ── 장비: 능력치는 모두 절대값 [체력,공격,방어,속도]. 상점에서는 세 단계만 판다 (고급부터는 필드와 레이드) ──
+const GT=[{n:'낡은',lv:1},{n:'튼튼한',lv:15},{n:'정교한',lv:30}],SLOTN={w:'무기',h:'투구',a:'갑옷',x1:'액세서리 1',x2:'액세서리 2'};
+const GEAR={
+  bow:{s:'w',n:'활',at:'쏘기',st:[[0,4,-1,0],[0,12,-3,0],[0,20,-5,0]],c:[300,3000,12000],sk:{n:'난사',t:'volley',p:.75,c:3,dr:[1,.7,.5]}},
+  spear:{s:'w',n:'창',at:'찌르기',st:[[0,5,0,-1],[0,16,0,-3],[0,28,0,-6]],c:[300,3000,12000],sk:{n:'꿰뚫기',t:'pierce',p:1.3,c:3}},
+  shield:{s:'w',n:'방패',at:'밀치기',push:[.7,.6],st:[[4,0,4,-1],[12,0,11,-3],[24,0,20,-6]],c:[300,3000,12000],sk:{n:'도발',t:'taunt',c:4,n1:2,nb:1}},
+  staff:{s:'w',n:'지팡이',at:'축복의 빛',leech:0.2,st:[[16,-2,0,0],[40,-5,0,0],[72,-9,0,0]],c:[300,3000,12000],sk:{n:'치유의 손길',t:'heal',mix:[.08,.13],c:3}},
+  hheavy:{s:'h',n:'중갑 투구',st:[[0,0,2,0],[0,0,5,-1],[0,0,9,-2]],c:[150,1500,6000]},
+  hlight:{s:'h',n:'경갑 투구',st:[[0,0,1,1],[0,0,2,2],[0,0,4,3]],c:[150,1500,6000]},
+  hrobe:{s:'h',n:'천 두건',st:[[4,0,1,0],[12,0,1,0],[16,0,3,0]],c:[150,1500,6000]},
+  aheavy:{s:'a',n:'중갑옷',st:[[0,0,4,-1],[0,0,9,-2],[0,0,16,-4]],c:[250,2500,10000]},
+  alight:{s:'a',n:'경갑옷',st:[[0,0,2,1],[0,0,4,3],[0,0,7,5]],c:[250,2500,10000]},
+  arobe:{s:'a',n:'로브',st:[[8,0,1,0],[16,0,3,0],[28,0,5,0]],c:[250,2500,10000]},
+  ward:{s:'x',n:'보호막 부적',v:[.08,.11,.14],c:[500,4000,15000],d:v=>`싸움을 시작할 때 최대 체력 ${pc(v)}만큼 보호막`},
+  thorn:{s:'x',n:'반사 부적',v:[.1,.14,.18],c:[500,4000,15000],d:v=>`받은 피해의 ${pc(v)}를 되돌려줌`}
+};
+// G.d.inv = [{id,k:종류,t:단계,eg?:차례마다 엠버 추가}], G.d.eq = {w,h,a,x1,x2: 장비 id}
+const gInv=()=>G.d.inv||(G.d.inv=[]),gEq=()=>G.d.eq||(G.d.eq={}),gAt=s=>gInv().find(x=>x.id==gEq()[s]),gOn=()=>Object.keys(SLOTN).map(gAt).filter(Boolean),gName=x=>`${GT[x.t].n} ${GEAR[x.k].n}`;
+const gSum=()=>gOn().reduce((a,x)=>GEAR[x.k].st?a.map((v,i)=>v+GEAR[x.k].st[x.t][i]):a,[0,0,0,0]),gW=()=>{const x=gAt('w');return x&&GEAR[x.k]},gCharm=k=>gOn().filter(x=>x.k==k).reduce((a,x)=>Math.max(a,GEAR[k].v[x.t]),0);
 // 기술 위력 기준 (일반 공격 = 1). 흔함(턴당 2): 2코 1.3, 3코 1.5 / 귀함(턴당 3): 4코 1.8, 5코 2.05, 6코 2.3, 7코 2.6
 // 여러 마리를 때리거나 독이 있으면 이 위력을 나눠 담는다. 귀함이 같은 턴 수에 흔함보다 1.25배쯤 세지는 값
 const egOf=s=>SPEC[s].eg||RULE.eg;
@@ -71,7 +92,7 @@ function elem(a,b){if(a==b)return 1;const la=LIGHT.includes(a),lb=LIGHT.includes
 const els=s=>SPEC[s].el2?[SPEC[s].el,SPEC[s].el2]:[SPEC[s].el];
 function elemS(a,b){if(a=='hero'||b=='hero')return 1;let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
 // 캐릭터: 엠버린과 같은 방식으로 싸우지만 상성과 기술이 없고 봉인을 맡는다
-Object.defineProperty(SPEC,'hero',{value:{get n(){return G.d.hero?G.d.hero.name:'조련사'},el:'무',sk:[]}});
+Object.defineProperty(SPEC,'hero',{value:{get n(){return G.d.hero?G.d.hero.name:'조련사'},el:'무',get sk(){const w=gW();return w?[w.sk]:[]},get eg(){return RULE.eg+gOn().reduce((a,x)=>a+(x.eg||0),0)}}});
 // 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
 Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[200,30,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}]}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
