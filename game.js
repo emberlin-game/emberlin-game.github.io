@@ -76,7 +76,8 @@ const FACE={로안:'img/f_roan.webp','이끼 할멈':'img/f_moss.webp','촌장 �
 function talkNext(){clearTimeout(TT);const x=TQ.shift();if(!x){$('talk').classList.add('hide');return}talkShow(x);TT=setTimeout(talkNext,6500)}
 function talkShow(x){const e=$('talk');e.classList.remove('hide');e.querySelector('b').textContent=x[0]=='조련사'&&G.d.hero?G.d.hero.name:x[0];const fc=x[0]=='조련사'?HS.face:FACE[x[0]];e.classList.toggle('nf',!fc);e.classList.toggle('na',!x[0]);e.querySelector('span').textContent=x[1];const f=e.querySelector('.f');f.style.backgroundImage=fc?`url(${fc})`:'';f.style.backgroundSize='contain';f.style.backgroundPosition='bottom'}$('talk').onclick=talkNext;
 // ── 메뉴 ──
-const SH={open:false};function sheet(t,h,full){SH.open=!!t;const e=$('sheet');if(!t)e.firstElementChild.style.animation='';e.classList.toggle('hide',!t);if(!t)F.nw=null;e.classList.toggle('full',!!full&&full!='roomy');e.classList.toggle('roomy',full=='roomy');e.classList.toggle('wide',full=='wide');if(t){$('shT').textContent=t;$('shB').innerHTML=h;$('shB').scrollTop=0}}
+// 뒤로: 엠버린 화면에서 들어간 상세는 보던 자리로 돌아간다
+const SH={open:false,bk:null};function sheet(t,h,full){SH.open=!!t;if(!t||t=='엠버린')SH.bk=null;$('shK').classList.toggle('hide',!SH.bk);const e=$('sheet');if(!t)e.firstElementChild.style.animation='';e.classList.toggle('hide',!t);if(!t)F.nw=null;e.classList.toggle('full',!!full&&full!='roomy');e.classList.toggle('roomy',full=='roomy');e.classList.toggle('wide',full=='wide');if(t){$('shT').textContent=t;$('shB').innerHTML=h;$('shB').scrollTop=0}}
 const redraw=f=>{const y=$('shB').scrollTop,b=$('sheet').firstElementChild;b.style.animation='none';f();$('shB').scrollTop=y};
 const elb=s=>`<span class="el ${SPEC[s].el=='번개'?'v':''}" ${SPEC[s].el=='무'?'style="background:#6b6656"':''}>${SPEC[s].el=='무'?'무속성':SPEC[s].el}</span>`;
 // 속성 색: 카드와 초상화 안쪽 바탕
@@ -160,8 +161,8 @@ const A={close:()=>sheet(),lesson:()=>lesson(),sort(k){const s=G.d.sort||{k:'gra
   gift(){for(const s of['turtle','snake']){if(G.d.mons.length>=bagMax())break;const m=newMon(s,1,3);m.hp=maxHp(m);G.d.mons.push(m);const b=rec(s);b.n++;b.i|=8;if(G.d.party.length<RULE.team)G.d.party.push(m.id)}monTab()},
   reset(){if(!F.rs){F.rs=1;return redraw(setTab)}F={};try{localStorage.removeItem(KEY)}catch(e){}sheet();begin()}};
 Object.assign(A,SHOP_A);
-$('shB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.v,b);G.save();hud()};
-$('shX').onclick=()=>sheet();$('sheet').onclick=e=>{if(e.target===$('sheet'))sheet()};
+$('shB').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if($('shT').textContent=='엠버린'&&['mon','me'].includes(b.dataset.a))SH.bk={y:$('shB').scrollTop};A[b.dataset.a](b.dataset.v,b);G.save();hud()};
+$('shX').onclick=()=>sheet();$('shK').onclick=()=>{const y=SH.bk?SH.bk.y:0;monTab();$('shB').scrollTop=y;G.save();hud()};$('sheet').onclick=e=>{if(e.target===$('sheet'))sheet()};
 $('nCatch').onclick=huntTab;$('nSeal').onclick=()=>{F.seal=0;sealTab()};$('nMon').onclick=()=>{F.pos=0;F.nw=new Set(G.d.nw||[]);G.d.nw=[];monTab();G.save();hud()};$('nMe').onclick=()=>A.me();$('nBook').onclick=()=>bookTab();$('nSet').onclick=()=>{F={};setTab()};// 귀환: 걷지 않고 바로 마을 광장으로
 $('nTown').onclick=()=>{if(G.busy||B.on)return;if(G.d.auto.on)stopAuto();sheet();G.task=null;setPos('town',965,1240);G.save();sfx('heal');W.c.animate([{filter:'brightness(2.6) saturate(.3)'},{filter:'none'}],{duration:450,easing:'ease-out'});toast(`${MAPS.town.n}로 귀환했어요`)};$('autoBar').onclick=stopAuto;
 // 필드의 자동 버튼: 서 있는 사냥터(없으면 마지막 사냥터)에서 자동 시작, 다시 누르면 멈춤
