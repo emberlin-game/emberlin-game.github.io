@@ -1,0 +1,20 @@
+// ── 내 캐릭터: 스탯 나누기, 자리, 초기화. 시작 20, 레벨업마다 3 (수치는 RULE.hero*) ──
+let MS={d:[0,0,0,0],rs:0,note:''}; // d: 아직 확정하지 않은 스탯
+const meLeft=()=>heroM().pt-MS.d.reduce((a,b)=>a+b,0);
+function meTab(keep){const m=heroM(),new0=!hsSum(m);if(!keep||meLeft()<0)MS.d=new0?hsRec(m.sp,m.pt):[0,0,0,0];if(!keep)MS.rs=0;
+  const L=meLeft(),used=MS.d.some(v=>v),low=m.sp.some((v,i)=>v+MS.d[i]<1),k=[4,1,1,1],c=m.lv*RULE.heroRe,b=(i,n,t,off)=>`<button data-a="mes" data-v="${i}:${n}" ${off?'disabled':''} aria-label="${STN[i]} ${n>0?n+' 올리기':'내리기'}">${t}</button>`;
+  sheet('내 캐릭터',`<div class="met">${MS.note?`<div class="men">${MS.note}</div>`:''}<div class="meh"><div class="im"><img src="${ART.hero1}" alt=""></div><div><h3>${SPEC.hero.n} Lv.${m.lv}</h3><div class="xb"><u style="width:${Math.min(100,m.xp/xpNeed(m.lv)*100)}%"></u><span>경험치 ${m.xp} / ${xpNeed(m.lv)}</span></div><p class="mut">엠버린과 함께 싸우고 <b>봉인</b>을 맡아요.<br>${raceOf().n} 특성: ${raceOf().bn} +5%</p></div></div>
+  <div class="sum meb"><div class="opt"><b>남은 스탯</b><b class="evl">${L}</b></div>${STN.map((n,i)=>`<div class="mer"><b>${n}</b><span>${(m.sp[i]+MS.d[i])*k[i]}${MS.d[i]?`<em>+${MS.d[i]*k[i]}</em>`:''}</span>${b(i,-1,'−',!MS.d[i])}${b(i,1,'+',!L)}${b(i,10,'+10',!L)}</div>`).join('')}<p class="mut">체력은 스탯 1에 +4 · 레벨업마다 스탯 +${RULE.heroUp}</p>
+  ${m.pt?`<div class="row"><button data-a="merec" ${L?'':'disabled'}>추천대로 나누기</button><button class="go" data-a="meok" ${!used||low?'disabled':''}>${low&&used?'모두 1 이상 필요해요':'확정'}</button></div>`:''}</div>
+  <div class="row"><button data-a="row" data-v="hero">${m.pos<3?'앞줄':'뒷줄'}로 옮기기</button>${new0?'':`<button data-a="mers" ${G.d.gold<c?'disabled':''}>${MS.rs?'정말 초기화할까요?':`스탯 초기화<small>${c.toLocaleString()}골드</small>`}</button>`}</div></div>`,1)}
+const meDraw=()=>redraw(()=>meTab(1));
+Object.assign(A,{me(){MS.note='';meTab()},
+  mes(v){const[i,n]=v.split(':').map(Number),L=meLeft();MS.rs=0;MS.d[i]=n>0?MS.d[i]+Math.min(n,L):Math.max(0,MS.d[i]+n);meDraw()},
+  merec(){const m=heroM(),now=m.sp.map((v,i)=>v+MS.d[i]);hsRec(now,meLeft()).forEach((v,i)=>MS.d[i]+=v);meDraw()},
+  meok(){const m=heroM();if(!MS.d.some(v=>v)||meLeft()<0||m.sp.some((v,i)=>v+MS.d[i]<1))return;const d=MS.d;MS.d=[0,0,0,0];hsPut(d);MS.note='';sfx('up');toast('스탯을 올렸어요');G.save();if(MS.done){const f=MS.done;MS.done=0;sheet();f()}else meDraw()},
+  mers(){const m=heroM(),c=m.lv*RULE.heroRe;if(G.d.gold<c)return;if(!MS.rs){MS.rs=1;return meDraw()}G.d.gold-=c;m.pt+=hsSum(m);m.sp=[0,0,0,0];hsSync(m);MS.d=[0,0,0,0];toast('스탯을 모두 돌려받았어요');redraw(()=>meTab())}});
+// 처음 만들 때: 20스탯을 나눈다. 그냥 닫으면 추천대로 나눈다
+function meFirst(){return new Promise(res=>{G.busy=1;const end=()=>{clearInterval(t);MS.done=0;const m=heroM();if(!hsSum(m))hsPut(hsRec(m.sp,m.pt));m.hp=maxHp(m);G.busy=0;res()};MS.note=`처음 받은 <b>스탯 ${RULE.heroPt}</b>을 나눠 주세요!`;meTab();MS.done=end;const t=setInterval(()=>{if(!inS('내 캐릭터'))end()},200)})}
+// 예전부터 하던 사람에게 한 번: 바뀐 팀과 스탯 안내
+setInterval(()=>{const N=G.d.hsNew;if(!N||SH.open||B.on||G.busy||G.chat||!HS.img||!$('maker').classList.contains('hide')||!$('story').classList.contains('hide'))return;delete G.d.hsNew;const L=N.map(G.mon).filter(Boolean);
+  MS.note=`<b>이제 캐릭터도 함께 싸워요!</b><br>팀은 <b>캐릭터 + 엠버린 2마리</b>예요.${L.length?`<br>${L.map(m=>`${SPEC[m.s].n} Lv.${m.lv}`).join(', ')}은(는) 잠가서 보관함에 넣어뒀어요.`:''}<br>받은 <b>스탯 ${heroM().pt}</b>을 나눠 주세요.`;meTab();G.save()},600);

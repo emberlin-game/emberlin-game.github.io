@@ -20,6 +20,9 @@ const skD=(s,long)=>({hit:long?`공격력의 ${s.p}배 피해`:`${s.p}배 공격
 const egOf=s=>SPEC[s].eg||RULE.eg;
 const tier=c=>c>=RULE.midC?'중급':'초급',ecB=c=>`<i class="ec${c>=RULE.midC?' mid':''}">${c}</i>`; // 기술 등급과 소모량 표시
 const RULE={
+  team:2,                                          // 전투에 나가는 엠버린 수 (캐릭터 1명은 따로 늘 함께 싸운다)
+  heroPt:20, heroUp:3, heroXp:.75, heroRe:100,     // 캐릭터: 처음 스탯, 레벨업마다 스탯, 엠버린 대비 경험치, 스탯 초기화 값(레벨당 골드)
+  heroRec:[5,6,4,5],                               // 추천으로 나누는 비율 [체력,공격,방어,속도]. 체력은 1포인트에 4
   hpMin:6.5,                                       // 모든 엠버린의 체력 성장은 이 값을 넘는다. 모자라면 총성장률은 그대로 두고 공방속에서 옮겨 온다
   lowD:.35, lowN:2, psnD:.08, psnN:3, psnB:.3,    // 방어 낮춤: 세기와 턴 / 독: 턴마다 최대 체력의 비율과 턴. 우두머리는 체력이 높으니 비율 대신 건 엠버린 공격력의 psnB배
   reCost:[500,1000,2000,4000,8000],               // 다시 태어나기(초기치·성장률 다시 뽑기) 값 (한 마리에 5번)
@@ -59,16 +62,18 @@ const J={
   rat2:[[.4,.55,.28,0,0,-.018],[.78,.36,.2,-.7,.010,-.018],[.58,.18,.13,-1.3,-.008,-.01],[.48,.32,.11,-1.9,-.02,.006],[.08,.13,.17,2,.034,.01],[.62,.6,.14,.4,.004,-.01]]
 };
 J.boar1=[[.36,.5,.32,0,0,-.014],[.8,.42,.22,-.8,.010,-.018],[.72,.16,.2,-.8,.012,-.012],[.93,.16,.14,-.9,.012,-.010],[.06,.6,.12,1.8,.022,.008],[.62,.66,.14,-.4,.008,-.008]];
-const SZ={boar1:1.75,turtle1:.92,turtle2:1.42,snake1:.86,snake2:1.36,rat1:.62,rat2:1.02};
+const SZ={hero1:.53,boar1:1.75,turtle1:.92,turtle2:1.42,snake1:.86,snake2:1.36,rat1:.62,rat2:1.02};
 const LIGHT=['빛','악'];
 // 속성 배율: 무속성은 다섯 속성에 90%, 빛·악에 110%. 다섯 속성은 빛·악에 90%, 무속성에 125%. 빛↔악은 서로 125%. 다섯 속성은 불>숲>땅>번개>물>불 순서로 이긴다(125%/75%)
 const CYC=['불','숲','땅','번개','물'];
 function elem(a,b){if(a==b)return 1;const la=LIGHT.includes(a),lb=LIGHT.includes(b);if(la&&lb)return 1.25;if(a=='무')return lb?1.1:.9;if(b=='무')return la?1:1.25;if(lb)return .9;if(la)return 1;const i=CYC.indexOf(a),j=CYC.indexOf(b);return[1,1.25,1,1,.75][(j-i+5)%5]}
 // 두 속성: 모든 짝의 +와 -를 더한다 (50~150%)
 const els=s=>SPEC[s].el2?[SPEC[s].el,SPEC[s].el2]:[SPEC[s].el];
-function elemS(a,b){let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
+function elemS(a,b){if(a=='hero'||b=='hero')return 1;let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
+// 캐릭터: 엠버린과 같은 방식으로 싸우지만 상성과 기술이 없고 봉인을 맡는다
+Object.defineProperty(SPEC,'hero',{value:{get n(){return G.d.hero?G.d.hero.name:'조련사'},el:'무',sk:[]}});
 // 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
-Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[215,30,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}]}});
+Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[200,30,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}]}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
@@ -102,7 +107,7 @@ function fixTot(m,p){if(m.cl!=1||m.lv<RULE.knowLv-6)return;const n=m.lv-1,lim=Ma
 function ssFix(m){if(m.cl!=1)return;const T=tot(SPEC[m.s].gr),n=m.lv-1,G0=tot(m.g),sc=(g,t)=>{const k=(t-g[0]/4)/(tot(g)-g[0]/4);return g.map((v,i)=>i?v*k:v)},a=n?m.st.map((v,i)=>(v-m.c0[i])/n):null,t0=a?tot(a):0,sure=m.lv>=RULE.knowLv;
   let t=sure?t0:G0;const ss=t>=T-.2;if(ss)t=Math.max(t,G0,T+.002);else if(sure)t=Math.min(t,T-.01);
   m.g=sc(m.g,t);if(!a)return;const up=sure?t-t0:ss?t-G0:0;if(up>0){const b=sc(a,t0+up);m.st=b.map((v,i)=>m.c0[i]+v*n)}}
-function levelUp(m){const b=maxHp(m),p0=m.st,D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,!i&&m.g[0]>RULE.hpMin?m.c0[0]+(RULE.hpMin+.01)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});fixTot(m,p0);if(m.hp>0)m.hp+=maxHp(m)-b}
+function levelUp(m){if(m.s=='hero'){m.lv++;m.pt+=RULE.heroUp;return}const b=maxHp(m),p0=m.st,D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,!i&&m.g[0]>RULE.hpMin?m.c0[0]+(RULE.hpMin+.01)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});fixTot(m,p0);if(m.hp>0)m.hp+=maxHp(m)-b}
 // 지금까지 실제로 오른 수치의 평균
 // 성장 급수: 화면에 보이는 둘째 자리까지 반올림해 SS 기준과 같거나 높으면 SS, 조금이라도 모자라면 S 이하
 const gradeT=(s,t)=>{const T=tot(SPEC[s].gr);return Math.round(t*100)>=Math.round(T*100)?5:clamp(5-Math.round((T-t)/RULE.gap),0,4)};
@@ -111,7 +116,7 @@ const isWild=m=>m.cl>1;
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
 function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
-const xpOf=(m,foes)=>{let g=0;for(const f of foes)g+=(8+4*f.lv)*clamp(1-(m.lv-f.lv-3)*.06,.15,1);return Math.round(g)};
+const xpOf=(m,foes)=>{let g=0;for(const f of foes)g+=(8+4*f.lv)*clamp(1-(m.lv-f.lv-3)*.06,.15,1);return Math.round(g*(m.s=='hero'?RULE.heroXp:1))};
 function gainXp(m,foes){m.xp+=xpOf(m,foes);let u=0;while(m.lv<RULE.maxLv&&m.xp>=xpNeed(m.lv)){m.xp-=xpNeed(m.lv);levelUp(m);u++}return u}
 const goldOf=f=>f.reduce((a,m)=>a+3+m.lv,0);
 // 사냥 장소 (x, y는 그림 좌표)

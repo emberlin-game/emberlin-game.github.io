@@ -25,7 +25,20 @@ async function heroSheet(h){const B=await heroBase(heroKey(h)),c=document.create
   [h.h,h.c].forEach((n,q)=>{if(!DYE[n])return;const C=DYE[n].c.map(hex),[l,m,t]=B.R[q];for(let i=0;i<o.length;i+=4){const k=B.b[i+q]/255;if(k<.04||!o[i+3])continue;const L=B.a[i]*.3+B.a[i+1]*.59+B.a[i+2]*.11,u=L<l?0:L<m?(L-l)/(m-l||1):Math.min(1,(L-m)/(t-m)),lo=L<m?C[0]:C[1],hi=L<m?C[1]:C[2],f=L<l?Math.max(.25,L/(l||1)):1;for(let j=0;j<3;j++)o[i+j]=B.a[i+j]*(1-k)+(lo[j]+(hi[j]-lo[j])*u)*f*k}});
   g.putImageData(new ImageData(o,B.w,B.h),0,0);return c}
 const HS={img:null};
-async function wearHero(){const h=G.d.hero;if(!h)return;HS.img=await heroSheet(h);const i=HS.img,w=i.width/6,c=document.createElement('canvas');c.width=c.height=170;const s=Math.min(w*.92,i.height*.5);c.getContext('2d').drawImage(i,w*.54-s/2,0,s,s,0,0,170,170);HS.face=c.toDataURL();if(useTown()&&G.map=='town')setPos('town',...near(MAPS.town,G.p.x,G.p.y))}
+async function wearHero(){const h=G.d.hero;if(!h)return;HS.img=await heroSheet(h);const i=HS.img,w=i.width/6,c=document.createElement('canvas');c.width=c.height=170;const s=Math.min(w*.92,i.height*.5);c.getContext('2d').drawImage(i,w*.54-s/2,0,s,s,0,0,170,170);HS.face=c.toDataURL();{const f=document.createElement('canvas');f.width=Math.floor(w);f.height=i.height;f.getContext('2d').drawImage(i,0,0,f.width,i.height,0,0,f.width,i.height);ART.hero1=f.toDataURL();IMG.hero1=f;if(GL.tex.hero1){GL.gl.deleteTexture(GL.tex.hero1);delete GL.tex.hero1}}if(useTown()&&G.map=='town')setPos('town',...near(MAPS.town,G.p.x,G.p.y))}
+// ── 싸우는 캐릭터: G.d.hs = {lv,xp,sp:[체,공,방,속에 준 스탯],pt:남은 스탯,hp,pos}. 모습(G.d.hero)과 따로 저장한다 ──
+IMG.hero1=new Image;ART.hero1='';J.hero1=[[.62,.18,.28,-.6,.012,-.012],[.2,.24,.12,1.6,-.03,.01],[.2,.66,.18,1.2,-.03,.004],[.5,.42,.26,0,0,-.012],[.8,.62,.1,.4,.008,-.006],[.35,.62,.12,.2,-.006,-.008]];
+RIG.hero1={n:[.55,.36],d:[.05,-1],r:[-.02,.08],paw:[.83,.6,.13],px:.5};
+MO.hero={
+  atk:[[0,{}],[.3,{b:-.16,h:-.08,sq:.95,pw:-.1,ph:-.04,x:-.08}],[.42,{b:-.2,h:-.1,sq:.95,pw:-.12,ph:-.06,x:-.1}],[.53,{b:.24,h:.1,pw:.16,ph:-.03,x:.24}],[.68,{b:.14,h:.05,pw:.08,x:.14}],[1,{}]],
+  throw:[[0,{}],[.35,{b:-.2,h:-.1,pw:-.06,ph:-.22,sq:.97}],[.5,{b:-.24,h:-.12,pw:-.08,ph:-.26}],[.62,{b:.2,h:.12,pw:.2,ph:-.08,x:.1}],[1,{}]],
+  hurt:[[0,{}],[.22,{b:-.2,h:-.14,x:-.08}],[.55,{b:.07,h:.08,sq:.95}],[1,{}]],
+  die:[[0,{}],[.2,{b:-.18,h:-.12}],[.4,{b:.1,h:.2,sq:.86}],[.66,{b:-1.42,y:-.1,x:.3}],[.76,{b:-1.34,y:-.14,x:.3}],[1,{b:-1.42,y:-.1,x:.3}]]};
+const hsSync=m=>{m.st=[m.sp[0]*4,m.sp[1],m.sp[2],m.sp[3]];return m},hsSum=m=>m.sp.reduce((a,b)=>a+b,0);
+const heroM=()=>{const m=G.d.hs||(G.d.hs={s:'hero',id:'hero',lv:1,cl:1,xp:0,sp:[0,0,0,0],pt:RULE.heroPt,pos:2});hsSync(m);m.hp??=maxHp(m);return m};
+// 추천 비율에 가장 모자란 곳부터 1씩 n포인트를 나눈 값
+function hsRec(sp,n){const o=[...sp],R=RULE.heroRec;while(n-->0){let k=0;for(let i=1;i<4;i++)if(o[i]/R[i]<o[k]/R[k]-1e-9)k=i;o[k]++}return o.map((v,i)=>v-sp[i])}
+function hsPut(add){const m=heroM(),b=maxHp(m);add.forEach((v,i)=>{m.sp[i]+=v;m.pt-=v});hsSync(m);if(m.hp>0)m.hp=Math.min(maxHp(m),m.hp+Math.max(0,maxHp(m)-b))}
 const raceOf=()=>RACE[G.d.hero?G.d.hero.r:'h'];
 // ── 캐릭터 만들기 화면 ──
 let MK=null;
@@ -33,7 +46,7 @@ const ready=h=>OPEN_RACE.includes(h.r)||!!(G.d.hero&&G.d.hero.r==h.r);
 function makeHero(first){return new Promise(res=>{const e=$('maker'),o=G.d.hero,h=MK={r:'h',g:'m',h:'',c:'',name:'',...(o||{})};let back=false,tk=0,sheetC=null,job=0,alive=true;e.classList.remove('hide');
   const sw=(k,list)=>`<div class="sws"><button data-k="${k}" data-v="" class="sw or ${h[k]?'':'on'}" aria-label="원래 색">원래</button>${list.map(n=>`<button data-k="${k}" data-v="${n}" class="sw ${h[k]==n?'on':''}" style="background:linear-gradient(135deg,${DYE[n].c[2]},${DYE[n].c[1]} 45%,${DYE[n].c[0]})" aria-label="${DYE[n].n}"></button>`).join('')}</div>`;
   const draw=()=>{const R=RACE[h.r],nm=$('mkName')?$('mkName').value:h.name;e.innerHTML=`<div class="mkin"><h1>${o?'캐릭터 꾸미기':'당신은 누구인가요?'}</h1><div class="rc">${Object.keys(RACE).map(k=>`<button data-k="r" data-v="${k}" class="${h.r==k?'on':''}">${RACE[k].n}<small>${RACE[k].bn} +5%</small></button>`).join('')}</div>
-    <div class="mkm"><div class="pv"><canvas id="mkc"></canvas><button data-k="turn" class="turn">${back?'앞모습':'뒷모습'}</button></div><div class="mko"><p class="mkd">${R.d}<br><b>내 엠버린 모두 ${R.bn} +5%</b></p><div class="seg2">${R.g.map((g,i)=>`<button data-k="g" data-v="${g}" class="${h.g==g?'on':''}">${R.gn[i]}</button>`).join('')}</div><label>${R.hair}</label>${sw('h',HAIRS)}<label>${R.cloth}</label>${sw('c',CLOTHS)}</div></div>
+    <div class="mkm"><div class="pv"><canvas id="mkc"></canvas><button data-k="turn" class="turn">${back?'앞모습':'뒷모습'}</button></div><div class="mko"><p class="mkd">${R.d}<br><b>나와 엠버린 모두 ${R.bn} +5%</b></p><div class="seg2">${R.g.map((g,i)=>`<button data-k="g" data-v="${g}" class="${h.g==g?'on':''}">${R.gn[i]}</button>`).join('')}</div><label>${R.hair}</label>${sw('h',HAIRS)}<label>${R.cloth}</label>${sw('c',CLOTHS)}</div></div>
     <div class="mkf"><input id="mkName" maxlength="8" placeholder="이름 (8자까지)" autocomplete="off" aria-label="이름"><button class="go" data-k="ok" ${ready(h)?'':'disabled'}>${ready(h)?(o?'이 모습으로':'시작하기'):'준비 중'}</button></div>${ready(h)?'':`<p class="mkn">${R.n} 이야기는 준비 중이에요. 고향 <b>${R.home}</b>과 <b>${R.pet}</b> 엠버린을 만드는 동안, 모습을 먼저 만나 보세요!</p>`}</div>`;$('mkName').value=nm;load()};
   const load=async()=>{const j=++job,c=await heroSheet(h);if(j==job)sheetC=c};
   const anim=t=>{if(!alive)return;const c=$('mkc');if(c&&sheetC){const d=Math.min(devicePixelRatio||1,2),W=c.clientWidth*d,H=c.clientHeight*d;if(c.width!=W||c.height!=H){c.width=W;c.height=H}const g=c.getContext('2d'),f=(back?3:0)+[0,1,0,2][Math.floor(t/260)%4],fw=sheetC.width/6,s=Math.min(H*.86*RACE[h.r].H/117/sheetC.height,W*.98/fw);g.clearRect(0,0,W,H);g.fillStyle='#1c262044';g.beginPath();g.ellipse(W/2,H*.945,W*.24,H*.026,0,0,7);g.fill();const b=Math.abs(Math.sin(t/260*Math.PI/2))*H*.008;g.drawImage(sheetC,f*fw,0,fw,sheetC.height,W/2-fw*s/2,H*.95-sheetC.height*s-b,fw*s,sheetC.height*s)}requestAnimationFrame(anim)};

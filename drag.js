@@ -19,9 +19,10 @@ addEventListener('pointermove',e=>{if(d&&(e.pointerType=='mouse'&&!e.buttons||d.
 addEventListener('touchmove',e=>{if(d&&(d.on||d.touch)&&e.cancelable)e.preventDefault()},{passive:false});
 box.addEventListener('click',e=>{if(skip){e.stopImmediatePropagation();e.preventDefault();skip=false}},true);
 box.addEventListener('dragstart',e=>e.preventDefault());box.addEventListener('contextmenu',e=>{if(e.target.closest('.cel,.mon'))e.preventDefault()});
-function drop(m,inP,t){const P=G.d.party,o=t.c&&G.party().find(x=>x.pos==t.i);
-  if(t.store){if(!inP)return;if(P.length<2)return toast('팀에는 한 마리 이상 있어야 해요');P.splice(P.indexOf(m.id),1);return}
+function drop(m,inP,t){const P=G.d.party,o=t.c&&G.team().find(x=>x.pos==t.i);
+  if(t.store){if(!inP)return;if(m.s=='hero')return toast('캐릭터는 언제나 함께 싸워요');if(P.length<2)return toast('팀에는 한 마리 이상 있어야 해요');P.splice(P.indexOf(m.id),1);return}
   if(o===m)return;if(inP){if(o)o.pos=m.pos;m.pos=t.i;return}
+  if(o&&o.s=='hero')return toast('캐릭터 자리예요. 다른 칸에 놓아 주세요');
   if(o){P[P.indexOf(o.id)]=m.id;m.pos=t.i;m.hp=m.hp??maxHp(m);return}
-  if(P.length>=3)return toast('팀은 3마리까지예요. 바꿀 엠버린 위에 놓아 주세요');P.push(m.id);m.pos=t.i}
+  if(P.length>=RULE.team)return toast('엠버린은 2마리까지예요. 바꿀 엠버린 위에 놓아 주세요');P.push(m.id);m.pos=t.i}
 }

@@ -6,19 +6,19 @@ const lookH=s=>()=>!SH.open?'#nMon':inS('엠버린')?`.cel.${s}`:'';
 const imgs=(...k)=>`<div class="qim">${k.map(x=>`<div>${pic(x)}</div>`).join('')}</div>`;
 const QS=[
  {id:'fight',n:'싸우는 법 배우기',need:1,ring:5,go:()=>lesson(),h:()=>'',ok:q=>q.c>=1,
-  t:()=>`<table class="qt"><tr><th>공격</th><td>엠버 0</td></tr><tr><th>기술</th><td>숫자만큼 엠버 사용</td></tr><tr><th>방어</th><td>피해 절반</td></tr><tr><th>봉인</th><td>체력이 적을수록 잘 잡혀요</td></tr></table>`,how:'촌장님과 <b>연습 전투</b>'},
+  t:()=>`<table class="qt"><tr><th>공격</th><td>엠버 0</td></tr><tr><th>기술</th><td>숫자만큼 엠버 사용</td></tr><tr><th>방어</th><td>피해 절반</td></tr><tr><th>봉인</th><td><b>캐릭터</b>만 할 수 있어요</td></tr></table>`,how:'촌장님과 <b>연습 전투</b>'},
  {id:'hunt',n:'들쥐를 3번 이기기',need:3,ring:5,go:()=>huntTab(),h:huntH('rat'),ok:q=>q.c>=3||topLv()>=4,
   t:()=>`${imgs('rat1')}<p>가면 <b>알아서 싸워요.</b><br>이기면 경험치와 골드!</p>`,how:'<b>사냥</b> → 들쥐 굴 <b>가기</b>'},
  {id:'heal',n:'치료소에 들르기',need:1,gold:30,go:()=>visit('heal'),ok:q=>q.c>=1,
   t:()=>`<p>모두 쓰러져도 <b>잃는 건 없어요.</b><br>치료소에서 바로 회복돼요.</p>`,how:'마을 <b>치료소</b> 들르기'},
  {id:'cap1',n:'이끼거북 봉인하기',need:1,ring:5,sp:'turtle',go:()=>{F.seal=0;sealTab()},h:sealH('turtle'),ok:()=>!!own('turtle'),
-  t:()=>`${imgs('turtle1')}<p>카드에 봉인해 <b>3마리 팀</b>을 만들어요.<br><b>Lv.1</b>로 잡아야 크게 자라요!</p>`,how:'<b>포획</b> → 이끼거북 → <b>잡으러 가기</b>'},
+  t:()=>`${imgs('turtle1')}<p>카드에 봉인해 <b>팀</b>을 만들어요.<br><b>Lv.1</b>로 잡아야 크게 자라요!</p>`,how:'<b>포획</b> → 이끼거북 → <b>잡으러 가기</b>'},
  {id:'team',n:'이끼거북을 팀에 넣기',need:1,gold:50,go:()=>{monTab()},h:()=>!SH.open?'#nMon':inS('엠버린')?'.store .mon.turtle':'[data-a="in"]',ok:()=>!!inP('turtle'),
-  t:()=>`<p>팀에 넣어야 함께 싸워요.<br>최대 <b>3마리</b></p>`,how:'<b>엠버린</b> → 이끼거북 → <b>팀에 넣기</b>'},
+  t:()=>`<p>팀에 넣어야 함께 싸워요.<br><b>나 + 엠버린 2마리</b></p>`,how:'<b>엠버린</b> → 이끼거북 → <b>팀에 넣기</b>'},
  {id:'cap2',n:'번개독사 봉인하기',need:1,ring:5,sp:'snake',go:()=>{F.seal=0;sealTab()},h:sealH('snake'),ok:()=>!!own('snake'),
   t:()=>`${imgs('snake1')}<p>몸은 약하지만 <b>공격이 아주 강해요.</b></p>`,how:'<b>포획</b> → 번개독사 → <b>잡으러 가기</b>'},
- {id:'form',n:'앞줄과 뒷줄 배치하기',need:1,gold:80,go:()=>{monTab()},h:()=>!SH.open?'#nMon':!inS('엠버린')?(inS('이끼거북')&&inP('turtle')||inS('번개독사')&&inP('snake')?'[data-a="row"]':'[data-a="in"]'):!inP('snake')?'.store .mon.snake':!inP('turtle')?'.store .mon.turtle':inP('turtle').pos<3?'.cel.turtle':'.cel.snake',ok:()=>{const a=inP('turtle'),b=inP('snake');return a&&b&&a.pos>=3&&b.pos<3},
-  t:()=>`<table class="qt"><tr><th>앞줄</th><td>많이 맞아요 · 체력·방어 +5%</td></tr><tr><th>뒷줄</th><td>덜 맞아요 · 공격·속도 +5%</td></tr></table><p><b>거북은 앞, 독사는 뒤!</b></p>`,how:'이끼거북을 <b>꾹 눌러 앞줄로</b> 끌기'},
+ {id:'form',n:'앞줄과 뒷줄 배치하기',need:1,gold:80,go:()=>{monTab()},h:()=>!SH.open?'#nMon':!inS('엠버린')?(inS('이끼거북')&&inP('turtle')||inS('번개독사')&&inP('snake')?'[data-a="row"]':G.party().length<RULE.team?'[data-a="in"]':'[data-a="in"][data-o="rat"]'):!inP('snake')?'.store .mon.snake':!inP('turtle')?'.store .mon.turtle':inP('turtle').pos<3?'.cel.turtle':'.cel.snake',ok:()=>{const a=inP('turtle'),b=inP('snake');return a&&b&&a.pos>=3&&b.pos<3},
+  t:()=>`<table class="qt"><tr><th>앞줄</th><td>많이 맞아요 · 체력·방어 +5%</td></tr><tr><th>뒷줄</th><td>덜 맞아요 · 공격·속도 +5%</td></tr></table><p><b>들쥐</b> 대신 <b>독사</b>를 넣고<br><b>거북은 앞, 독사는 뒤!</b></p>`,how:'독사를 들쥐와 <b>교체</b>, 거북은 <b>꾹 눌러 앞줄로</b> 끌기'},
  {id:'elem',n:'속성 상성 맞히기',need:1,ring:5,go:()=>quiz(),h:()=>'',ok:q=>q.c>=1,
   t:()=>`<div class="wh" style="width:min(100%,220px)">${wheelSvg(1)}</div><table class="qt"><tr><th>화살표 방향</th><td>피해 <b>125%</b></td></tr><tr><th>반대 방향</th><td>피해 <b>75%</b></td></tr></table>`,how:'<b>문제 하나</b> 맞히기'},
  {id:'stat',n:'이끼거북 능력치 살펴보기',need:1,gold:50,go:()=>{monTab()},h:lookH('turtle'),ok:q=>q.c>=1&&!SH.open,
@@ -33,12 +33,12 @@ const QS=[
   t:()=>`<p><b>끝없이 잡아서 SS급을 키워 봐요!</b></p><table class="qt"><tr><th>가득 차면</th><td><b>낮은 카드</b>부터 버리고 계속 잡아요</td></tr><tr><th>게임을 꺼도</th><td>${RULE.offMaxH}시간까지 절반 속도로 사냥</td></tr></table>`,how:'<b>포획</b> → 엠버린 → <b>잡으러 가기</b>'}];
 const QL=()=>human()?[...QS,...CH1]:QS;
 const qNo=()=>{const i=Q.s.i,q=Q.cur();return q.ch?[`${q.ch}장`,i-QS.length+1,CH1.length]:['퀘스트',i+1,QS.length]};
-const Q={get s(){return G.d.q||(G.d.q=G.party().length>2&&topLv()>=10?{i:QS.length,c:0,s:1}:{i:0,c:0,s:0})},cur(){return QL()[Q.s.i]},is(id){const q=Q.cur();return!!q&&q.id==id}};
+const Q={get s(){return G.d.q||(G.d.q=G.party().length>=RULE.team&&topLv()>=10?{i:QS.length,c:0,s:1}:{i:0,c:0,s:0})},cur(){return QL()[Q.s.i]},is(id){const q=Q.cur();return!!q&&q.id==id}};
 // 배우는 동안: 잡을 차례에는 Lv.1 한 마리만, 확실하게 봉인된다
 const qFoes=k=>{const q=Q.cur();return q&&q.sp==k&&!own(k)?[Object.assign(newMon(k,1),{rare:false})]:null};
 const qEasy=e=>{const q=Q.cur();return!!q&&q.sp==e.m.s&&e.m.lv==1&&e.m.hp/e.mx<.65};
-// 팀이 셋이 되기 전에는 한 마리씩, 우리보다 센 상대는 나오지 않는다
-const qSoft=L=>{if(G.party().length>2)return L;const t=Math.max(2,Math.max(...G.party().map(m=>m.lv)));return L.slice(0,1).map(f=>f.lv>t?newMon(f.s,t):f)};
+// 팀을 다 짜기 전에는 한 마리씩, 우리보다 센 상대는 나오지 않는다
+const qSoft=L=>{if(G.party().length>=RULE.team&&Q.s.i>QS.findIndex(q=>q.id=='form'))return L;const t=Math.max(2,Math.max(...G.party().map(m=>m.lv)));return L.slice(0,1).map(f=>f.lv>t?newMon(f.s,t):f)};
 function qev(k){const q=Q.cur();if(!q)return;if(k=='win'&&(q.id=='hunt'||q.id=='grass'&&G.d.auto.k=='grass')||k=='heal'&&q.id=='heal'||k=='detail'&&(q.id=='stat'||q.id=='grade')&&Q.s.s||k=='quiz'&&q.id=='elem'){Q.s.c++;G.save()}}
 const gift=q=>[q.ring?`빈 카드 ${q.ring}장`:'',q.gold?`골드 ${q.gold}`:''].filter(Boolean).join(', ');
 function questPage(){const s=Q.s,q=Q.cur();if(!q)return;s.s=1;G.save();sheet('퀘스트',`<div class="qp"><span class="qn">${q.ch?`${qNo()[0]} · `:''}${qNo()[1]} / ${qNo()[2]}</span><h3>${q.n}</h3>${q.t()}<div class="sum" style="display:block"><b>할 일</b>${q.need>1?` (${Math.min(s.c,q.need)}/${q.need})`:''}<br>${q.how}</div><p class="mut">보상: ${gift(q)}</p><div class="row"><button class="go" data-a="qgo">하러 가기</button></div></div>`);hud()}
@@ -48,7 +48,7 @@ function qDone(){const s=Q.s,q=Q.cur(),D=G.d;D.ring+=q.ring||0;D.gold+=q.gold||0
 function endPage(){Q.s.end=0;G.save();sheet('배우기 끝!',`<div class="qp"><h3>이제 어엿한 조련사예요</h3><table class="qt"><tr><th>Lv.${RULE.evoLv}</th><td>성장 급수가 확실해지고<br>웅장한 성체로 진화해요</td></tr><tr><th>카드북</th><td>만난 엠버린을 모두 채워 봐요</td></tr></table><p class="mut">다시 보기: 톱니바퀴 → 도움말</p></div>`)}
 const helpTab=()=>sheet('도움말',QS.map(q=>`<details class="hz qh"><summary>${q.n}</summary><div class="qp">${q.t()}<p class="mut">${q.how}</p>${q.id=='fight'?'<div class="row"><button class="go" data-a="lesson">연습 전투 하기</button></div>':''}</div></details>`).join('')+`<details class="hz qh"><summary>엠버 게이지</summary><div class="qp"><table class="qt"><tr><th>흔한 엠버린</th><td>차례마다 +${RULE.eg}</td></tr><tr><th>귀한 엠버린</th><td>차례마다 +3</td></tr><tr><th>초급 기술</th><td>${ecB(1)}${ecB(2)}${ecB(3)}</td></tr><tr><th>중급 기술</th><td>${ecB(4)} 이상</td></tr></table></div></details><details class="hz qh"><summary>골드 쓰는 법</summary><div class="qp"><table class="qt"><tr><th>카드</th><td>비쌀수록 잘 잡혀요</td></tr><tr><th>향수</th><td>Lv.1 확률 2배</td></tr><tr><th>넓히기</th><td>보관함·창고 자리</td></tr></table></div></details>`+'<details class="hz qh"><summary>속성 상성표</summary><div class="row"><button data-a="wheelp">상성표 보기</button></div></details>');
 // 자꾸 지면 멈추고 무엇을 하면 좋은지 알려준다
-function lostHelp(){const n=G.party().length,k=G.d.auto.k;stopAuto();G.loss=0;const cap=n<3;sheet('잠깐!',`<div class="qp"><h3>여기는 아직 벅차요</h3><p>${cap?`<b>3마리 팀</b>을 만들면 훨씬 쉬워요. (지금 ${n}마리)`:'<b>들쥐 굴</b>에서 레벨을 올리고 다시 와요.'}</p><div class="row"><button class="go" data-a="${cap?'toSeal':'hunt'}" data-v="rat">${cap?'포획하러 가기':'들쥐 굴로 가기'}</button><button data-a="hunt" data-v="${k}">그래도 다시</button></div></div>`)}
+function lostHelp(){const n=G.party().length,k=G.d.auto.k;stopAuto();G.loss=0;const cap=n<RULE.team;sheet('잠깐!',`<div class="qp"><h3>여기는 아직 벅차요</h3><p>${cap?`<b>엠버린 2마리</b>를 데려가면 훨씬 쉬워요.`:'<b>들쥐 굴</b>에서 레벨을 올리고 다시 와요.'}</p><div class="row"><button class="go" data-a="${cap?'toSeal':'hunt'}" data-v="rat">${cap?'포획하러 가기':'들쥐 굴로 가기'}</button><button data-a="hunt" data-v="${k}">그래도 다시</button></div></div>`)}
 Object.assign(A,{qgo(){sheet();Q.cur()&&Q.cur().go()},qans(v){if(v=='땅')qev('quiz');else quiz(1)},toSeal(){F.seal=0;sealTab()},help:helpTab,wheelp(){wheelTab()}});
 $('qbar').onclick=()=>{if(!G.busy&&!B.on)questPage()};
 let qT=0,qEl=null;function qTick(now){if(now-qT<140||$('ghost'))return;qT=now;const q=Q.cur(),hid=k=>$(k).classList.contains('hide'),free=!B.on&&!G.busy&&hid('story')&&hid('maker')&&hid('scene'),bar=$('qbar');

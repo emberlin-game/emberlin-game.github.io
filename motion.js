@@ -44,7 +44,7 @@ const MO={
     hide:[[0,{}],[.35,{sq:.72,h:.15}],[.8,{sq:.78,h:.12}],[1,{}]],
     guard:[[0,{}],[.3,{sq:.84,b:-.04,h:.1}],[.75,{sq:.85,b:-.04,h:.1}],[1,{}]],
     cheer:[[0,{}],[.2,{sq:.86}],[.45,{y:-.16,sq:1.08,h:-.2}],[.68,{sq:.88}],[1,{}]]}};
-const MOD={atk:710,gnaw:710,bolt:710,bash:710,slam:900,hurt:420,die:950,roar:900,cast:750,dodge:420,hide:620,guard:520,cheer:600};
+const MOD={atk:710,gnaw:710,bolt:710,bash:710,slam:900,hurt:420,die:950,roar:900,cast:750,dodge:420,hide:620,guard:520,cheer:600,throw:700};
 const moOf=(s,k)=>(MO[s]&&MO[s][k])||MO.all[k]||(MO[s]&&MO[s].atk)||MO.all.cast;
 // a: 크기(1이 기본). 빠른 배속에서는 같은 비율로 빨라진다
 function moPlay(u,k,a=1){if(!u.dead||k=='die')u.mo={k,a,t0:performance.now(),d:MOD[k]||700}}
