@@ -13,11 +13,23 @@ const GSVG={
   arobe:(a,b)=>`<path d="M16 6H32L42 27L36 30L33 24L38 44H10L15 24L12 30L6 27Z" fill="${a}"/><path d="M24 7V43" stroke="${b}" stroke-width="3.400"/><path d="M15 25H33" stroke="#ffa81f" stroke-width="3.400"/>`,
   ward:(a,b)=>`<path d="M14 4C14 12 34 12 34 4" fill="none" stroke-width="2.600"/><circle cx="24" cy="28" r="16" fill="${a}"/><path d="M24 18L32 21V28C32 33 28.500 36 24 38C19.500 36 16 33 16 28V21Z" fill="#8ec8ee" stroke-width="2"/>`,
   thorn:(a,b)=>`<path d="M14 4C14 12 34 12 34 4" fill="none" stroke-width="2.600"/><circle cx="24" cy="28" r="16" fill="${a}"/><path d="M24 15L27 24L37 23L29.500 29L33 38L24 33L15 38L18.500 29L11 23L21 24Z" fill="#e0533a" stroke-width="2"/>`};
-const gSvg=(k,t,c='gi')=>`<svg class="${c}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#1c2620" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${GSVG[k](...GCOL[t])}</svg>`;
-// 전투에서 손에 든 무기. 손(그림의 82%, 62% 자리)을 따라 움직인다
-const GIMG={},WH={bow:[.62,.05,0],spear:[.95,.1,.12],shield:[.62,.04,0],staff:[.85,.06,.1]};
-function drawWeapon(f,u,X,Y,wd,ht,po){const x=gAt('w');if(!x)return;const id=x.k+x.t;let i=GIMG[id];if(!i){i=GIMG[id]=new Image;i.src='data:image/svg+xml,'+encodeURIComponent(gSvg(x.k,x.t).replace('<svg ','<svg width="192" height="192" '))}if(!i.complete||!i.width)return;
-  const[s,dx,r]=WH[x.k],z=ht*s*.62,b=po.b;f.save();f.globalAlpha=u.op;f.translate(X,Y);f.rotate(b);f.translate((.3+dx+po.pw)*wd,-.4*ht+po.ph*wd);f.rotate(r+po.pw*1.6);f.drawImage(i,-z/2,-z/2,z,z);f.restore()}
+const gSvg=(k,t,c='gi')=>GART[k+t]?`<img class="${c}" src="${GART[k+t]}" alt="">`:gSvg0(k,t,c),gSvg0=(k,t,c='gi')=>`<svg class="${c}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#1c2620" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${GSVG[k](...GCOL[t])}</svg>`;
+// ── 무기를 든 모습. 활은 손 옆에 들고, 나머지는 hero2 자세의 주먹 자리에 무기를 그린 뒤 주먹을 다시 덮어 쥔 것처럼 보이게 한다 ──
+// 주먹 자리 [x, y, 반너비, 반높이] (그림 크기를 1로): 뒤쪽 손, 앞쪽 손
+const FIST={hm:[[.217,.669,.058,.044],[.925,.638,.062,.042]],hf:[[.262,.684,.055,.044],[.925,.634,.062,.042]]},GIMG={};
+function gImg(x){const id=x.k+x.t;let i=GIMG[id];if(!i){i=GIMG[id]=new Image;i.src=GART[id]||'data:image/svg+xml,'+encodeURIComponent(gSvg0(x.k,x.t).replace('<svg ','<svg width="192" height="192" '))}return i.complete&&i.width?i:null}
+// X,Y 발 자리, wd·ht 캐릭터 그림 크기, po 자세
+function holdWeapon(f,X,Y,wd,ht,po,op=1){const x=gAt('w'),i=x&&gImg(x);if(!i)return;const q=po.sq,pt=(u,v)=>[(u-.5+po.sh*(1-v))*wd*(2-q),(v-1)*ht*q];f.save();f.globalAlpha=op;f.translate(X,Y);f.rotate(po.b);
+  if(!stance()){const z=ht*.42;f.translate((.35+po.pw)*wd,-.4*ht+po.ph*wd);f.rotate(po.pw*1.6);f.drawImage(i,-z/2,-z/2,z,z);return f.restore()}
+  const F=FIST[heroKey(G.d.hero)]||FIST.hm,A=pt(...F[0]),C=pt(...F[1]),im=IMG.hero2,fist=n=>{const[u,v,a,b]=F[n],[px,py]=pt(u,v),W=wd*(2-q),H=ht*q;f.save();f.beginPath();f.ellipse(px,py,a*W,b*H,0,0,7);f.clip();f.drawImage(im,px-u*W,py-v*H,W,H);f.restore()},draw=(px,py,r,z,sx=1)=>{f.save();f.translate(px,py);f.rotate(r);f.scale(sx,1);f.drawImage(i,-z/2,-z/2,z,z);f.restore()};
+  if(x.k=='spear'){const r=Math.atan2(C[1]-A[1],C[0]-A[0]),sl=po.pw*wd*1.5,m=.62;draw(A[0]+(C[0]-A[0])*m+Math.cos(r)*sl,A[1]+(C[1]-A[1])*m+Math.sin(r)*sl,r+PI/4,ht*.76);fist(0);fist(1)}
+  if(x.k=='shield'){const c=pt(.66,.63);draw(c[0]+po.pw*wd*1.3,c[1],0,ht*.68,.88)}
+  if(x.k=='staff'){const r=-.12+po.ph*2.4+po.pw*1.2,g=ht*.1;draw(C[0]+Math.cos(r)*g,C[1]+Math.sin(r)*g,r+PI/4,ht*.6);fist(1)}
+  f.restore()}
+function drawWeapon(f,u,X,Y,wd,ht,po){holdWeapon(f,X,Y,wd,ht,po,u.op)}
+// 캐릭터 화면에 보여줄, 무기를 든 그림
+let MPIC={};function mePic(){const x=gAt('w');if(!x||!HS.img)return ART.hero1;const id=x.k+x.t;if(MPIC.id==id&&MPIC.h==HS.img)return MPIC.u;if(!gImg(x)){setTimeout(()=>{if(inS('내 캐릭터')&&gImg(x))meDraw()},120);return ART.hero1}
+  const im=stance()?IMG.hero2:IMG.hero1,W=im.width,H=im.height,c=document.createElement('canvas');c.width=Math.round(W*(x.k=='bow'||x.k=='shield'?1.3:1.9));c.height=Math.round(H*1.06);const g=c.getContext('2d'),X=c.width/2-(x.k=='spear'?W*.1:x.k=='staff'?W*.2:0),Y=H*1.03;g.drawImage(im,X-W/2,Y-H,W,H);holdWeapon(g,X,Y,W,H,REST);MPIC={id,h:HS.img,u:c.toDataURL()};return MPIC.u}
 const gStat=(x,cut)=>{const S=GEAR[x.k];return S.st?S.st[x.t].map((v,i)=>v?`<span class="${v>0?'up':'dn'}">${STN[i]} ${v>0?'+':''}${v}</span>`:'').filter(Boolean).join(' · ')+(x.eg?` · <span class="up">차례마다 엠버 +${x.eg}</span>`:''):`<span class="mut">엠버를 써서 거는 주술</span>`};
 const gSkill=x=>{const s=gSk(x);return s?`<p class="mut">${ecB(s.c)}<b>${s.n}</b> ${skD(s)}</p>`:''};
 const EMI={w:'spear',h:'hheavy',a:'aheavy',x1:'ward',x2:'thorn'};

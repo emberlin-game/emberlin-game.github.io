@@ -85,7 +85,7 @@ const J={
   rat2:[[.4,.55,.28,0,0,-.018],[.78,.36,.2,-.7,.010,-.018],[.58,.18,.13,-1.3,-.008,-.01],[.48,.32,.11,-1.9,-.02,.006],[.08,.13,.17,2,.034,.01],[.62,.6,.14,.4,.004,-.01]]
 };
 J.boar1=[[.36,.5,.32,0,0,-.014],[.8,.42,.22,-.8,.010,-.018],[.72,.16,.2,-.8,.012,-.012],[.93,.16,.14,-.9,.012,-.010],[.06,.6,.12,1.8,.022,.008],[.62,.66,.14,-.4,.008,-.008]];
-const SZ={hero1:.54,boar1:1.95,turtle1:.92,turtle2:1.18,snake1:.88,snake2:1.16,rat1:.7,rat2:.94};
+const SZ={hero1:.54,hero2:.54,boar1:1.95,turtle1:.92,turtle2:1.18,snake1:.88,snake2:1.16,rat1:.7,rat2:.94};
 const LIGHT=['빛','악'];
 // 속성 배율: 무속성은 다섯 속성에 90%, 빛·악에 110%. 다섯 속성은 빛·악에 90%, 무속성에 125%. 빛↔악은 서로 125%. 다섯 속성은 불>숲>땅>번개>물>불 순서로 이긴다(125%/75%)
 const CYC=['불','숲','땅','번개','물'];
@@ -102,7 +102,7 @@ const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414}
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
 const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
 const tot=a=>a[0]/4+a[1]+a[2]+a[3];
-const form=m=>m.s+(m.ev?2:1);
+const form=m=>m.s=='hero'?(B.on&&stance()?'hero2':'hero1'):m.s+(m.ev?2:1);
 const STN=['체력','공격','방어','속도'],evoWait=m=>!!m.ev&&!Array.isArray(m.evp); // 진화했지만 아직 포인트를 나누지 않음 (m.evp: 체공방속에 준 포인트)
 const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // SS 초기치 총합과의 차이
 function initG(m){const d=lack(m);return d<.4?5:d<.9?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
