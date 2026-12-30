@@ -3,17 +3,18 @@ const GR=['D','C','B','A','S','SS'];
 const SPEC={
   // sk: 고유 기술 2개 (c = 엠버 게이지 소모량. 효과가 클수록 많이 쓴다)
   // ss: 1레벨 SS급 초기치 [체력,공격,방어,속도] / gr: SS급 성장률 (총성장률 = 체력/4+공격+방어+속도)
+  // 분배도 급을 나눈다: 앞마당은 주력 능력치에 55% 안팎만 몰리고, 다음 지역 60~65%, 귀한 엠버린 70%, 퓨전 75%로 갈수록 또렷해진다
   rat:{n:'들쥐',el:'무',ss:[25,6,4,6],gr:[7,1.15,.8,1.8],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
     sk:[{n:'갉아먹기',t:'gnaw',p:.8,c:1},{n:'재빨리 숨기',t:'hide',c:2}]},
-  turtle:{n:'이끼거북',el:'숲',ss:[45,6,10,3],gr:[9.2,1.5,2.5,.7],note:'등껍질 틈의 결정이 자라면 숲의 수호신이 된다고 전해진다.',
+  turtle:{n:'이끼거북',el:'숲',ss:[45,6,10,3],gr:[8,1.9,1.9,1.2],note:'등껍질 틈의 결정이 자라면 숲의 수호신이 된다고 전해진다.',
     sk:[{n:'이끼 회복',t:'heal',p:.18,c:3},{n:'등껍질 박치기',t:'hit',p:1.3,c:2,fx:'leaf'}]},
-  snake:{n:'번개독사',el:'번개',ss:[33,10,5,7],gr:[7.2,2.15,.95,2.1],note:'폭풍이 치는 밤, 그을린 땅에서만 알을 깬다.',
+  snake:{n:'번개독사',el:'번개',ss:[33,10,5,7],gr:[7.2,1.95,1.45,1.8],note:'폭풍이 치는 밤, 그을린 땅에서만 알을 깬다.',
     sk:[{n:'맹독 물기',t:'poison',p:.6,c:2},{n:'번개 송곳니',t:'hit',p:1.5,c:3,fx:'bolt'}]},
-  spike:{n:'돌송곳',el:'땅',ss:[41,8,9,3],gr:[8.4,1.9,2.2,.8],note:'화가 나면 말보다 땅부터 판다. 뿔이 다 자라면 절벽도 비켜선다고 한다.',
+  spike:{n:'돌송곳',el:'땅',ss:[41,8,9,3],gr:[7.8,2.1,1.9,1.05],note:'화가 나면 말보다 땅부터 판다. 뿔이 다 자라면 절벽도 비켜선다고 한다.',
     sk:[{n:'바위 뿔',t:'hit',p:1.3,c:2,fx:'rock'},{n:'가시 바위',t:'thorn',p:.35,n1:3,c:3}]},
-  tail:{n:'불씨꼬리',el:'불',ss:[33,10,4,8],gr:[6.8,2.15,.85,2.3],note:'꼬리를 숨기면 거짓말하는 중이다. 다 자라면 더는 숨기지 않는다.',
+  tail:{n:'불씨꼬리',el:'불',ss:[33,10,4,8],gr:[7,1.85,1.45,1.95],note:'꼬리를 숨기면 거짓말하는 중이다. 다 자라면 더는 숨기지 않는다.',
     sk:[{n:'꼬리 숨기기',t:'hide',c:2},{n:'불꼬리 후리기',t:'hit',p:1.5,c:3,fx:'fire'}]},
-  golem:{n:'찌르르골',el:'번개',ss:[41,7,10,3],gr:[8.8,1.7,2.4,.7],note:'돌덩이들이 자석 힘으로 붙어 있다. 겁이 나면 온몸이 찌르르 떨린다.',
+  golem:{n:'찌르르골',el:'번개',ss:[41,7,10,3],gr:[8,1.8,2,1.2],note:'돌덩이들이 자석 힘으로 붙어 있다. 겁이 나면 온몸이 찌르르 떨린다.',
     sk:[{n:'끌어당기기',t:'pull',p:.5,q:.2,c:2},{n:'쇳조각 방전',t:'hit',p:1.4,c:3,fx:'bolt'}]}
 };
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
@@ -105,7 +106,7 @@ function elemS(a,b){if(a=='hero'||b=='hero')return 1;let v=1;for(const x of els(
 // 캐릭터: 엠버린과 같은 방식으로 싸우지만 상성과 기술이 없고 봉인을 맡는다
 Object.defineProperty(SPEC,'hero',{value:{get n(){return G.d.hero?G.d.hero.name:'조련사'},el:'무',get sk(){return ['w','n','r'].map(gAt).filter(Boolean).map(gSk).filter(Boolean)},get eg(){return RULE.eg+gOn().reduce((a,x)=>a+(x.eg||0),0)}}});
 // 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
-Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}],rage:'덩굴이 바우를 더 세게 조인다! 바우가 울부짖는다',cap:'덩굴이 카드를 튕겨 냈다!'}});
+Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[222,33,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}],rage:'덩굴이 바우를 더 세게 조인다! 바우가 울부짖는다',cap:'덩굴이 카드를 튕겨 냈다!'}});
 J.tail1=[[.5,.45,.28,0,0,-.016],[.84,.25,.2,-.8,.010,-.02],[.06,.62,.12,1.9,.03,.012],[.2,.72,.14,1.5,.014,.01],[.74,.6,.14,-.3,.006,-.01],[.05,.42,.1,2.4,.035,-.015]];
 J.tail2=[[.55,.5,.28,0,0,-.014],[.89,.28,.2,-.8,.010,-.018],[.08,.62,.14,1.9,.028,.012],[.24,.76,.14,1.5,.012,.008],[.76,.2,.16,-1.4,.018,-.014],[.1,.36,.12,2.4,.035,-.016]];
 J.spike1=[[.42,.42,.3,0,0,-.016],[.82,.42,.2,-.8,.010,-.018],[.06,.62,.12,1.8,.022,.008],[.6,.6,.16,-.4,.006,-.008],[.9,.14,.12,-.9,.012,-.01],[.3,.62,.15,.4,0,-.006]];
@@ -141,6 +142,9 @@ const sIni=s=>SPEC[s].ss.map((v,i)=>i?v:v-4),sGr=s=>{const g=SPEC[s].gr,T=tot(g)
 // 급수 구간을 좁히며 옮긴 저장: 예전 구간에서의 급수와 순서를 지키도록 새 구간으로 끌어올린다. 능력치는 내려가지 않는다
 function reband(m,v){if(m.cl!=1)return;const O=v>1?[190,150,110,70,30,19]:[210,170,130,90,50,19],B=RULE.band,T=tot(SPEC[m.s].gr),t=tot(m.g),d=Math.min(O[0],Math.round((T-t)*100));let q=0;for(let k=5;k>0;k--)if(d<=O[k]){q=k;break}if(q==5)return;
   const nd=B[q+1]+1+(d-O[q+1]-1)*(B[q]-B[q+1]-1)/(O[q]-O[q+1]-1),up=T-nd/100-t;if(up<=.0001)return;const n=m.lv-1,k=(t+up)/t;m.g=m.g.map(v=>v*k);if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),z=tot(a),j=(z+up)/z;m.st=a.map((v,i)=>m.c0[i]+v*j*n);m.hp=Math.round(maxHp(m)*r)}}
+// 앞마당 분배를 고르게 바꾼 저장: 총성장률과 급수는 그대로 두고, 타고난 치우침(개성)도 비율로 지킨다
+const GR0={turtle:[9.2,1.5,2.5,.7],snake:[7.2,2.15,.95,2.1],spike:[8.4,1.9,2.2,.8],tail:[6.8,2.15,.85,2.3]};
+function resplit(m){const O=GR0[m.s];if(!O)return;const N=SPEC[m.s].gr,f=a=>{const t=tot(a),b=a.map((v,i)=>v*N[i]/O[i]),k=t/(tot(b)||1);return b.map(v=>v*k)},n=m.lv-m.cl,r=m.hp/maxHp(m);m.g=f(m.g);if(n>0)m.st=f(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0];hpFix(m);m.hp=m.hp>0?Math.max(1,Math.round(maxHp(m)*Math.min(1,r))):0}
 // 최고(7.0)를 넘는 성장은 없다: 예전 한계 돌파 엠버린을 최고로 맞춘다
 function capTop(m){if(!m.bt)return;delete m.bt;delete m.btS;const T=tot(SPEC[m.s].gr)+.002,sc=g=>{const t=tot(g);return t>T?g.map(v=>v*T/t):g},n=m.lv-1;m.g=sc(m.g);if(n>0){const r=m.hp/maxHp(m);m.st=sc(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.hp=Math.max(m.hp>0?1:0,Math.round(maxHp(m)*Math.min(1,r)))}}
 const maxHp=m=>stat(m,0);
