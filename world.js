@@ -20,12 +20,13 @@ const MAPS={
     glow:[[145,335,34],[182,435,26],[1815,335,34],[1450,495,44],[1820,790,50],[1315,980,42],[1735,1000,36],[1655,1175,50],[1270,1170,34],[1500,1130,70],[1420,1150,60],[1705,935,40],[165,1615,40],[1725,1565,50],[285,1775,42]],
     top:[{y:1100,p:[[1430,1105],[1470,1010],[1468,900],[1450,860],[1500,820],[1550,870],[1525,985],[1570,1105]]}]}
 };
-// 종족마다 시작 마을이 다르다. 그림이 없는 드워프·엘프는 당분간 그루터기 마을에서 시작
-const TOWNS={b:{n:'그루터기 마을',src:'img/town_b.webp',glow:[[145,335,34],[180,435,26],[1815,340,34],[1778,445,26],[830,330,30],[1148,378,30],[225,692,40],[1718,705,40],[868,1050,30],[1066,1050,30],[752,1605,34],[1385,1510,60],[290,1775,42],[1165,1780,34]]},h:{n:'들녘 마을',src:'img/town_h.webp',geo:'townH',gate:[960,480],glp:[965,545],start:[965,1240],
+// 종족마다 시작 마을이 다르다. 그림이 없는 엘프는 당분간 그루터기 마을에서 시작
+const TOWNS={d:{n:'뿌리 마을',src:'img/town_d.webp',glow:[[145,335,34],[180,435,26],[1815,340,34],[1778,445,26],[776,318,34],[1154,318,34],[225,692,40],[1718,700,40],[868,1050,30],[1066,1050,30],[960,980,36],[400,825,40],[752,1605,34],[1385,1510,60],[285,1775,42],[1165,1780,34],[85,515,34],[512,225,40],[520,455,50],[215,1190,60]]},b:{n:'그루터기 마을',src:'img/town_b.webp',glow:[[145,335,34],[180,435,26],[1815,340,34],[1778,445,26],[830,330,30],[1148,378,30],[225,692,40],[1718,705,40],[868,1050,30],[1066,1050,30],[752,1605,34],[1385,1510,60],[290,1775,42],[1165,1780,34]]},h:{n:'들녘 마을',src:'img/town_h.webp',geo:'townH',gate:[960,480],glp:[965,545],start:[965,1240],
   build:[{k:'shop',n:'상점',box:[250,410,870,950],at:[700,925]},{k:'heal',n:'치료소',box:[1090,400,1680,920],at:[1240,930]},{k:'home',n:'조련사의 집',box:[140,1000,770,1560],at:[665,1450]},{k:'book',n:'도감관',box:[1090,960,1720,1500],at:[1270,1480]},{k:'altar',n:'잠든 제단',box:[790,900,1145,1130],at:[965,1180]}],
   glow:[[542,785,34],[868,1052,30],[1066,1048,30],[78,838,40],[1162,1782,38],[1830,1458,30]]}};
-TOWNS.b={...MAPS.town,...TOWNS.b};TOWNS.h={...MAPS.town,...TOWNS.h};
+TOWNS.b={...MAPS.town,...TOWNS.b};TOWNS.d={...MAPS.town,...TOWNS.d};TOWNS.h={...MAPS.town,...TOWNS.h};
 const FIELDS={h:MAPS.field,b:{...MAPS.field,src:'img/field_b.webp',geo:'fieldB',glow:[[145,335,34],[182,435,26],[1815,340,34],[1775,445,26],[1450,495,44],[1822,790,50],[1315,980,42],[1735,1000,36],[1655,1175,50],[1270,1165,30],[1500,1130,70],[1420,1150,60],[1590,1045,30],[1373,1055,22],[165,1615,40],[1725,1565,50],[285,1775,42]]}};
+FIELDS.d={...FIELDS.b,src:'img/field_d.webp'};
 function mapMask(m,G0){const c=document.createElement('canvas');c.width=c.height=MN;const g=c.getContext('2d',{willReadFrequently:true});g.scale(1/M,1/M);
   const poly=p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fill()};g.fillStyle='#fff';G0.walk.forEach(poly);g.fillStyle='#000';for(const b of G0.block)if(b[0]=='e'){g.beginPath();g.ellipse(b[1],b[2],b[3],b[4],0,0,7);g.fill()}else poly(b.slice(1));
   const d=g.getImageData(0,0,MN,MN).data;m.w=new Uint8Array(MN*MN);for(let i=0;i<MN*MN;i++)m.w[i]=d[i*4]>140&&d[i*4+3]>140?1:0;
@@ -33,7 +34,7 @@ function mapMask(m,G0){const c=document.createElement('canvas');c.width=c.height
   const s=flood(m,...m.start);for(let i=0;i<m.w.length;i++)if(s[i]<0)m.w[i]=0}
 function loadMap(m,k){m.k=k;m.img=new Image;m.img.src=m.src;mapMask(m,GEO[m.geo||k])}
 loadMap(MAPS.field,'field');
-function useTown(){setRace(G.d.hero?G.d.hero.r:'h');setBg(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero&&G.d.hero.r!='h'?'b':'h'];if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
+function useTown(){setRace(G.d.hero?G.d.hero.r:'h');setBg(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero?G.d.hero.r:'h']||TOWNS.b;if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
 function flood(m,x,y){const d=new Int32Array(MN*MN).fill(-1),q=[(y/M|0)*MN+(x/M|0)];d[q[0]]=0;for(let h=0;h<q.length;h++){const c=q[h],X=c%MN,Y=c/MN|0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=X+i,b=Y+j;if(a<0||b<0||a>=MN||b>=MN)continue;const k=b*MN+a;if(m.w[k]&&d[k]<0&&(!i||!j||(m.w[Y*MN+a]&&m.w[b*MN+X]))){d[k]=d[c]+1;q.push(k)}}}return d}
 const free=(m,x,y)=>x>=0&&y>=0&&x<U&&y<U&&m.w[(y/M|0)*MN+(x/M|0)]==1;
 function near(m,x,y){if(free(m,x,y))return[x,y];let b=1e9,B=m.start;for(let i=0;i<m.w.length;i++)if(m.w[i]){const a=(i%MN+.5)*M,c=((i/MN|0)+.5)*M,d=Math.hypot(a-x,c-y);if(d<b){b=d;B=[a,c]}}return B}
@@ -53,7 +54,7 @@ function drawWorld(G,t){const c=W.c,d=Math.min(devicePixelRatio||1,2),vw=innerWi
   const glow=()=>{g.globalCompositeOperation='lighter';m.glow.forEach(([x,y,r],i)=>{const k=r*(1.7+.35*Math.sin(t*1.7+i*2.1));g.globalAlpha=.55+.25*Math.sin(t*2.3+i);g.drawImage(GLOW,x-k,y-k,k*2,k*2)});g.globalAlpha=1;g.globalCompositeOperation='source-over'};glow();
   if(m.k=='field')for(const k in SPOT){const s=SPOT[k];if(!s.x)continue;g.setLineDash([16,13]);g.lineDashOffset=-t*8;g.lineWidth=4;g.strokeStyle=k=='snake'?'#ffd84acc':k=='turtle'?'#d9f0a0cc':'#fff4d055';g.beginPath();g.ellipse(s.x,s.y,s.r,s.r*.82,0,0,7);g.stroke();g.setLineDash([])}
   if(p.path.length&&!G.d.auto.on){const[e,f]=p.path[p.path.length-1];g.strokeStyle='#fff4d0';g.lineWidth=4;g.beginPath();g.ellipse(e,f,18+3*Math.sin(t*6),8,0,0,7);g.stroke()}
-  const L=[{y:p.y,f:()=>drawTamer(g,p,p.mv,t)}],lead=G.lead();if(lead)L.push({y:p.ly-1,f(){const i=IMG[form(lead)];if(!i.width)return;const w=(lead.ev?150:lead.s=='rat'?62:84)*mapS(),h=w*i.height/i.width,hop=p.mv?Math.abs(Math.sin(t*8))*4:0;shadow(g,p.lx,p.ly-2,w*.36);g.save();g.translate(p.lx,p.ly);if(p.ldir<0)g.scale(-1,1);if(drawPet(g,lead,p,w,t)){g.restore();return}g.translate(0,-hop);g.scale(1,1+.02*Math.sin(t*3));if(lead.rare)g.filter='hue-rotate(150deg)';g.drawImage(i,-w/2,-h,w,h);g.restore()}});
+  const L=[{y:p.y,f:()=>drawTamer(g,p,p.mv,t)}],lead=G.lead();if(lead)L.push({y:p.ly-1,f(){const i=IMG[form(lead)];if(!i.width)return;const w=(lead.ev?150:lead.s=='rat'?62:84)*(lead.s=='golem'?.7:1)*mapS(),h=w*i.height/i.width,hop=p.mv?Math.abs(Math.sin(t*8))*4:0;shadow(g,p.lx,p.ly-2,w*.36);g.save();g.translate(p.lx,p.ly);if(p.ldir<0)g.scale(-1,1);if(drawPet(g,lead,p,w,t)){g.restore();return}g.translate(0,-hop);g.scale(1,1+.02*Math.sin(t*3));if(lead.rare)g.filter='hue-rotate(150deg)';g.drawImage(i,-w/2,-h,w,h);g.restore()}});
   for(const o of m.top)L.push({y:o.y,f(){if(!(Math.abs(p.x-1500)<170||Math.abs(p.lx-1500)<200))return;g.save();g.beginPath();o.p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.clip();g.drawImage(m.img,0,0,U,U);glow();g.restore()}});
   const NP=typeof npcList=='function'?npcList():[];for(const o of NP)L.push({y:o.y,f:()=>npcDraw(g,o,t)});
   L.sort((a,b)=>a.y-b.y);for(const e of L)e.f();
