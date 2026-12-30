@@ -18,7 +18,7 @@ const gSvg=(k,t,c='gi')=>GART[k+t]?`<img class="${c}" src="${GART[k+t]}" alt="">
 // 주먹 자리 [x, y, 반너비, 반높이] (그림 크기를 1로): 뒤쪽 손, 앞쪽 손
 const FIST={hm:[[.217,.669,.058,.044],[.925,.638,.062,.042]],hf:[[.262,.684,.055,.044],[.925,.634,.062,.042]]},GIMG={};
 // 활의 손잡이 자리와 세우는 각도 (받은 그림 / 임시 그림)
-const BOWG=x=>GART[x.k+x.t]?[.7,.647,-.1]:[.7,.5,.5];
+const BOWG=x=>GART[x.k+x.t]?[.68,.626,-.1]:[.7,.5,.5];
 // 방패를 옆으로 돌린 그림: 먼 쪽(상대 쪽)이 작아지고 가까운 쪽에 두께가 보인다
 const SHS={};function shieldSide(i,id){if(SHS[id])return SHS[id];const n=192,w=Math.round(n*.56),e=11,c=document.createElement('canvas');c.width=w+e;c.height=n;const g=c.getContext('2d'),face=(X,dim)=>{for(let x=0;x<w;x++){const u=x/w,h=n*(1-.2*u);g.drawImage(i,u*i.width,0,Math.max(1,i.width/w),i.height,X+x,(n-h)/2,1.6,h)}if(dim){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(40,24,14,.72)';g.fillRect(0,0,c.width,n);g.globalCompositeOperation='source-over'}};
   for(let k=0;k<e;k+=2)face(k);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(40,24,14,.72)';g.fillRect(0,0,c.width,n);g.globalCompositeOperation='source-over';face(e);const q=g.createLinearGradient(e,0,w+e,0);q.addColorStop(0,'rgba(20,12,6,0)');q.addColorStop(1,'rgba(20,12,6,.32)');g.globalCompositeOperation='source-atop';g.fillStyle=q;g.fillRect(e,0,w,n);return SHS[id]=c}
