@@ -65,8 +65,8 @@ const RULE={
   growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
     D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
     A:[.07,.18,.37,.25,.08,.05], S:[0,.05,.23,.35,.22,.15], SS:[0,0,.10,.30,.30,.30]},
-  gap:.4, wildGap:2.6,                             // 급수 사이 성장률 간격 / 야생(2레벨 이상)은 SS보다 2.6 낮음
-  btP:.10, btMin:.02, btMax:.08,                  // 한계 돌파: 성장 SS급 가운데 이 확률로 SS 기준을 넘는다. 레벨당 +0.02~0.08 = Lv.100에 +2~9포인트(체력 4 = 1)
+  // 성장 급수 구간: 최고 총성장률(SPEC gr 합, 보통 7.0)에서 몇 백분의 일 모자란가. SS 0~19(7.00~6.81), S ~50(6.80~6.50), A ~90, B ~130, C ~170, D ~210
+  band:[210,170,130,90,50,19], sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:40, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
@@ -119,21 +119,23 @@ const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.ch
 const tot=a=>a[0]/4+a[1]+a[2]+a[3];
 const form=m=>m.s=='hero'?(B.on&&stance()?poseK():'hero1'):m.s+(m.ev?2:1);
 const STN=['체력','공격','방어','속도'],evoWait=m=>!!m.ev&&!Array.isArray(m.evp); // 진화했지만 아직 포인트를 나누지 않음 (m.evp: 체공방속에 준 포인트)
-const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // SS 초기치 총합과의 차이
-function initG(m){const d=lack(m);return d<.4?5:d<.9?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
-function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]),pick([1,1.5]),.5,0][g],a=[...SPEC[s].ss];let r=d;
+const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // 최고(SS) 초기치 총합과의 차이. S 기준은 최고보다 1포인트(체력 4) 낮다
+function initG(m){const d=lack(m);return d<.4?5:d<1.2?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
+function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]),1.5,1,0][g],a=[...SPEC[s].ss];let r=d;
   while(r>.01){if(r>=1&&Math.random()<.5){const i=ri(1,3);if(a[i]>1){a[i]--;r--;continue}}a[0]-=2;r-=.5}
   for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
 let uid=Date.now();
 const ssT=s=>{const v=((G.d&&G.d.book||{})[s]||{}).i||0;return(v&31)==31?2:(v&15)==15?1:0},initPof=s=>{const[S,W]=RULE.bookP[ssT(s)],P=[...RULE.initP];P[1]-=S-P[4]+W-P[5];P[4]=S;P[5]=W;return P};
 function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG[GR[g]]:RULE.growP[GR[g]]),T=tot(S.gr),
-    bt=lv==1&&q==5&&Math.random()<RULE.btP,t=lv>1?T-RULE.wildGap+rnd(.15,-.15):bt?T+RULE.btMin+(RULE.btMax-RULE.btMin)*Math.random()**1.5:q==5?T+rnd(.004,.001):q==4?T-rnd(.46,.01):T-(5-q)*RULE.gap+rnd(.06,-.06),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
-  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};if(bt)m.bt=1;const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}
+    t=lv>1?T-RULE.wildGap+rnd(.15,-.15):T-ri(q==5?0:RULE.band[q+1]+1,RULE.band[q])/100+(q==5?.002:0),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
+  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포인트로 더한 값
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>stat(m,i)-evAdd(m,i); // stat0: 추가분을 뺀 타고난 능력치. SS와 비교할 때 쓴다
-// 같은 레벨까지 평균대로 자란 SS급의 능력치
-const ssStat=(m,i)=>Math.floor((SPEC[m.s].ss[i]+SPEC[m.s].gr[i]*(m.lv-1))+1e-6);
+// S 기준: 초기치는 최고에서 체력 4를 뺀 값, 성장률은 최고의 6.8/7.0
+const sIni=s=>SPEC[s].ss.map((v,i)=>i?v:v-4),sGr=s=>{const g=SPEC[s].gr,T=tot(g);return g.map(v=>v*(T-RULE.sCut)/T)};
+// 최고(7.0)를 넘는 성장은 없다: 예전 한계 돌파 엠버린을 최고로 맞춘다
+function capTop(m){if(!m.bt)return;delete m.bt;delete m.btS;const T=tot(SPEC[m.s].gr)+.002,sc=g=>{const t=tot(g);return t>T?g.map(v=>v*T/t):g},n=m.lv-1;m.g=sc(m.g);if(n>0){const r=m.hp/maxHp(m);m.st=sc(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.hp=Math.max(m.hp>0?1:0,Math.round(maxHp(m)*Math.min(1,r)))}}
 const maxHp=m=>stat(m,0);
 // nd: 정해진 성장에서 벗어난 만큼. 운은 레벨마다 있지만 멀리 가면 되돌아온다
 // 예전 엠버린을 체력 성장 6.5 규칙으로 바꾼다. 총성장률(급수)은 지키고 공방속에서 체력으로 옮긴다
@@ -147,8 +149,8 @@ function ssFix(m){if(m.cl!=1)return;const T=tot(SPEC[m.s].gr),n=m.lv-1,G0=tot(m.
   m.g=sc(m.g,t);if(!a)return;const up=sure?t-t0:ss?t-G0:0;if(up>0){const b=sc(a,t0+up);m.st=b.map((v,i)=>m.c0[i]+v*n)}}
 function levelUp(m){if(m.s=='hero'){m.lv++;m.pt+=RULE.heroUp;return}const b=maxHp(m),p0=m.st,D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,!i&&m.g[0]>RULE.hpMin?m.c0[0]+(RULE.hpMin+.01)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});fixTot(m,p0);if(m.hp>0)m.hp+=maxHp(m)-b}
 // 지금까지 실제로 오른 수치의 평균
-// 성장 급수: 화면에 보이는 둘째 자리까지 반올림해 SS 기준과 같거나 높으면 SS, 조금이라도 모자라면 S 이하
-const gradeT=(s,t)=>{const T=tot(SPEC[s].gr);return Math.round(t*100)>=Math.round(T*100)?5:clamp(5-Math.round((T-t)/RULE.gap),0,4)};
+// 성장 급수: 둘째 자리까지 반올림해 S 기준(6.80)을 넘으면(6.81부터) SS. Lv.100이면 S 기준보다 1포인트(체력 4)는 높은 셈이다
+const gradeT=(s,t)=>{const T=tot(SPEC[s].gr);const d=Math.round(T*100)-Math.round(t*100);for(let q=5;q>0;q--)if(d<=RULE.band[q])return q;return 0};
 function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:gradeT(m.s,t),sure:m.lv>=RULE.knowLv}}
 const isWild=m=>m.cl>1;
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
