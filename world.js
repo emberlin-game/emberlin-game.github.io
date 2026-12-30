@@ -13,10 +13,10 @@ const GEO={
 const INK='#1c2016',U=1932,CELL=42,M=12,MN=Math.ceil(U/M);
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const MAPS={
-  town:{n:'시작마을',src:'img/town.webp',start:[965,1240],exit:p=>p.y<500,to:['field',960,1800],gate:[965,470],gl:'앞마당으로',glp:[965,560],
+  town:{n:'시작마을',src:'img/town.webp',start:[965,1240],exit:p=>p.y<500,to:['field',960,1800],gate:[965,470],gl:'들판으로',glp:[965,560],
     build:[{k:'shop',n:'상점',box:[240,420,860,940],at:[700,925]},{k:'heal',n:'치료소',box:[1150,400,1700,920],at:[1240,920]},{k:'home',n:'조련사의 집',box:[270,1000,760,1450],at:[660,1445]},{k:'book',n:'도감관',box:[1100,960,1710,1440],at:[1240,1475]},{k:'altar',n:'잠든 제단',box:[790,890,1140,1125],at:[965,1175]}],
     glow:[[145,335,34],[182,435,26],[1815,335,34],[1780,445,26],[832,330,30],[1148,378,30],[225,692,40],[1718,700,40],[542,785,34],[1258,1282,34],[1405,1355,34],[752,1605,34],[868,1052,30],[1070,1052,30],[285,1775,40],[1165,1780,34]],top:[]},
-  field:{n:'앞마당',foes:3,src:'img/field.webp',start:[960,1800],exit:p=>p.y>1880,to:['town',965,560],gate:[950,1896],gl:'마을로',glp:[950,1850],build:[],
+  field:{n:'산들바람 들판',foes:3,src:'img/field.webp',start:[960,1800],exit:p=>p.y>1880,to:['town',965,560],gate:[950,1896],gl:'마을로',glp:[950,1850],build:[],
     glow:[[145,335,34],[182,435,26],[1815,335,34],[1450,495,44],[1820,790,50],[1315,980,42],[1735,1000,36],[1655,1175,50],[1270,1170,34],[1500,1130,70],[1420,1150,60],[1705,935,40],[165,1615,40],[1725,1565,50],[285,1775,42]],
     top:[{y:1100,p:[[1430,1105],[1470,1010],[1468,900],[1450,860],[1500,820],[1550,870],[1525,985],[1570,1105]]}]}
 };
@@ -34,7 +34,7 @@ function mapMask(m,G0){const c=document.createElement('canvas');c.width=c.height
   const s=flood(m,...m.start);for(let i=0;i<m.w.length;i++)if(s[i]<0)m.w[i]=0}
 function loadMap(m,k){m.k=k;m.img=new Image;m.img.src=m.src;mapMask(m,GEO[m.geo||k])}
 loadMap(MAPS.field,'field');
-function useTown(){setRace(G.d.hero?G.d.hero.r:'h');setBg(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero?G.d.hero.r:'h']||TOWNS.b;if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
+function useTown(){setRace(G.d.hero?G.d.hero.r:'h');setBg(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero?G.d.hero.r:'h']||TOWNS.b;if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');f.n=fName();t.gl=jo(f.n,'으로','로');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
 function flood(m,x,y){const d=new Int32Array(MN*MN).fill(-1),q=[(y/M|0)*MN+(x/M|0)];d[q[0]]=0;for(let h=0;h<q.length;h++){const c=q[h],X=c%MN,Y=c/MN|0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=X+i,b=Y+j;if(a<0||b<0||a>=MN||b>=MN)continue;const k=b*MN+a;if(m.w[k]&&d[k]<0&&(!i||!j||(m.w[Y*MN+a]&&m.w[b*MN+X]))){d[k]=d[c]+1;q.push(k)}}}return d}
 const free=(m,x,y)=>x>=0&&y>=0&&x<U&&y<U&&m.w[(y/M|0)*MN+(x/M|0)]==1;
 function near(m,x,y){if(free(m,x,y))return[x,y];let b=1e9,B=m.start;for(let i=0;i<m.w.length;i++)if(m.w[i]){const a=(i%MN+.5)*M,c=((i/MN|0)+.5)*M,d=Math.hypot(a-x,c-y);if(d<b){b=d;B=[a,c]}}return B}

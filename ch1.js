@@ -9,7 +9,7 @@ const CH1=[
  {id:'maru',ch:1,n:'촌장 마루에게 자루 보여주기',need:1,gold:200,go:()=>goMaru(),ok:()=>c1()>=2,
   t:()=>`<div class="qim"><div><div class="im" style="background:#f3e7c6"><img src="${ART.handle}" alt="나무 자루"></div></div><div><div class="im" style="background:#e6cf8a"><img src="img/n_maru.webp" alt="촌장 마루"></div></div></div><p>바우가 판 자리에서 <b>썩지 않은 나무 자루</b>가 나왔어요.</p>`,how:'마을 제단 옆 <b>촌장 마루</b>를 만나요'},
  {id:'thorn',ch:1,n:'가시덩굴 앞으로 가기',need:1,ring:20,gold:500,go:()=>goThorn(),ok:()=>c1()>=3,
-  t:()=>`<p><b>가시덩굴</b> 앞에 누군가 서 있어요.</p>`,how:'앞마당 북쪽 끝 <b>가시덩굴</b>로 가요'}];
+  t:()=>`<p><b>가시덩굴</b> 앞에 누군가 서 있어요.</p>`,get how(){return fName()+' 북쪽 끝 <b>가시덩굴</b>로 가요'}}];
 const CH1B=[
  {...CH1[0],t:()=>`<div class="qst" style="background-image:url(img/s_b2.webp)"></div><p>검은빛은 북쪽 <b>가시덩굴</b>로 흘러가요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`},
  {...CH1[1],n:'큰뿔 마수 그믐 재우기',t:()=>`<div class="qim"><div style="width:210px"><div class="im" style="height:150px;background:linear-gradient(135deg,#d3ab78 50%,#b09bcf 50%)"><img src="${ART.grim1}" alt="큰뿔 마수 그믐"></div></div></div><p>몸을 파먹는 결정을 떼어 주세요! <b>봉인은 안 돼요.</b></p><table class="qt"><tr><th>속성</th><td>땅 + 악</td></tr><tr><th>돌송곳</th><td>앞줄에서 받은 피해를 되돌려줘요</td></tr><tr><th>불씨꼬리</th><td>꼬리를 숨기면 잘 피해요</td></tr><tr><th>체력 절반</th><td>더 사나워져요</td></tr></table>`,how:'그믐과 싸우기. 져도 잃는 건 없어요'},

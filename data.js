@@ -184,7 +184,7 @@ const SPOT={
   rat:{n:'들쥐 굴',x:960,y:1560,r:190,s:'rat',lv:[2,3]},
   grass:{n:'높은 풀숲',x:960,y:600,r:230,foes:6,lv:[5,5]},
   ash:{n:'잿빛 바위틈',x:1690,y:1085,r:130,foes:6,lv:[10,10]},
-  mid:{n:'앞마당',lv:[2,4]}
+  mid:{n:'산들바람 들판',lv:[2,4]}
 };
 // 얻는 방법: zone(1레벨 출현지) / start(시작 엠버린) / quest(퀘스트, at이 있으면 바로 가기)
 //   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
@@ -192,7 +192,9 @@ const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'
 // 종족마다 앞마당 엠버린이 다르다. [버티는 쪽(왼쪽 자리), 때리는 쪽(오른쪽 자리)]. 엘프는 준비될 때까지 인간과 같다.
 const PETS={h:['turtle','snake'],b:['spike','tail'],d:['golem','coal']},ZNAME={h:['이끼 연못','그을린 땅'],b:['파헤친 돌밭','불씨 땅'],d:['자석 구덩이','용암 틈']};
 const pT=()=>SPOT.turtle.s,pS=()=>SPOT.snake.s,spOf=k=>k=='turtle'?pT():k=='snake'?pS():k,snT=s=>({turtle:'거북',snake:'독사'})[s]||SPEC[s].n;
-function setRace(r){const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n=r=='d'?'푸른 버섯밭':'높은 풀숲'}
+// 마을 앞 첫 사냥 지역의 이름
+const FNAME={h:'산들바람 들판',d:'잿불 협곡',e:'속삭임 숲',b:'달그늘 골짜기'},fName=()=>SPOT.mid.n;
+function setRace(r){SPOT.mid.n=FNAME[r]||FNAME.h;const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n=r=='d'?'푸른 버섯밭':'높은 풀숲'}
 const spOn=()=>Object.keys(SPEC).filter(s=>s=='rat'||s==pT()||s==pS()||G.d.book[s]); // 카드북에 보이는 종류
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따라 은/는, 과/와
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330&&x>650?'rat':'mid'};
