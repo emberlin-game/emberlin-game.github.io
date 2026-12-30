@@ -39,6 +39,8 @@ const Q={get s(){return G.d.q||(G.d.q=G.party().length>=RULE.team&&topLv()>=10?{
 const qFoes=k=>{const q=Q.cur();return q&&q.sp==k&&!own(k)?[Object.assign(newMon(k,1),{rare:false})]:null};
 const qEasy=e=>{const q=Q.cur();return!!q&&q.sp==e.m.s&&e.m.lv==1&&e.m.hp/e.mx<.65};
 // 팀을 다 짜기 전에는 한 마리씩, 우리보다 센 상대는 나오지 않는다
+// 첫 봉인부터 팀을 다 짤 때까지는 싸움이 끝날 때마다 모두 회복한다 (갓 잡은 엠버린은 체력이 거의 없다)
+const qRest=()=>{const i=Q.s.i,a=QS.findIndex(q=>q.id=='cap1'),b=QS.findIndex(q=>q.id=='form');return i>=a&&i<=b};
 const qSoft=L=>{if(G.party().length>=RULE.team&&Q.s.i>QS.findIndex(q=>q.id=='form'))return Q.s.i<=QS.findIndex(q=>q.id=='grass')?L.slice(0,3):L; /* 배우는 동안은 떼로 나오지 않는다 */const t=Math.max(2,Math.max(...G.party().map(m=>m.lv)));return L.slice(0,1).map(f=>f.lv>t?newMon(f.s,t):f)};
 function qev(k){const q=Q.cur();if(!q)return;if(k=='win'&&(q.id=='hunt'||q.id=='grass'&&G.d.auto.k=='grass')||k=='heal'&&q.id=='heal'||k=='detail'&&(q.id=='stat'||q.id=='grade')&&Q.s.s||k=='quiz'&&q.id=='elem'){Q.s.c++;G.save()}}
 const gift=q=>[q.ring?`빈 카드 ${q.ring}장`:'',q.gold?`골드 ${q.gold}`:''].filter(Boolean).join(', ');

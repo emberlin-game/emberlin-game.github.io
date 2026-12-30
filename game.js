@@ -39,7 +39,7 @@ function stride(){const m=MAPS[G.map],p=G.p;hud();
 const wanted=m=>{const a=G.d.auto,s=SPOT[a.k];return a.on&&(m.rare&&m.lv==1||(s.one&&m.s==s.s&&(!a.lv1||m.lv==1))||(G.d.party.length<RULE.team&&G.d.auto.k!='rat'&&m.lv==1))};
 async function encounter(k,foes){if(B.on||G.busy)return;if(!G.team().some(m=>m.hp>0))heal();{const h=heroM();if(!hsSum(h))hsPut(hsRec(h.sp,h.pt))}const D=G.d;foes=foes||qFoes(k)||qSoft(wildGroup(k,foeCount(G.map,k)));sheet();G.p.path=[];G.p.mv=false;G.busy=1;
   const r=await battle(foes,{auto:D.auto.on,want:wanted});await settle(r);G.busy=0;if(G.stopNext){G.stopNext=false;if(D.auto.on)stopAuto()}
-  if(r.lost){heal();const t=G.task;setPos('town',1240,930);toast('치료소에서 모두 회복했어요');tell('lost');G.loss=(G.loss||0)+1;if(D.auto.on&&G.loss>=2)lostHelp();else if(D.auto.on&&t)plan();else G.task=null}else{if(r.beat.length||r.got.length)G.loss=0;if(r.beat.length)qev('win');if(G.task)plan()}
+  if(r.lost){heal();const t=G.task;setPos('town',1240,930);toast('치료소에서 모두 회복했어요');tell('lost');G.loss=(G.loss||0)+1;if(D.auto.on&&G.loss>=2)lostHelp();else if(D.auto.on&&t)plan();else G.task=null}else{if(r.beat.length||r.got.length)G.loss=0;if(r.beat.length)qev('win');if((r.beat.length||r.got.length)&&qRest())heal();if(G.task)plan()}
   G.rest=performance.now()+450;G.save();hud()}
 const rec=s=>G.d.book[s]=G.d.book[s]||{n:0,i:0,g:0,best:0,ev:0};
 function noteGrow(m){const g=growth(m);if(!g||isWild(m)||m.lv<RULE.knowLv)return;const b=rec(m.s);if(!(b.g>>g.g&1)){b.g|=1<<g.g;if(!m.quiet)toast(`카드북: ${SPEC[m.s].n} 성장 ${GR[g.g]}급 기록!`)}b.best=Math.max(b.best,g.t)}
