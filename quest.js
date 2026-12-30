@@ -24,7 +24,7 @@ const QS=[
   t:()=>`<div class="wh" style="width:min(100%,220px)">${wheelSvg(1)}</div><table class="qt"><tr><th>화살표 방향</th><td>피해 <b>125%</b></td></tr><tr><th>반대 방향</th><td>피해 <b>75%</b></td></tr></table>`,how:'<b>문제 하나</b> 맞히기'},
  {id:'stat',get n(){return nT()+' 능력치 살펴보기'},need:1,gold:50,go:()=>{monTab()},h:lookH(pT),ok:q=>q.c>=1&&!SH.open,
   t:()=>`<table class="qt"><tr><th>체력</th><td>버티는 힘</td></tr><tr><th>공격</th><td>때리는 힘</td></tr><tr><th>방어</th><td>피해 줄이기</td></tr><tr><th>속도</th><td>선공 · 회피 · 명중</td></tr></table><p>${raceOf().n} 특성: 팀 전체 <b>${raceOf().bn} +5%</b></p>`,get how(){return`<b>엠버린</b> → <b>${nT()}</b> 누르기`}},
- {id:'lv5',n:'잡은 엠버린을 Lv.5로 키우기',need:1,ring:5,go:()=>huntTab(),h:huntH('rat'),ok:()=>G.d.mons.some(m=>m.s!='rat'&&!isWild(m)&&m.lv>=5),
+ {id:'lv5',n:'잡은 엠버린 둘 다 Lv.5로 키우기',need:1,ring:5,go:()=>huntTab(),h:huntH('rat'),ok:()=>G.d.mons.filter(m=>m.s!='rat'&&!isWild(m)&&m.lv>=5).length>=2,
   t:()=>`<p>같은 엠버린도 <b>자라는 힘</b>이 달라요.<br>키워 봐야 알 수 있어요!</p>`,how:'<b>사냥</b> → 들쥐 굴 <b>가기</b>'},
  {id:'grade',n:'성장률과 급수 확인하기',need:1,gold:80,go:()=>{monTab()},h:lookH(pT),ok:q=>q.c>=1&&!SH.open,
   t:()=>`<p><b class="g0">D</b> · <b class="g1">C</b> · <b class="g2">B</b> · <b class="g3">A</b> · <b class="g4">S</b> · <b class="g5">SS</b> 순서로 좋아요</p><table class="qt"><tr><th>초기 급수</th><td>잡자마자 보여요</td></tr><tr><th>성장 급수</th><td><b>Lv.${RULE.knowLv}</b>에 확실해져요</td></tr></table>`,get how(){return`<b>엠버린</b> → ${nT()} 눌러 <b>총성장률</b> 보기`}},
