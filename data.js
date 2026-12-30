@@ -37,7 +37,9 @@ const GEAR={
 };
 // G.d.inv = [{id,k:종류,t:단계,eg?:차례마다 엠버 추가}], G.d.eq = {w,h,a,n,r: 장비 id}
 const gInv=()=>G.d.inv||(G.d.inv=[]),gEq=()=>{const E=G.d.eq||(G.d.eq={});for(const s of['x1','x2'])if(E[s]){const x=gInv().find(o=>o.id==E[s]);if(x&&!E[GEAR[x.k].s])E[GEAR[x.k].s]=x.id;delete E[s]}return E}, /* 예전의 액세서리 두 칸을 목걸이와 반지로 옮긴다 */gAt=s=>gInv().find(x=>x.id==gEq()[s]),gOn=()=>Object.keys(SLOTN).map(gAt).filter(Boolean),gName=x=>`${GT[x.t].n} ${GEAR[x.k].n}`;
-const gSum=()=>gOn().reduce((a,x)=>GEAR[x.k].st?a.map((v,i)=>v+GEAR[x.k].st[x.t][i]):a,[0,0,0,0]),gW=()=>{const x=gAt('w');return x&&GEAR[x.k]},gSk=x=>{const s=GEAR[x.k].sk;if(!s)return null;const o={...s};for(const k in s.T||{})o[k]=s.T[k][x.t];return o};
+// 주운 장비의 편차 x.d: 오르는 능력마다 따로 -1·0·+1 (체력은 2씩). 단점과 기술, 상점 장비는 그대로
+const GVAR={lo:.3,hi:.2,n:[2,1,1,1]},gBase=x=>GEAR[x.k].st?GEAR[x.k].st[x.t]:[0,0,0,0],gSt=x=>gBase(x).map((v,i)=>v+(x.d?x.d[i]:0)),gRoll=x=>{const d=gBase(x).map((v,i)=>{if(v<=0)return 0;const r=Math.random();return(r<GVAR.lo?-1:r>=1-GVAR.hi?1:0)*GVAR.n[i]});if(d.some(v=>v))x.d=d;if(x.d&&gSt(x).every(v=>v<=0)){delete x.d;return gRoll(x)}return x},gBest=x=>!!x.d&&gBase(x).every((v,i)=>v<=0||x.d[i]>0);
+const gSum=()=>gOn().reduce((a,x)=>gSt(x).map((v,i)=>v+a[i]),[0,0,0,0]),gW=()=>{const x=gAt('w');return x&&GEAR[x.k]},gSk=x=>{const s=GEAR[x.k].sk;if(!s)return null;const o={...s};for(const k in s.T||{})o[k]=s.T[k][x.t];return o};
 // 기술 위력 기준 (일반 공격 = 1). 흔함(턴당 2): 2코 1.3, 3코 1.5 / 귀함(턴당 3): 4코 1.8, 5코 2.05, 6코 2.3, 7코 2.6
 // 여러 마리를 때리거나 독이 있으면 이 위력을 나눠 담는다. 귀함이 같은 턴 수에 흔함보다 1.25배쯤 세지는 값
 const egOf=s=>SPEC[s].eg||RULE.eg;
