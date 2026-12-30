@@ -33,7 +33,7 @@ function mapMask(m,G0){const c=document.createElement('canvas');c.width=c.height
   const s=flood(m,...m.start);for(let i=0;i<m.w.length;i++)if(s[i]<0)m.w[i]=0}
 function loadMap(m,k){m.k=k;m.img=new Image;m.img.src=m.src;mapMask(m,GEO[m.geo||k])}
 loadMap(MAPS.field,'field');
-function useTown(){const t=TOWNS[G.d.hero&&G.d.hero.r!='h'?'b':'h'];if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
+function useTown(){setRace(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero&&G.d.hero.r!='h'?'b':'h'];if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
 function flood(m,x,y){const d=new Int32Array(MN*MN).fill(-1),q=[(y/M|0)*MN+(x/M|0)];d[q[0]]=0;for(let h=0;h<q.length;h++){const c=q[h],X=c%MN,Y=c/MN|0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=X+i,b=Y+j;if(a<0||b<0||a>=MN||b>=MN)continue;const k=b*MN+a;if(m.w[k]&&d[k]<0&&(!i||!j||(m.w[Y*MN+a]&&m.w[b*MN+X]))){d[k]=d[c]+1;q.push(k)}}}return d}
 const free=(m,x,y)=>x>=0&&y>=0&&x<U&&y<U&&m.w[(y/M|0)*MN+(x/M|0)]==1;
 function near(m,x,y){if(free(m,x,y))return[x,y];let b=1e9,B=m.start;for(let i=0;i<m.w.length;i++)if(m.w[i]){const a=(i%MN+.5)*M,c=((i/MN|0)+.5)*M,d=Math.hypot(a-x,c-y);if(d<b){b=d;B=[a,c]}}return B}
@@ -59,7 +59,7 @@ function drawWorld(G,t){const c=W.c,d=Math.min(devicePixelRatio||1,2),vw=innerWi
   L.sort((a,b)=>a.y-b.y);for(const e of L)e.f();
   g.textAlign='center';g.font=`800 ${15/z*(FONTS[FNT].s||1)}px ${FB()}`;const lab=(s,x,y,c)=>{const w=(g.measureText(s).width)+18/z;g.fillStyle='#143733e8';g.beginPath();g.roundRect(x-w/2,y-20/z,w,27/z,8/z);g.fill();g.fillStyle=c||'#f3e7c6';g.fillText(s,x,y-1/z)};
   for(const b of m.build)lab(b.n,(b.box[0]+b.box[2])/2,b.k=='altar'?b.box[1]-6:b.box[1]+(b.k=='book'||b.k=='home'?30:10));
-  if(m.k=='field'){for(const k of['snake','turtle'])lab(`${SPEC[k].n} Lv.1 (${cell(SPOT[k].x)}, ${cell(SPOT[k].y)})`,SPOT[k].x,SPOT[k].y-SPOT[k].r*.82-12,'#ffd84a');for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].one)lab(`${SPOT[k].n} Lv.${lvT(k)}`,SPOT[k].x,SPOT[k].y+(k=='grass'?1:-1)*SPOT[k].r*.82-8);if(!NP.length)lab('가시덩굴에 막힌 길',965,300)}
+  if(m.k=='field'){for(const k of['snake','turtle'])lab(`${SPEC[SPOT[k].s].n} Lv.1 (${cell(SPOT[k].x)}, ${cell(SPOT[k].y)})`,SPOT[k].x,SPOT[k].y-SPOT[k].r*.82-12,'#ffd84a');for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].one)lab(`${SPOT[k].n} Lv.${lvT(k)}`,SPOT[k].x,SPOT[k].y+(k=='grass'?1:-1)*SPOT[k].r*.82-8);if(!NP.length)lab('가시덩굴에 막힌 길',965,300)}
   for(const o of NP)lab(o.n,o.x,o.y-o.h-10,o.red?'#ff9a7a':'#ffe9a8');
   lab(m.gl,...m.glp);
   // 싸움이 끝난 뒤 얻은 경험치와 골드가 머리 위로 떠올랐다 사라진다

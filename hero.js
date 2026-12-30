@@ -1,5 +1,5 @@
 // ── 캐릭터: 종족, 성별, 머리(털) 색, 옷 색 ──
-const OPEN_RACE=['h']; // 지금 고를 수 있는 종족. 준비되면 'd','e','b'를 더한다
+const OPEN_RACE=['h','b']; // 지금 고를 수 있는 종족. 준비되면 'd','e','b'를 더한다
 const RACE={
   h:{n:'인간',st:0,bn:'체력',home:'들녘 마을',pet:'야수류',g:['m','f'],gn:['남자','여자'],hair:'머리 색',cloth:'망토 색',H:112,d:'밀밭 사이 작은 마을에서 짐승들과 식구처럼 사는 이들. 끈기가 남다르다.'},
   d:{n:'드워프',st:2,bn:'방어',home:'뿌리 마을',pet:'골렘류',g:['m','f'],gn:['남자','여자'],hair:'머리 색',cloth:'가죽옷 색',H:98,d:'땅속 깊은 뿌리에 굴을 판 대장장이들. 웬만해선 물러서지 않는다.'},
@@ -47,10 +47,10 @@ function hsPut(add){const m=heroM(),b=maxHp(m);add.forEach((v,i)=>{m.sp[i]+=v;m.
 const raceOf=()=>RACE[G.d.hero?G.d.hero.r:'h'];
 // ── 캐릭터 만들기 화면 ──
 let MK=null;
-const ready=h=>OPEN_RACE.includes(h.r)||!!(G.d.hero&&G.d.hero.r==h.r);
-function makeHero(first){return new Promise(res=>{const e=$('maker'),o=G.d.hero,h=MK={r:'h',g:'m',h:'',c:'',name:'',...(o||{})};let back=false,tk=0,sheetC=null,job=0,alive=true;e.classList.remove('hide');
+const ready=h=>G.d.hero?G.d.hero.r==h.r:OPEN_RACE.includes(h.r); // 이미 시작한 캐릭터는 종족을 바꿀 수 없다
+function makeHero(first){return new Promise(res=>{const e=$('maker'),o=G.d.hero,h=MK={r:'h',g:'m',h:'',c:'',name:'',...(o||{})};let back=false,tk=0,sheetC=null,job=0,alive=true;e.classList.remove('hide');e.scrollTop=0;
   const sw=(k,list)=>`<div class="sws"><button data-k="${k}" data-v="" class="sw or ${h[k]?'':'on'}" aria-label="원래 색">원래</button>${list.map(n=>`<button data-k="${k}" data-v="${n}" class="sw ${h[k]==n?'on':''}" style="background:linear-gradient(135deg,${DYE[n].c[2]},${DYE[n].c[1]} 45%,${DYE[n].c[0]})" aria-label="${DYE[n].n}"></button>`).join('')}</div>`;
-  const draw=()=>{const R=RACE[h.r],nm=$('mkName')?$('mkName').value:h.name;e.innerHTML=`<div class="mkin"><h1>${o?'캐릭터 꾸미기':'당신은 누구인가요?'}</h1><div class="rc">${Object.keys(RACE).map(k=>`<button data-k="r" data-v="${k}" class="${h.r==k?'on':''}">${RACE[k].n}<small>${RACE[k].bn} +5%</small></button>`).join('')}</div>
+  const draw=()=>{const R=RACE[h.r],nm=$('mkName')?$('mkName').value:h.name;e.innerHTML=`<div class="mkin"><h1>${o?'캐릭터 꾸미기':'당신은 누구인가요?'}</h1><div class="rc" ${o?'style="display:none"':''}>${Object.keys(RACE).map(k=>`<button data-k="r" data-v="${k}" class="${h.r==k?'on':''}">${RACE[k].n}<small>${RACE[k].bn} +5%</small></button>`).join('')}</div>
     <div class="mkm"><div class="pv"><canvas id="mkc"></canvas><button data-k="turn" class="turn">${back?'앞모습':'뒷모습'}</button></div><div class="mko"><p class="mkd">${R.d}<br><b>나와 엠버린 모두 ${R.bn} +5%</b></p><div class="seg2">${R.g.map((g,i)=>`<button data-k="g" data-v="${g}" class="${h.g==g?'on':''}">${R.gn[i]}</button>`).join('')}</div><label>${R.hair}</label>${sw('h',HAIRS)}<label>${R.cloth}</label>${sw('c',CLOTHS)}</div></div>
     <div class="mkf"><input id="mkName" maxlength="8" placeholder="이름 (8자까지)" autocomplete="off" aria-label="이름"><button class="go" data-k="ok" ${ready(h)?'':'disabled'}>${ready(h)?(o?'이 모습으로':'시작하기'):'준비 중'}</button></div>${ready(h)?'':`<p class="mkn">${R.n} 이야기는 준비 중이에요. 고향 <b>${R.home}</b>과 <b>${R.pet}</b> 엠버린을 만드는 동안, 모습을 먼저 만나 보세요!</p>`}</div>`;$('mkName').value=nm;load()};
   const load=async()=>{const j=++job,c=await heroSheet(h);if(j==job)sheetC=c};

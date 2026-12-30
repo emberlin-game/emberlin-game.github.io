@@ -10,7 +10,7 @@ const LESSON=[
   {k:'def',t:()=>'적의 게이지가 찼어요! <b>방어</b>하면 피해가 <b>절반</b>.'},
   {k:'auto',t:()=>'잘했어요! 이제 <b>자동</b>으로 끝내 봐요.'}];
 function lesDraw(a){const e=$('les');for(const x of document.querySelectorAll('.lh'))x.classList.remove('lh');if(!LES.on)return e.classList.add('hide');const L=LESSON[LES.s],b=[...$('acts').children],S=SPEC[a.m.s].sk;
-  e.innerHTML=`<div class="f"></div><b>촌장 마루 <small>${LES.s+1}/${LESSON.length}</small></b><span>${L.t(a)}</span>${L.k=='next'?'<button class="go" id="lesN">다음</button>':''}`;e.classList.remove('hide');
+  e.innerHTML=`<div class="f" style="background-image:url(${elder().f})"></div><b>${elder().n} <small>${LES.s+1}/${LESSON.length}</small></b><span>${L.t(a)}</span>${L.k=='next'?'<button class="go" id="lesN">다음</button>':''}`;e.classList.remove('hide');
   const on={atk:b[0],sk:b[1+lesSk(a)],def:b[1+S.length],auto:$('bauto')}[L.k];b.forEach(x=>x.disabled=x!==on);$('bauto').disabled=L.k!='auto';
   if(on)on.classList.add('lh');if(L.h=='eg')a.pl.querySelector('.eg').classList.add('lh');if(L.k=='next')$('lesN').onclick=()=>{LES.s++;lesDraw(a)}}
 // 차례에 고른 행동이 끝나면 다음 단계로
