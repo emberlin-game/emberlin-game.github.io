@@ -83,7 +83,7 @@ function talkShow(x){const e=$('talk');e.classList.remove('hide');e.querySelecto
 // 뒤로: 엠버린 화면에서 들어간 상세는 보던 자리로 돌아간다
 const SH={open:false,bk:null};function sheet(t,h,full){SH.open=!!t;if(!t||t=='엠버린')SH.bk=null;$('shK').classList.toggle('hide',!SH.bk);const e=$('sheet');if(!t)e.firstElementChild.style.animation='';e.classList.toggle('hide',!t);if(!t)F.nw=null;e.classList.toggle('full',!!full&&full!='roomy');e.classList.toggle('roomy',full=='roomy');e.classList.toggle('wide',full=='wide');if(t){$('shT').textContent=t;$('shB').innerHTML=h;$('shB').scrollTop=0}}
 const redraw=f=>{const y=$('shB').scrollTop,b=$('sheet').firstElementChild;b.style.animation='none';f();$('shB').scrollTop=y};
-const elb=s=>`<span class="el ${SPEC[s].el=='번개'?'v':''}" ${SPEC[s].el=='무'?'style="background:#6b6656"':''}>${SPEC[s].el=='무'?'무속성':SPEC[s].el}</span>`;
+const ELK={무:'#6b6656',불:'#c23a1c',숲:'#47781f',땅:'#8a5527',번개:'#8a6b00',물:'#1f6fb5',빛:'#7d6b2e',악:'#5d4380'},elb=s=>`<span class="el" style="background:${ELK[SPEC[s].el]}">${SPEC[s].el=='무'?'무속성':SPEC[s].el}</span>`;
 // 속성 색: 카드와 초상화 안쪽 바탕
 const ELB={무:'mu',불:'fire',숲:'leaf',땅:'earth',번개:'bolt',물:'water',빛:'light',악:'dark'};
 const ELC={무:'#d3ccba',불:'#f5a184',숲:'#a6d17c',땅:'#d3ab78',번개:'#f8dd62',물:'#8ec8ee',빛:'#fff4bd',악:'#b09bcf'};
