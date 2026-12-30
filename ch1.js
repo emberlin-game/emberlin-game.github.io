@@ -2,8 +2,8 @@
 const NIMG={};for(const k of['roan','moss','maru']){NIMG[k]=new Image;NIMG[k].src=`img/n_${k}.webp`}
 const c1=()=>G.d.c1||0,human=()=>!G.d.hero||G.d.hero.r=='h',teamLv=n=>G.party().length>=RULE.team&&G.party().every(m=>m.lv>=n);
 const CH1=[
- {id:'lv10',ch:1,n:'엠버린 둘 모두 Lv.10 만들기',need:1,ring:10,go:()=>huntTab(),h:()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${teamLv(6)?'grass':'rat'}"]`:'',ok:()=>teamLv(10)||c1()>0,
-  t:()=>`<div class="qst" style="background-image:url(img/s_h2.webp)"></div><p>바우의 발자국은 북쪽 <b>가시덩굴</b>로 이어져요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`,how:'<b>사냥</b> → 높은 풀숲'},
+ {id:'lv10',ch:1,n:'엠버린 둘 모두 Lv.10 만들기',need:1,ring:10,go:()=>huntTab(),h:()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${teamLv(8)?'deep':teamLv(6)?'grass':'rat'}"]`:'',ok:()=>teamLv(10)||c1()>0,
+  t:()=>`<div class="qst" style="background-image:url(img/s_h2.webp)"></div><p>바우의 발자국은 북쪽 <b>가시덩굴</b>로 이어져요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`,how:'<b>사냥</b> → 바람 풀숲이나 버섯 언덕'},
  {id:'boar',ch:1,n:'덩굴뿔 바우 되찾기',need:1,ring:20,gold:300,go:()=>goBoar(),ok:()=>c1()>=1,
   t:()=>`<div class="qim"><div style="width:190px"><div class="im" style="height:150px;background:linear-gradient(135deg,#a6d17c 50%,#d3ab78 50%)"><img src="${ART.boar1}" alt="덩굴뿔 바우"></div></div></div><p>덩굴을 떨쳐내 주세요! <b>봉인은 안 돼요.</b></p><table class="qt"><tr><th>속성</th><td>숲 + 땅</td></tr><tr><th>이끼거북</th><td>땅에 강해요</td></tr><tr><th>번개독사</th><td>땅에 약해요</td></tr><tr><th>체력 절반</th><td>더 사나워져요</td></tr></table>`,how:'바우와 싸우기. 져도 잃는 건 없어요'},
  {id:'maru',ch:1,n:'촌장 마루에게 자루 보여주기',need:1,gold:200,go:()=>goMaru(),ok:()=>c1()>=2,
@@ -27,7 +27,8 @@ async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talk
   G.p.up=true;await chat([['로안','산돼지 한 마리 때문에 여기까지 왔다고?'],['로안','…나쁘지 않네. 난 로안. 이 덩굴은 내가 먼저 넘을 거야.'],['이끼 할멈','둘 다 물러서거라. 이 덩굴은 아무나 넘으라고 친 게 아니야.'],[ME,'할머니가 길을 막은 거예요?'],['이끼 할멈','막은 게 아니라 지킨 게지. 저 너머엔 잠 못 이루는 것들뿐이란다.'],['이끼 할멈','헌데 식구를 데리러 온 아이는 오랜만이구나. 네 카드를 보여다오.'],['','할멈의 호박색 눈이 카드에 닿자, 덩굴무늬가 희미하게 빛났다.'],['이끼 할멈','이 문양은…'],['이끼 할멈','아니다. 늙으면 헛것이 보이는 법이지.'],['로안','…잠깐. 그 무늬, 어디서 봤더라.'],['','로안이 목에 건 낡은 부적을 꽉 쥐었다.'],['이끼 할멈','가거라. 네 카드가 길 잃은 계절을 부르고 있구나.']]);
   G.d.c1=3;G.save();sheet('1장 끝',`<div class="qp"><div class="qst" style="background-image:url(img/s_c3.webp)"></div><h3>돌아온 바우</h3><p>바우는 집으로 돌아왔고, 손에는 정체 모를 나무 자루가 남았다.</p><p>촌장은 왜 웃음을 거뒀을까. 할멈은 카드에서 무엇을 보았을까.</p><div class="sum" style="display:block">가시덩굴 너머 <b>2장</b>은 준비 중이에요. 그동안 SS급을 찾아 팀을 키워 주세요!</div></div>`)}
 // 지도에 서 있는 인물
-function npcList(){if(!human())return[];const L=[];if(G.map=='town')L.push({k:'maru',n:'촌장 마루',img:NIMG.maru,x:832,y:1268,h:114,go:goMaru});
+function npcList(){const L=npcList0();if(mapS()<1)for(const o of L)o.h*=mapS()+.06;return L}
+function npcList0(){if(!human())return[];const L=[];if(G.map=='town')L.push({k:'maru',n:'촌장 마루',img:NIMG.maru,x:832,y:1268,h:114,go:goMaru});
   else{if(c1()==0&&Q.is('boar'))L.push({k:'boar',n:'덩굴뿔 바우',img:IMG.boar1,x:965,y:488,h:178,red:1,go:goBoar});if(c1()>=2)L.push({k:'roan',n:'로안',img:NIMG.roan,x:900,y:478,h:112,go:goThorn},{k:'moss',n:'이끼 할멈',img:NIMG.moss,x:1032,y:484,h:112,go:goThorn})}return L}
 function npcDraw(g,o,t){const i=o.img;if(!i.width)return;const w=o.h*i.width/i.height;shadow(g,o.x,o.y-3,w*.36);g.save();g.translate(o.x,o.y);g.scale(1,1+.012*Math.sin(t*2.1+o.x));g.drawImage(i,-w/2,-o.h,w,o.h);g.restore()}
 const npcAt=(x,y)=>npcList().find(o=>{const w=o.img.width?o.h*o.img.width/o.img.height:80;return Math.abs(x-o.x)<w/2+8&&y>o.y-o.h-8&&y<o.y+12});

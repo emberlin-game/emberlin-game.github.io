@@ -147,13 +147,18 @@ const SPOT={
   snake:{n:'그을린 땅',x:1400,y:1120,r:150,s:'snake',lv:[2,3],one:1,l1:[.35,.6]},
   turtle:{n:'이끼 연못',x:640,y:1140,r:140,s:'turtle',lv:[2,3],one:1,l1:[.35,.6]},
   rat:{n:'들쥐 굴',x:960,y:1560,r:190,s:'rat',lv:[2,3]},
-  grass:{n:'높은 풀숲',x:960,y:600,r:230,lv:[5,5]},
+  log:{n:'그루터기 들판',x:450,y:1400,r:140,s:'turtle',lv:[4,4]},
+  grass:{n:'높은 풀숲',x:730,y:610,r:170,lv:[5,5]},
+  deep:{n:'바람 풀숲',x:1230,y:640,r:170,lv:[6,7]},
+  shroom:{n:'버섯 언덕',x:370,y:735,r:110,s:'turtle',lv:[8,9]},
+  ash:{n:'잿빛 바위틈',x:1690,y:1085,r:120,s:'snake',lv:[9,10]},
   mid:{n:'앞마당',lv:[2,4]}
 };
 // 얻는 방법: zone(1레벨 출현지) / start(시작 엠버린) / quest(퀘스트, at이 있으면 바로 가기)
 //   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
 const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}]};
-const spotAt=(x,y)=>{for(const k of['snake','turtle'])if(Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330?'rat':y<730?'grass':'mid'};
+const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330&&x>650?'rat':'mid'};
+const lvT=k=>{const[a,b]=SPOT[k].lv;return a==b?a:a+'~'+b};
 function wildGroup(k,n){const S=SPOT[k],a=[];if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick(['turtle','snake']),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<Math.min(.95,(S.l1?S.l1[n==1?1:0]:RULE.lv1Rate)*(sc?2:1)))a[0]=newMon(S.s,1);return a}
 
 // ── 글씨체: t는 제목, b는 본문 (Google Fonts) ──
