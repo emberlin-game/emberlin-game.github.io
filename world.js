@@ -35,9 +35,12 @@ function mapMask(m,G0){const c=document.createElement('canvas');c.width=c.height
   const d=g.getImageData(0,0,MN,MN).data;m.w=new Uint8Array(MN*MN);for(let i=0;i<MN*MN;i++)m.w[i]=d[i*4]>140&&d[i*4+3]>140?1:0;
   // 시작점에서 못 가는 조각은 막기
   const s=flood(m,...m.start);for(let i=0;i<m.w.length;i++)if(s[i]<0)m.w[i]=0}
-function loadMap(m,k){m.k=k;m.img=new Image;m.img.src=m.src;mapMask(m,GEO[m.geo||k])}
+// 지도 그림은 한 장에 메모리를 17MB씩 쓴다. 지금 종족의 두 장만 들고 나머지는 놓아준다 (폰에서 꺼지는 것 막기)
+const NOIMG=new Image;
+function loadMap(m,k){m.k=k;m.img=NOIMG;mapMask(m,GEO[m.geo||k])}
+function mapImgs(...on){for(const m of[...Object.values(TOWNS),...Object.values(FIELDS)]){if(on.includes(m)){if(m.img===NOIMG){m.img=new Image;m.img.src=m.src}}else if(m.img&&m.img!==NOIMG){m.img.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';m.img=NOIMG}}}
 loadMap(MAPS.field,'field');
-function useTown(){setRace(G.d.hero?G.d.hero.r:'h');setBg(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero?G.d.hero.r:'h']||TOWNS.b;if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');f.n=fName();t.gl=jo(f.n,'으로','로');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
+function useTown(){setRace(G.d.hero?G.d.hero.r:'h');setBg(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero?G.d.hero.r:'h']||TOWNS.b;if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');f.n=fName();t.gl=jo(f.n,'으로','로');MAPS.field=f;if(G.d.hero)mapImgs(t,f);if(MAPS.town===t)return false;MAPS.town=t;return true}
 function flood(m,x,y){const d=new Int32Array(MN*MN).fill(-1),q=[(y/M|0)*MN+(x/M|0)];d[q[0]]=0;for(let h=0;h<q.length;h++){const c=q[h],X=c%MN,Y=c/MN|0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=X+i,b=Y+j;if(a<0||b<0||a>=MN||b>=MN)continue;const k=b*MN+a;if(m.w[k]&&d[k]<0&&(!i||!j||(m.w[Y*MN+a]&&m.w[b*MN+X]))){d[k]=d[c]+1;q.push(k)}}}return d}
 const free=(m,x,y)=>x>=0&&y>=0&&x<U&&y<U&&m.w[(y/M|0)*MN+(x/M|0)]==1;
 function near(m,x,y){if(free(m,x,y))return[x,y];let b=1e9,B=m.start;for(let i=0;i<m.w.length;i++)if(m.w[i]){const a=(i%MN+.5)*M,c=((i/MN|0)+.5)*M,d=Math.hypot(a-x,c-y);if(d<b){b=d;B=[a,c]}}return B}
