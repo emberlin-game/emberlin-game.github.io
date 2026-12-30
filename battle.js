@@ -32,6 +32,8 @@ function drawPor(c,t){const k=c.dataset.k,im=IMG[k],d=Math.min(devicePixelRatio|
 const B={on:false,u:[],fx:[],spd:2,auto:false,sel:null,wait:null,shake:0};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/B.spd));
 const BG=new Image;BG.src='img/battle.webp';BG.onload=()=>B.w=0;
+// 종족마다 전투 배경이 다르다. 그림이 없는 종족은 낮 숲
+const BGS={b:'img/battle_b.webp'};function setBg(r){const u=BGS[r]||'img/battle.webp';if(BG.dataset.u!=u){BG.dataset.u=u;BG.src=u}}
 function layout(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight,d=Math.min(devicePixelRatio||1,2);if(B.w==w&&B.h==h)return;B.w=w;B.h=h;B.d=d;for(const i of['bbg','bgl','bfx']){$(i).width=w*d;$(i).height=h*d}drawBg();place()}
 // 아군 칸: 0~2 뒷줄(위·가운데·아래), 3~5 앞줄
 const ROWY=[.435,.69,.945],CELLS=[...ROWY.map((y,i)=>[.14,y]),...ROWY.map((y,i)=>[.385,y])];
@@ -69,7 +71,7 @@ function render(t){layout();const d=B.d,f=$('bfx').getContext('2d');f.setTransfo
 const fx=(k,o)=>B.fx.push({k,t0:performance.now(),d:700,seed:Math.random()*1e6|0,...o});
 const mid=u=>({x:u.x,y:u.y-u.k*.45});
 const say=s=>$('bmsg').textContent=s,nm=u=>SPEC[u.m.s].n;
-function plate(u){const m=u.m,h=Math.max(0,m.hp);u.pl.className='pl'+(m.s=='hero'?' me'+(SPEC.hero.sk.length?' wp':''):'')+(u.side&&m.lv==1?' one':'')+(m.rare?' rare':'')+(u.psn?' psn':'');u.pl.innerHTML=`<div class="n"><span>${SPEC[m.s].n}</span><span>Lv.${m.lv}</span></div><div class="hp"><u style="width:${h/u.mx*100}%;background:${h/u.mx<.3?'#e0633f':'#8ec63f'}"></u>${u.sh>0?`<s style="width:${Math.min(100,u.sh/u.mx*100)}%"></s>`:''}</div>${u.tnt>0?`<i class="tn">도발 ${u.tnt}</i>`:u.wn>0||u.rn>0?`<i class="tn ch">${[u.wn>0?'막 '+u.wn:'',u.rn>0?'반사 '+u.rn:''].filter(Boolean).join(' · ')}</i>`:''}<div class="eg${u.eg>=RULE.egMax?' mx':''}"><u style="width:${u.eg/RULE.egMax*100}%"></u></div>`}
+function plate(u){const m=u.m,h=Math.max(0,m.hp);u.pl.className='pl'+(m.s=='hero'?' me'+(SPEC.hero.sk.length?' wp':''):'')+(u.side&&m.lv==1?' one':'')+(m.rare?' rare':'')+(u.psn?' psn':'');u.pl.innerHTML=`<div class="n"><span>${SPEC[m.s].sn||SPEC[m.s].n}</span><span>Lv.${m.lv}</span></div><div class="hp"><u style="width:${h/u.mx*100}%;background:${h/u.mx<.3?'#e0633f':'#8ec63f'}"></u>${u.sh>0?`<s style="width:${Math.min(100,u.sh/u.mx*100)}%"></s>`:''}</div>${u.tnt>0?`<i class="tn">도발 ${u.tnt}</i>`:u.wn>0||u.rn>0?`<i class="tn ch">${[u.wn>0?'막 '+u.wn:'',u.rn>0?'반사 '+u.rn:''].filter(Boolean).join(' · ')}</i>`:''}<div class="eg${u.eg>=RULE.egMax?' mx':''}"><u style="width:${u.eg/RULE.egMax*100}%"></u></div>`}
 const live=s=>B.u.filter(u=>u.side==s&&!u.dead&&!u.gone);
 // 공격과 방어의 비율로 정해지므로 어느 레벨에서든 비슷한 횟수로 승부가 난다
 // 진형 보너스를 더한 전투 능력치 (앞줄: 체력·방어, 뒷줄: 공격·속도)

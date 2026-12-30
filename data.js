@@ -111,7 +111,7 @@ J.spike2=[[.42,.4,.32,0,0,-.013],[.84,.47,.2,-.8,.010,-.016],[.07,.62,.12,1.8,.0
 J.grim1=[[.4,.42,.32,0,0,-.013],[.86,.42,.2,-.8,.010,-.016],[.06,.62,.12,1.8,.02,.008],[.64,.6,.14,-.4,.006,-.010],[.9,.16,.16,-.9,.010,-.010],[.5,.16,.18,0,0,-.012]];
 Object.assign(SZ,{tail1:1.04,tail2:1.36,spike1:.98,spike2:1.3,grim1:2});
 // 큰뿔 마수 그믐: 수인 1장의 우두머리
-Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',el:'땅',el2:'악',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[200,30,25,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
+Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',el:'땅',el2:'악',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[200,30,25,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};

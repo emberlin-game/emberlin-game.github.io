@@ -33,7 +33,7 @@ function mapMask(m,G0){const c=document.createElement('canvas');c.width=c.height
   const s=flood(m,...m.start);for(let i=0;i<m.w.length;i++)if(s[i]<0)m.w[i]=0}
 function loadMap(m,k){m.k=k;m.img=new Image;m.img.src=m.src;mapMask(m,GEO[m.geo||k])}
 loadMap(MAPS.field,'field');
-function useTown(){setRace(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero&&G.d.hero.r!='h'?'b':'h'];if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
+function useTown(){setRace(G.d.hero?G.d.hero.r:'h');setBg(G.d.hero?G.d.hero.r:'h');const t=TOWNS[G.d.hero&&G.d.hero.r!='h'?'b':'h'];if(!t.w)loadMap(t,'town');const f=FIELDS[G.d.hero?G.d.hero.r:'h']||FIELDS.h;if(!f.w)loadMap(f,'field');MAPS.field=f;if(MAPS.town===t)return false;MAPS.town=t;return true}
 function flood(m,x,y){const d=new Int32Array(MN*MN).fill(-1),q=[(y/M|0)*MN+(x/M|0)];d[q[0]]=0;for(let h=0;h<q.length;h++){const c=q[h],X=c%MN,Y=c/MN|0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=X+i,b=Y+j;if(a<0||b<0||a>=MN||b>=MN)continue;const k=b*MN+a;if(m.w[k]&&d[k]<0&&(!i||!j||(m.w[Y*MN+a]&&m.w[b*MN+X]))){d[k]=d[c]+1;q.push(k)}}}return d}
 const free=(m,x,y)=>x>=0&&y>=0&&x<U&&y<U&&m.w[(y/M|0)*MN+(x/M|0)]==1;
 function near(m,x,y){if(free(m,x,y))return[x,y];let b=1e9,B=m.start;for(let i=0;i<m.w.length;i++)if(m.w[i]){const a=(i%MN+.5)*M,c=((i/MN|0)+.5)*M,d=Math.hypot(a-x,c-y);if(d<b){b=d;B=[a,c]}}return B}
