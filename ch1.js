@@ -51,7 +51,7 @@ async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talk
   G.d.c1=3;G.save();sheet('1장 끝',chap().end)}
 // 지도에 서 있는 인물
 function npcList(){const L=npcList0();if(mapS()<1)for(const o of L)o.h*=mapS()+.06;return L}
-function npcList0(){const C=chap();if(!C)return[];const L=[];if(G.map=='town')L.push({k:'maru',n:elder().n,img:NIMG[C.npc],x:832,y:1268,h:114,go:goMaru});
+function npcList0(){const C=chap();if(!C)return[];const L=[];if(G.map=='town')L.push({k:'maru',n:elder().n,img:NIMG[C.npc],x:832,y:1268,h:C.npc=='dusk'?134:114,go:goMaru});
   else{if(c1()==0&&Q.is('boar'))L.push({k:'boar',n:SPEC[C.boss].n,img:IMG[C.boss+1],x:965,y:488,h:178,red:1,go:goBoar});if(c1()>=2)L.push({k:'roan',n:'로안',img:NIMG.roan,x:900,y:478,h:112,go:goThorn},{k:'moss',n:'이끼 할멈',img:NIMG.moss,x:1032,y:484,h:112,go:goThorn})}return L}
 function npcDraw(g,o,t){const i=o.img;if(!i.width)return;const w=o.h*i.width/i.height;shadow(g,o.x,o.y-3,w*.36);g.save();g.translate(o.x,o.y);g.scale(1,1+.012*Math.sin(t*2.1+o.x));g.drawImage(i,-w/2,-o.h,w,o.h);g.restore()}
 const npcAt=(x,y)=>npcList().find(o=>{const w=o.img.width?o.h*o.img.width/o.img.height:80;return Math.abs(x-o.x)<w/2+8&&y>o.y-o.h-8&&y<o.y+12});
