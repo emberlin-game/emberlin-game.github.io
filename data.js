@@ -170,3 +170,5 @@ const FT=()=>FONTS[FNT].t+',sans-serif',FB=()=>FONTS[FNT].b+',sans-serif';
 function setFont(k){if(!FONTS[k])k='jua';FNT=k;const f=FONTS[k],r=document.documentElement.style;fontLink(k);r.setProperty('--ft',FT());r.setProperty('--fb',FB());r.setProperty('--fs',f.s||1);r.setProperty('--ls',f.ls||0);document.documentElement.classList.toggle('w7',!!f.w);try{localStorage.setItem(FKEY,k)}catch(e){}}
 function fontLink(k){const id='f-'+k;if(k=='gaegu'||document.getElementById(id))return;const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${FONTS[k].u}&display=swap`;document.head.append(l)}
 if(typeof document!='undefined'){let k;try{k=localStorage.getItem(FKEY)}catch(e){}setFont(k||'jua')}
+// 아직 안 본 새 장비의 id. 그 칸을 열어 보면 지워진다
+const gNew=()=>{const W=G.d.gnew;if(!W)return[];const L=gInv().filter(x=>!Object.values(gEq()).includes(x.id)&&(!Array.isArray(W)||W.includes(x.id))).map(x=>x.id);G.d.gnew=L.length?L:0;return L},gNewIn=s=>gNew().filter(id=>GEAR[gInv().find(x=>x.id==id).k].s==s);
