@@ -1,5 +1,5 @@
 // ── 1장(인간): 덩굴뿔 바우를 되찾고 가시덩굴 앞까지. G.d.c1 = 0 시작, 1 바우 구출, 2 촌장과 이야기, 3 1장 끝 ──
-const NIMG={};for(const k of['roan','moss','maru','dusk','moru']){NIMG[k]=new Image;NIMG[k].src=`img/n_${k}.webp`}
+const NIMG={};for(const k of['roan','moss','maru','dusk','moru','sia']){NIMG[k]=new Image;NIMG[k].src=`img/n_${k}.webp`}
 const c1=()=>G.d.c1||0,human=()=>!G.d.hero||G.d.hero.r=='h',chap=()=>CHAP[G.d.hero?G.d.hero.r:'h'],teamLv=n=>G.party().length>=RULE.team&&G.party().every(m=>m.lv>=n);
 const CH1=[
  {id:'lv10',ch:1,n:'엠버린 둘 모두 Lv.10 만들기',need:1,ring:10,go:()=>huntTab(),h:()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${teamLv(10)?'ash':teamLv(6)?'grass':'rat'}"]`:'',ok:()=>teamLv(10)||c1()>0,
@@ -14,6 +14,11 @@ const CH1B=[
  {...CH1[0],t:()=>`<div class="qst" style="background-image:url(img/s_b2.webp)"></div><p>검은빛은 북쪽 <b>가시덩굴</b>로 흘러가요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`},
  {...CH1[1],n:'큰뿔 마수 그믐 재우기',t:()=>`<div class="qim"><div style="width:210px"><div class="im" style="height:150px;background:linear-gradient(135deg,#d3ab78 50%,#b09bcf 50%)"><img src="${ART.grim1}" alt="큰뿔 마수 그믐"></div></div></div><p>몸을 파먹는 결정을 떼어 주세요! <b>봉인은 안 돼요.</b></p><table class="qt"><tr><th>속성</th><td>땅 + 악</td></tr><tr><th>돌송곳</th><td>앞줄에서 받은 피해를 되돌려줘요</td></tr><tr><th>불씨꼬리</th><td>꼬리를 숨기면 잘 피해요</td></tr><tr><th>체력 절반</th><td>더 사나워져요</td></tr></table>`,how:'그믐과 싸우기. 져도 잃는 건 없어요'},
  {...CH1[2],n:'족장 어스름에게 가죽 보여주기',t:()=>`<div class="qim"><div><div class="im" style="background:#f3e7c6"><img src="${ART.hide4}" alt="손자국 가죽"></div></div><div><div class="im" style="background:#e6cf8a"><img src="img/n_dusk.webp" alt="족장 어스름"></div></div></div><p>그믐이 지키던 자리에서 <b>손자국이 찍힌 가죽</b>이 나왔어요.</p>`,how:'마을 제단 옆 <b>족장 어스름</b>을 만나요'},
+ CH1[3]];
+const CH1E=[
+ {...CH1[0],t:()=>`<div class="qst" style="background-image:url(img/s_e2.webp)"></div><p>끊긴 속삭임은 북쪽 <b>가시덩굴</b>에서 사라졌어요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`,how:'<b>사냥</b> → 은빛 풀숲이나 잿빛 바위틈'},
+ {...CH1[1],n:'바람 정령 소소리 달래기',t:()=>`<div class="qim"><div style="width:240px"><div class="im" style="height:150px;background:linear-gradient(135deg,#b9d38f 50%,#f2df8a 50%)"><img src="${ART.gale1}" alt="바람 정령 소소리"></div></div></div><p>숲의 목소리를 되찾아 주세요! <b>봉인은 안 돼요.</b></p><table class="qt"><tr><th>속성</th><td>숲 + 번개</td></tr><tr><th>이슬방울이</th><td>이슬 막으로 버텨요. 번개에는 약해요</td></tr><tr><th>솔바람이</th><td>솔잎 베기가 제대로 들어가요</td></tr><tr><th>체력 절반</th><td>더 사나워져요</td></tr></table>`,how:'소소리와 싸우기. 져도 잃는 건 없어요'},
+ {...CH1[2],n:'파수꾼 시아에게 은빛 끈 보여주기',t:()=>`<div class="qim"><div><div class="im" style="background:#dfe9d2"><img src="${ART.cord4}" alt="풀리지 않는 은빛 끈"></div></div><div><div class="im" style="background:#e6cf8a"><img src="img/n_sia.webp" alt="파수꾼 시아"></div></div></div><p>소소리의 부리를 묶고 있던 <b>풀리지 않는 은빛 끈</b>이 떨어졌어요.</p>`,how:'마을 제단 옆 <b>파수꾼 시아</b>를 만나요'},
  CH1[3]];
 const CH1D=[
  {...CH1[0],t:()=>`<div class="qst" style="background-image:url(img/s_d2.webp)"></div><p>네모난 발자국은 북쪽 <b>가시덩굴</b>로 이어져요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`,how:'<b>사냥</b> → 푸른 버섯밭이나 잿빛 바위틈'},
@@ -32,6 +37,14 @@ const CHAP={
   elder:[['촌장 마루','바우! 이 녀석, 얼마나 걱정했는지 아느냐. 우리도 고쳐 놨다.'],[ME,'촌장님, 바우가 땅을 파다가 이걸 찾았어요.'],['촌장 마루','그건…'],['','촌장의 웃음이 잠깐 사라졌다.'],['촌장 마루','아니다. 잘 가지고 있거라. 잃어버리면 안 된다.'],['','자루를 본 바우가 처음으로 뒷걸음질 쳤다.']],
   thorn:[['로안','산돼지 한 마리 때문에 여기까지 왔다고?'],['로안','…나쁘지 않네. 난 로안. 이 덩굴은 내가 먼저 넘을 거야.'],['이끼 할멈','둘 다 물러서거라. 이 덩굴은 아무나 넘으라고 친 게 아니야.'],[ME,'할머니가 길을 막은 거예요?'],['이끼 할멈','막은 게 아니라 지킨 게지. 저 너머엔 잠 못 이루는 것들뿐이란다.'],['이끼 할멈','헌데 식구를 데리러 온 아이는 오랜만이구나. 네 카드를 보여다오.'],['','할멈의 호박색 눈이 카드에 닿자, 덩굴무늬가 희미하게 빛났다.'],['이끼 할멈','이 문양은…'],['이끼 할멈','아니다. 늙으면 헛것이 보이는 법이지.'],['로안','…잠깐. 그 무늬, 어디서 봤더라.'],['','로안이 목에 건 낡은 부적을 꽉 쥐었다.'],['이끼 할멈','가거라. 네 카드가 길 잃은 계절을 부르고 있구나.']],
   end:`<div class="qp"><div class="qst" style="background-image:url(img/s_c3.webp)"></div><h3>돌아온 바우</h3><p>바우는 집으로 돌아왔고, 손에는 정체 모를 나무 자루가 남았다.</p><p>촌장은 왜 웃음을 거뒀을까. 할멈은 카드에서 무엇을 보았을까.</p><div class="sum" style="display:block">가시덩굴 너머 <b>2장</b>은 준비 중이에요. 그동안 SS급을 찾아 팀을 키워 주세요!</div></div>`},
+ e:{Q:CH1E,boss:'gale',npc:'sia',idle:['…바람 소리가 다시 들려. 그걸로 됐어.','숲은 잊지 않아. 우리가 잊었을 뿐이지.','그 끈은 풀려고 하지 마. 아직은.'],
+  meet:[['','바람 한 점 없는 숲. 거대한 새가 부리를 꼭 다문 채 떨고 있다.'],[ME,'네가 숲의 목소리를 다 삼키고 있었구나. 무슨 말이길래.'],['소소리','…! …!!'],[ME,'괜찮아. 혼자 삼키지 않아도 돼. 내가 들을게.']],
+  lost:[['파수꾼 시아','잎이 져도 가지는 남아. 숨부터 골라.'],[ME,'레벨을 조금 더 올리고, 이슬방울이를 앞줄에 세워 보자.']],run:[[ME,'지금은 물러나자. 조금 더 강해져서 들으러 올게.']],
+  win:[['','부리를 묶은 은빛 끈이 스르르 풀렸다. 삼켰던 속삭임이 한꺼번에 숲으로 쏟아져 나온다.'],['소소리','…나무는… 화내지… 않았어…'],[ME,'그 말을 전하려고, 지금까지 혼자 품고 있었구나.']],
+  item:{img:'cord4',t:'풀리지 않는 은빛 끈을 얻었다',s:'소소리의 부리를 묶고 있던 끈이다.<br>매듭이 노래처럼 이어져 있다.'},
+  elder:[[ME,'시아 님, 숲이 다시 속삭여요. 들리세요?'],['파수꾼 시아','…응. 들려. 정말 오랜만이야.'],[ME,'소소리가 그랬어요. 나무는 화내지 않았다고.'],['','시아가 먼 곳을 보던 눈을 처음으로 내게 돌렸다.'],[ME,'그리고 은빛 끈이에요. 매듭이 노래처럼 이어져 있어요.'],['파수꾼 시아','그 매듭은… 우리가 영원히 묶지 않기로 한 거야.'],[ME,'왜요?'],['파수꾼 시아','…바람이 차다. 들어가자.']],
+  thorn:[['로안','발소리도 없이 오지 마. 심장 떨어질 뻔했잖아.'],[ME,'네가 너무 시끄러운 거야. 숲에서는 다들 조용히 걸어.'],['로안','…난 로안. 이 덩굴은 내가 먼저 넘을 거야.'],['이끼 할멈','둘 다 물러서거라. 이 덩굴은 아무나 넘으라고 친 게 아니야.'],['이끼 할멈','바람이 다시 부는구나. 네가 말을 들어 준 게야.'],[ME,'할머니도 숲의 말을 들으세요?'],['이끼 할멈','그보다 네 카드를 보여다오.'],['','할멈의 호박색 눈이 카드에 닿자, 덩굴무늬가 희미하게 빛났다.'],['이끼 할멈','그 카드도 할 말이 많아 보이는데… 아직은 때가 아니지.'],['로안','…잠깐. 그 무늬, 어디서 봤더라.'],['','로안이 목에 건 낡은 부적을 꽉 쥐었다.'],['이끼 할멈','가거라. 네 카드가 길 잃은 계절을 부르고 있구나.']],
+  end:`<div class="qp"><div class="qst" style="background-image:url(img/s_e1.webp)"></div><h3>돌아온 속삭임</h3><p>숲이 다시 속삭이기 시작했고, 소소리는 가장 높은 가지에서 처음으로 노래했다.</p><p>그런데 귀를 기울이니, 모든 목소리가 내 카드를 부르고 있었다.</p><div class="sum" style="display:block">가시덩굴 너머 <b>2장</b>은 준비 중이에요. 그동안 SS급을 찾아 팀을 키워 주세요!</div></div>`},
  d:{Q:CH1D,boss:'anvil',npc:'moru',idle:['화로가 식으니 손이 다 굳는군. 할 말 없으면 가 봐.','불씨가 돌아왔다. …고맙다. 두 번은 말 안 해.','쇳조각은 넣어 둬라. 꺼내 보이지 말고.'],
   meet:[['','쿵, 쿵, 쿵. 커다란 골렘이 쇳덩이 하나를 쉬지 않고 두드린다.'],[ME,'불씨를 품고 있어. 훔친 게 아니라… 일하고 있잖아.'],['쿵쇠','…끝내야… 한다… 끝내야…'],[ME,'삼백 년이야. 이제 그만해도 돼!']],
   lost:[['대장장이 모루','깨졌으면 다시 두드려. 쇠도 그렇게 강해진다.'],[ME,'레벨을 조금 더 올리고, 찌르르골을 앞줄에 세워 보자.']],run:[[ME,'일단 물러나자. 망치질은… 멈출 생각이 없네.']],
@@ -64,7 +77,7 @@ async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talk
   G.d.c1=3;G.save();sheet('1장 끝',chap().end)}
 // 지도에 서 있는 인물
 function npcList(){const L=npcList0();if(mapS()<1)for(const o of L)o.h*=mapS()+.06;return L}
-function npcList0(){const C=chap();if(!C)return[];const L=[];if(G.map=='town')L.push({k:'maru',n:elder().n,img:NIMG[C.npc],x:832,y:1268,h:({dusk:134,moru:104})[C.npc]||114,go:goMaru});
+function npcList0(){const C=chap();if(!C)return[];const L=[];if(G.map=='town')L.push({k:'maru',n:elder().n,img:NIMG[C.npc],x:832,y:1268,h:({dusk:134,moru:104,sia:140})[C.npc]||114,go:goMaru});
   else{if(c1()==0&&Q.is('boar'))L.push({k:'boar',n:SPEC[C.boss].n,img:IMG[C.boss+1],x:965,y:488,h:178,red:1,go:goBoar});if(c1()>=2)L.push({k:'roan',n:'로안',img:NIMG.roan,x:900,y:478,h:112,go:goThorn},{k:'moss',n:'이끼 할멈',img:NIMG.moss,x:1032,y:484,h:112,go:goThorn})}return L}
 function npcDraw(g,o,t){const i=o.img;if(!i.width)return;const w=o.h*i.width/i.height;shadow(g,o.x,o.y-3,w*.36);g.save();g.translate(o.x,o.y);g.scale(1,1+.012*Math.sin(t*2.1+o.x));g.drawImage(i,-w/2,-o.h,w,o.h);g.restore()}
 const npcAt=(x,y)=>npcList().find(o=>{const w=o.img.width?o.h*o.img.width/o.img.height:80;return Math.abs(x-o.x)<w/2+8&&y>o.y-o.h-8&&y<o.y+12});

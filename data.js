@@ -17,7 +17,11 @@ const SPEC={
   golem:{n:'찌르르골',el:'번개',ss:[41,7,10,3],gr:[8,1.8,2,1.2],note:'돌덩이들이 자석 힘으로 붙어 있다. 겁이 나면 온몸이 찌르르 떨린다.',
     sk:[{n:'끌어당기기',t:'pull',p:.5,q:.2,c:2},{n:'쇳조각 방전',t:'hit',p:1.4,c:3,fx:'bolt'}]},
   coal:{n:'숯불이',el:'불',ss:[33,11,4,7],gr:[7,1.95,1.4,1.9],note:'화로 속에 사는 장난꾸러기 정령. 불이 뜨거워질수록 푸르게 타오른다.',
-    sk:[{n:'달군 주먹',t:'hit',p:1.3,c:2,fx:'fire'},{n:'불티 뿌리기',t:'all',p:.6,c:3,fx:'fire'}]}
+    sk:[{n:'달군 주먹',t:'hit',p:1.3,c:2,fx:'fire'},{n:'불티 뿌리기',t:'all',p:.6,c:3,fx:'fire'}]},
+  dew:{n:'이슬방울이',el:'물',ss:[43,7,9,3.5],gr:[8.2,1.8,1.95,1.2],note:'잎 끝에 매달려 사는 물의 정령. 놀라면 몸이 출렁인다.',
+    sk:[{n:'이슬 막',t:'ward',p:.06,n1:3,c:3},{n:'물주먹',t:'hit',p:1.3,c:2,fx:'water'}]},
+  pine:{n:'솔바람이',el:'숲',ss:[33,10,4,8],gr:[7,1.9,1.35,2],note:'솔방울에서 태어난 바람의 정령. 졸리면 다시 솔방울이 된다.',
+    sk:[{n:'솔잎 베기',t:'hit',p:1.3,c:2,fx:'leaf'},{n:'솔바람 꿰기',t:'pierce',p:.95,c:3}]}
 };
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
 const pc=v=>Math.round(v*100)+'%';
@@ -119,9 +123,16 @@ J.golem2=[[.5,.4,.32,0,0,-.008],[.56,.13,.14,-.8,.005,-.012],[.12,.55,.17,1.2,-.
 J.coal1=[[.5,.12,.2,-.6,.012,-.014],[.3,.2,.2,.7,-.010,-.010],[.78,.18,.16,-.7,.010,-.012],[.08,.62,.16,.9,-.008,-.008],[.93,.6,.16,-.9,.008,-.008],[.5,.55,.2,0,0,-.008]];
 J.coal2=[[.5,.09,.18,-.6,.014,-.014],[.32,.15,.18,.7,-.012,-.010],[.74,.13,.15,-.7,.012,-.012],[.08,.56,.16,.9,-.008,-.008],[.92,.53,.16,-.9,.008,-.008],[.5,.45,.2,0,0,-.008]];
 J.anvil1=[[.45,.35,.35,0,0,-.010],[.66,.22,.18,-.8,.006,-.010],[.18,.72,.2,1.2,-.012,.006],[.72,.5,.18,-.9,.008,-.010],[.7,.44,.1,.5,.010,-.016],[.45,.72,.16,0,.010,0]];
-Object.assign(SZ,{anvil1:1.5,coal1:.36,coal2:.42,golem1:.66,golem2:.9,tail1:1.04,tail2:1.36,spike1:.98,spike2:1.3,grim1:2});
+J.dew1=[[.5,.6,.36,.4,.004,-.014],[.5,.12,.24,-.7,.010,-.008],[.3,.6,.14,1,.004,-.012],[.88,.58,.14,-1,-.004,-.012],[.5,.92,.14,.6,.016,0]];
+J.dew2=[[.5,.45,.3,0,0,-.010],[.58,.15,.18,-.7,.008,-.010],[.2,.65,.18,1,-.010,.008],[.9,.62,.16,-1,.010,.008],[.5,.92,.3,.5,.012,0]];
+J.pine1=[[.6,.14,.22,-.6,.010,-.012],[.12,.25,.2,.8,-.012,-.016],[.92,.28,.16,-.8,.012,-.016],[.25,.6,.15,.9,-.008,-.006],[.9,.62,.15,-.9,.008,-.006],[.55,.52,.2,0,0,-.008]];
+J.pine2=[[.6,.2,.16,-.6,.008,-.010],[.15,.2,.24,.8,-.012,-.022],[.88,.2,.2,-.8,.012,-.022],[.3,.7,.13,.9,-.008,-.006],[.85,.65,.13,-.9,.008,-.006],[.58,.5,.16,0,0,-.008]];
+J.gale1=[[.66,.55,.16,0,0,-.012],[.67,.12,.13,-.8,.010,-.012],[.25,.18,.24,.8,-.008,-.034],[.92,.2,.16,-.8,.008,-.034],[.12,.75,.2,1.2,-.016,.016]];
+Object.assign(SZ,{dew1:.56,dew2:.88,pine1:.6,pine2:1.14,gale1:2.2,anvil1:1.5,coal1:.36,coal2:.42,golem1:.66,golem2:.9,tail1:1.04,tail2:1.36,spike1:.98,spike2:1.3,grim1:2});
 // 망치 골렘 쿵쇠: 드워프 1장의 우두머리
 Object.defineProperty(SPEC,'anvil',{value:{n:'망치 골렘 쿵쇠',sn:'쿵쇠',el:'땅',el2:'불',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'망치 내려치기',t:'hit',p:1.45,c:3,fx:'rock'},{n:'용광로 숨결',t:'all',p:.62,c:6,fx:'fire'}],rage:'쿵쇠의 망치질이 빨라진다! 쿵! 쿵! 쿵!',cap:'뜨거운 쇠가 카드를 튕겨냈다!'}});
+// 바람 정령 소소리: 엘프 1장의 우두머리
+Object.defineProperty(SPEC,'gale',{value:{n:'바람 정령 소소리',sn:'소소리',el:'숲',el2:'번개',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'번개 깃',t:'hit',p:1.45,c:3,fx:'bolt'},{n:'삼킨 바람',t:'all',p:.62,c:6,fx:'leaf'}],rage:'소소리의 목이 부풀어 오른다! 바람이 울부짖는다!',cap:'세찬 바람이 카드를 날려 버렸다!'}});
 // 큰뿔 마수 그믐: 수인 1장의 우두머리
 Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',el:'땅',el2:'악',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
@@ -188,13 +199,13 @@ const SPOT={
 };
 // 얻는 방법: zone(1레벨 출현지) / start(시작 엠버린) / quest(퀘스트, at이 있으면 바로 가기)
 //   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
-const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}],spike:[{t:'zone',k:'turtle'}],tail:[{t:'zone',k:'snake'}],golem:[{t:'zone',k:'turtle'}],coal:[{t:'zone',k:'snake'}]};
-// 종족마다 앞마당 엠버린이 다르다. [버티는 쪽(왼쪽 자리), 때리는 쪽(오른쪽 자리)]. 엘프는 준비될 때까지 인간과 같다.
-const PETS={h:['turtle','snake'],b:['spike','tail'],d:['golem','coal']},ZNAME={h:['이끼 연못','그을린 땅'],b:['파헤친 돌밭','불씨 땅'],d:['자석 구덩이','용암 틈']};
+const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}],spike:[{t:'zone',k:'turtle'}],tail:[{t:'zone',k:'snake'}],golem:[{t:'zone',k:'turtle'}],coal:[{t:'zone',k:'snake'}],dew:[{t:'zone',k:'turtle'}],pine:[{t:'zone',k:'snake'}]};
+// 종족마다 앞마당 엠버린이 다르다. [버티는 쪽(왼쪽 자리), 때리는 쪽(오른쪽 자리)].
+const PETS={h:['turtle','snake'],b:['spike','tail'],d:['golem','coal'],e:['dew','pine']},ZNAME={h:['이끼 연못','그을린 땅'],b:['파헤친 돌밭','불씨 땅'],d:['자석 구덩이','용암 틈'],e:['이슬 연못','솔잎 마당']};
 const pT=()=>SPOT.turtle.s,pS=()=>SPOT.snake.s,spOf=k=>k=='turtle'?pT():k=='snake'?pS():k,snT=s=>({turtle:'거북',snake:'독사'})[s]||SPEC[s].n;
 // 마을 앞 첫 사냥 지역의 이름
 const FNAME={h:'산들바람 들판',d:'잿불 협곡',e:'속삭임 숲',b:'달그늘 골짜기'},fName=()=>SPOT.mid.n;
-function setRace(r){SPOT.mid.n=FNAME[r]||FNAME.h;const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n=r=='d'?'푸른 버섯밭':'높은 풀숲'}
+function setRace(r){SPOT.mid.n=FNAME[r]||FNAME.h;const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n={d:'푸른 버섯밭',e:'은빛 풀숲'}[r]||'높은 풀숲'}
 const spOn=()=>Object.keys(SPEC).filter(s=>s=='rat'||s==pT()||s==pS()||G.d.book[s]); // 카드북에 보이는 종류
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따라 은/는, 과/와
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330&&x>650?'rat':'mid'};

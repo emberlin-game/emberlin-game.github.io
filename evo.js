@@ -1,5 +1,5 @@
 // ── 진화 연출: 기운 모으기 → 빛기둥과 실루엣 → 폭발 → 성체 등장 ──
-const EVO={rat:{c:['#fff3c4','#ffd84a','#e0a33a'],k:'spark'},turtle:{c:['#e6ffb0','#8fd14a','#ffc34a'],k:'leaf'},snake:{c:['#ffffff','#ffe45c','#5fe0e6'],k:'bolt'},spike:{c:['#fff0c9','#d2a566','#8fb04a'],k:'spark'},coal:{c:['#eafcff','#5cc8ff','#2c5ae0'],k:'spark'},golem:{c:['#ffffff','#ffe45c','#9db4c8'],k:'bolt'},tail:{c:['#fff1b0','#ff9a2e','#e0431c'],k:'spark'}};
+const EVO={rat:{c:['#fff3c4','#ffd84a','#e0a33a'],k:'spark'},turtle:{c:['#e6ffb0','#8fd14a','#ffc34a'],k:'leaf'},snake:{c:['#ffffff','#ffe45c','#5fe0e6'],k:'bolt'},spike:{c:['#fff0c9','#d2a566','#8fb04a'],k:'spark'},dew:{c:['#f2fdff','#6fd2f2','#3a78d8'],k:'spark'},pine:{c:['#efffc9','#8fd14a','#c98a4a'],k:'leaf'},coal:{c:['#eafcff','#5cc8ff','#2c5ae0'],k:'spark'},golem:{c:['#ffffff','#ffe45c','#9db4c8'],k:'bolt'},tail:{c:['#fff1b0','#ff9a2e','#e0431c'],k:'spark'}};
 function white(img,col){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);return c}
 function evoScene(m,from,to,auto){return new Promise(res=>{
   const e=$('scene'),S=EVO[m.s],A=IMG[from],Z=IMG[to],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T1=1.5,T2=3.6;
