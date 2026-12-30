@@ -8,8 +8,10 @@ const gMat=()=>G.d.mat||(G.d.mat={}),matAdd=(k,n)=>{const M=gMat();M[k]=(M[k]||0
 const asal=()=>G.d.asal??0,gWorn=x=>Object.values(gEq()).includes(x.id);
 // 재료가 고르게 모이도록 재료 종류를 먼저 고르고 그 안에서 장비를 고른다
 const dropK=acc=>{const m=Math.random()<acc?'ember':pick(Object.keys(MATS).filter(k=>k!='ember'));return pick(Object.keys(MOF).filter(k=>MOF[k]==m))};
+// 아직 안 본 새 장비의 id. 그 칸을 열어 보면 지워진다
+const gNew=()=>{const W=G.d.gnew;if(!W)return[];const L=gInv().filter(x=>!gWorn(x)&&(!Array.isArray(W)||W.includes(x.id))).map(x=>x.id);G.d.gnew=L.length?L:0;return L},gNewIn=s=>gNew().filter(id=>GEAR[gInv().find(x=>x.id==id).k].s==s);
 // 떨어진 장비 한 개 처리: 자동분해 등급이면 재료로. 처음 얻는 종류(같거나 더 좋은 것이 없는)는 한 개 남긴다
-function lootTake(x){if(x.t<=asal()&&gInv().some(o=>o.k==x.k&&o.t>=x.t))return{x,m:MOF[x.k],n:salvOne(x)};gInv().push(x);G.d.gnew=1;return{x}}
+function lootTake(x){if(x.t<=asal()&&gInv().some(o=>o.k==x.k&&o.t>=x.t))return{x,m:MOF[x.k],n:salvOne(x)};const N=gNew();gInv().push(x);G.d.gnew=[...N,x.id];return{x}}
 // 쓰러뜨린 상대에게서만 나온다 (봉인한 상대는 빼고 센다)
 function lootRoll(down,map=G.map){const D=DROP[map];if(!D||!down.length)return[];let n=Math.random()<D.p?1:0;for(const f of down)if(f.rare&&Math.random()<D.rare)n++;return Array.from({length:n},()=>lootTake({id:'g'+(++uid),k:dropK(D.acc),t:D.t}))}
 function lootWin(r){const L=lootRoll(r.beat.filter(m=>!r.got.includes(m)));for(const o of L){if(o.n)G.gain&&G.gain.s.push(`${MATS[o.m].r} +${o.n}`);else{sfx('seal');toast(`${gName(o.x)}: 얻었어요!`)}}return L}

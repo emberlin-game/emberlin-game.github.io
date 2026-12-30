@@ -8,7 +8,7 @@ function meTab(keep){const m=heroM(),new0=!hsSum(m);if(!keep||meLeft()<0)MS.d=ne
   ${m.pt?`<div class="row"><button data-a="merec" ${L?'':'disabled'}>추천대로 나누기</button><button class="go" data-a="meok" ${!used||low?'disabled':''}>${low&&used?'모두 1 이상 필요해요':'확정'}</button></div>`:''}</div>
   <div class="row"><button data-a="mats">재료와 분해</button><button data-a="row" data-v="hero">${m.pos<3?'앞줄':'뒷줄'}로 옮기기</button>${new0?'':`<button data-a="mers" ${G.d.gold<c?'disabled':''}>${MS.rs?'정말 초기화할까요?':`스탯 초기화<small>${c.toLocaleString()}골드</small>`}</button>`}</div></div>`,1)}
 const meDraw=()=>redraw(()=>meTab(1));
-Object.assign(A,{me(){MS.note='';delete G.d.gnew;meTab()},
+Object.assign(A,{me(){MS.note='';meTab()},
   mes(v){const[i,n]=v.split(':').map(Number),L=meLeft();MS.rs=0;MS.d[i]=n>0?MS.d[i]+Math.min(n,L):Math.max(0,MS.d[i]+n);meDraw()},
   merec(){const m=heroM(),now=m.sp.map((v,i)=>v+MS.d[i]);hsRec(now,meLeft()).forEach((v,i)=>MS.d[i]+=v);meDraw()},
   meok(){const m=heroM();if(!MS.d.some(v=>v)||meLeft()<0||m.sp.some((v,i)=>v+MS.d[i]<1))return;const d=MS.d;MS.d=[0,0,0,0];hsPut(d);MS.note='';sfx('up');toast('스탯을 올렸어요');G.save();if(MS.done){const f=MS.done;MS.done=0;sheet();f()}else meDraw()},
