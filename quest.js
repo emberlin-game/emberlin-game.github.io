@@ -2,7 +2,7 @@
 const inS=t=>SH.open&&$('shT').textContent==t,own=s=>G.d.mons.find(m=>m.s==s&&!isWild(m)),inP=s=>G.party().find(m=>m.s==s),topLv=()=>Math.max(...G.d.mons.map(m=>m.lv));
 const huntH=k=>()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${k}"]`:'';
 const sealH=f=>()=>{const s=f();return G.d.auto.on?'':!SH.open?'#nSeal':inS('포획')?(F.seal==s?'#sbx [data-a="hunt"]':`.cg>[data-v="${s}"]`):''};
-const lookH=f=>()=>!SH.open?'#nMon':inS('엠버린')?`.cel.${f()}`:'',nT=()=>SPEC[pT()].n,nS=()=>SPEC[pS()].n;
+const lookH=f=>()=>Q.s.c>=1&&SH.open?'#shX':!SH.open?'#nMon':inS('엠버린')?`.cel.${f()}`:'',nT=()=>SPEC[pT()].n,nS=()=>SPEC[pS()].n;
 const ELDER={h:{n:'촌장 마루',c:'촌장님',f:'img/f_maru.webp'},b:{n:'족장 어스름',c:'족장님',f:'img/f_dusk.webp'},d:{n:'대장장이 모루',c:'모루 아저씨',f:'img/f_moru.webp'},e:{n:'파수꾼 시아',c:'시아 님',f:'img/f_sia.webp'}},elder=()=>ELDER[G.d.hero?G.d.hero.r:'h']||ELDER.h;
 const imgs=(...k)=>`<div class="qim">${k.map(x=>`<div>${pic(x)}</div>`).join('')}</div>`;
 const QS=[
