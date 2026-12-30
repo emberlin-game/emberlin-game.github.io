@@ -2,8 +2,8 @@
 const NIMG={};for(const k of['roan','moss','maru']){NIMG[k]=new Image;NIMG[k].src=`img/n_${k}.webp`}
 const c1=()=>G.d.c1||0,human=()=>!G.d.hero||G.d.hero.r=='h',teamLv=n=>G.party().length>=RULE.team&&G.party().every(m=>m.lv>=n);
 const CH1=[
- {id:'lv10',ch:1,n:'엠버린 둘 모두 Lv.10 만들기',need:1,ring:10,go:()=>huntTab(),h:()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${teamLv(8)?'deep':teamLv(6)?'grass':'rat'}"]`:'',ok:()=>teamLv(10)||c1()>0,
-  t:()=>`<div class="qst" style="background-image:url(img/s_h2.webp)"></div><p>바우의 발자국은 북쪽 <b>가시덩굴</b>로 이어져요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`,how:'<b>사냥</b> → 바람 풀숲이나 버섯 언덕'},
+ {id:'lv10',ch:1,n:'엠버린 둘 모두 Lv.10 만들기',need:1,ring:10,go:()=>huntTab(),h:()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${teamLv(9)?'ash':teamLv(6)?'grass':'rat'}"]`:'',ok:()=>teamLv(10)||c1()>0,
+  t:()=>`<div class="qst" style="background-image:url(img/s_h2.webp)"></div><p>바우의 발자국은 북쪽 <b>가시덩굴</b>로 이어져요.<br>엠버린 둘 다 <b>Lv.10</b>이면 맞설 수 있어요!</p>`,how:'<b>사냥</b> → 높은 풀숲이나 잿빛 바위틈'},
  {id:'boar',ch:1,n:'덩굴뿔 바우 되찾기',need:1,ring:20,gold:300,go:()=>goBoar(),ok:()=>c1()>=1,
   t:()=>`<div class="qim"><div style="width:190px"><div class="im" style="height:150px;background:linear-gradient(135deg,#a6d17c 50%,#d3ab78 50%)"><img src="${ART.boar1}" alt="덩굴뿔 바우"></div></div></div><p>덩굴을 떨쳐내 주세요! <b>봉인은 안 돼요.</b></p><table class="qt"><tr><th>속성</th><td>숲 + 땅</td></tr><tr><th>이끼거북</th><td>땅에 강해요</td></tr><tr><th>번개독사</th><td>땅에 약해요</td></tr><tr><th>체력 절반</th><td>더 사나워져요</td></tr></table>`,how:'바우와 싸우기. 져도 잃는 건 없어요'},
  {id:'maru',ch:1,n:'촌장 마루에게 자루 보여주기',need:1,gold:200,go:()=>goMaru(),ok:()=>c1()>=2,

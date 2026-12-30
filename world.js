@@ -56,7 +56,7 @@ function drawWorld(G,t){const c=W.c,d=Math.min(devicePixelRatio||1,2),vw=innerWi
   L.sort((a,b)=>a.y-b.y);for(const e of L)e.f();
   g.textAlign='center';g.font=`800 ${15/z*(FONTS[FNT].s||1)}px ${FB()}`;const lab=(s,x,y,c)=>{const w=(g.measureText(s).width)+18/z;g.fillStyle='#143733e8';g.beginPath();g.roundRect(x-w/2,y-20/z,w,27/z,8/z);g.fill();g.fillStyle=c||'#f3e7c6';g.fillText(s,x,y-1/z)};
   for(const b of m.build)lab(b.n,(b.box[0]+b.box[2])/2,b.k=='altar'?b.box[1]-6:b.box[1]+(b.k=='book'||b.k=='home'?30:10));
-  if(m.k=='field'){for(const k of['snake','turtle'])lab(`${SPEC[k].n} Lv.1 (${cell(SPOT[k].x)}, ${cell(SPOT[k].y)})`,SPOT[k].x,SPOT[k].y-SPOT[k].r*.82-12,'#ffd84a');for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].one)lab(`${SPOT[k].n} Lv.${lvT(k)}`,SPOT[k].x,SPOT[k].y-SPOT[k].r*.82-8);if(!NP.length)lab('가시덩굴에 막힌 길',965,300)}
+  if(m.k=='field'){for(const k of['snake','turtle'])lab(`${SPEC[k].n} Lv.1 (${cell(SPOT[k].x)}, ${cell(SPOT[k].y)})`,SPOT[k].x,SPOT[k].y-SPOT[k].r*.82-12,'#ffd84a');for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].one)lab(`${SPOT[k].n} Lv.${lvT(k)}`,SPOT[k].x,SPOT[k].y+(k=='grass'?1:-1)*SPOT[k].r*.82-8);if(!NP.length)lab('가시덩굴에 막힌 길',965,300)}
   for(const o of NP)lab(o.n,o.x,o.y-o.h-10,o.red?'#ff9a7a':'#ffe9a8');
   lab(m.gl,...m.glp);
   // 싸움이 끝난 뒤 얻은 경험치와 골드가 머리 위로 떠올랐다 사라진다
