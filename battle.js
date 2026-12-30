@@ -103,7 +103,7 @@ function ai(a){const foes=live(a.side?0:1);if(a.m.calm)return{k:'atk',t:foes[0]}
   h=find('taunt');if(h>=0&&live(a.side).length>1&&a.m.hp/a.mx>.3){const t=foes.filter(u=>!(u.tnt>0)&&!B.want(u)).sort((x,y)=>us(y,1)-us(x,1))[0];if(t)return{k:'sk',i:h,t}}
   h=find('pull');if(h>=0&&live(a.side).length>1&&a.m.hp/a.mx>.35&&Math.random()<.45)return{k:'sk',i:h};
   h=find('hide');if(h>=0&&!a.dodge&&a.m.hp/a.mx<.75&&Math.random()<.5)return{k:'sk',i:h};
-  const atk=(t,g)=>{const ok=S.map((s,i)=>i).filter(i=>['hit','poison','gnaw','all','volley','pierce'].includes(S[i].t)&&(S[i].t!='pierce'||S[i].p>1||behind(t))&&(S[i].t!='gnaw'||!t.low)&&(S[i].t!='poison'||!t.psn));
+  const atk=(t,g)=>{const ok=S.map((s,i)=>i).filter(i=>['hit','poison','gnaw','all','volley','pierce'].includes(S[i].t)&&(S[i].t!='pierce'||S[i].p>1||behind(t))&&(S[i].t!='gnaw'||!t.low)&&(S[i].t!='poison'||!t.psn)&&(S[i].t!='all'||foes.length>1&&foes.every(spare)));
     /* 다음에 쓸 기술을 하나 정해 두고 게이지를 모은다 */if(!ok.includes(a.plan))a.plan=ok.length?pick(ok):-1;const i=a.plan;if(i>=0&&rdy(i)&&(!save||a.eg-S[i].c>=S.find(s=>s.t=='heal').c)&&(!g||a.eg>=RULE.egMax||Math.random()<.6)&&dmg(a,t,1)<t.m.hp){a.plan=-1;return{k:'sk',i,t}}return{k:'atk',t}};
   if(a.side){let r=Math.random()*foes.reduce((s,u)=>s+(u.back?1:RULE.frontHit),0);return atk(foes.find(u=>(r-=u.back?1:RULE.frontHit)<0)||foes[0],1)}
   // 봉인은 캐릭터만 한다. 캐릭터가 쓰러졌으면 포기하고 싸운다. 엠버린은 죽이지 않게 약하게만 만들고 기다린다
