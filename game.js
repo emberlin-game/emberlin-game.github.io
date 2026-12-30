@@ -34,7 +34,7 @@ function stride(){const m=MAPS[G.map],p=G.p;hud();
   // 자동 이동이나 건물로 가는 길에서는 싸우지 않는다
   const trip=G.task&&(G.d.auto.on||G.task.then||G.task.map!=G.map);if(G.map=='field'&&p.y<1740&&!trip){const k=spotAt(p.x,p.y);if(Math.random()<(G.d.auto.on?RULE.encZone:SPOT[k].one?RULE.encWalkZone:RULE.encField)){encounter(k);return true}}return false}
 const wanted=m=>{const a=G.d.auto,s=SPOT[a.k];return a.on&&(m.rare&&m.lv==1||(s.one&&m.s==s.s&&(!a.lv1||m.lv==1))||(G.d.party.length<RULE.team&&G.d.auto.k!='rat'&&m.lv==1))};
-async function encounter(k,foes){if(B.on||G.busy)return;if(!G.team().some(m=>m.hp>0))heal();{const h=heroM();if(!hsSum(h))hsPut(hsRec(h.sp,h.pt))}const D=G.d;foes=foes||qFoes(k)||qSoft(wildGroup(k,foeCount()));sheet();G.p.path=[];G.p.mv=false;G.busy=1;
+async function encounter(k,foes){if(B.on||G.busy)return;if(!G.team().some(m=>m.hp>0))heal();{const h=heroM();if(!hsSum(h))hsPut(hsRec(h.sp,h.pt))}const D=G.d;foes=foes||qFoes(k)||qSoft(wildGroup(k,foeCount(G.map,k)));sheet();G.p.path=[];G.p.mv=false;G.busy=1;
   const r=await battle(foes,{auto:D.auto.on,want:wanted});await settle(r);G.busy=0;if(G.stopNext){G.stopNext=false;if(D.auto.on)stopAuto()}
   if(r.lost){heal();const t=G.task;setPos('town',1240,930);toast('치료소에서 모두 회복했어요');tell('lost');G.loss=(G.loss||0)+1;if(D.auto.on&&G.loss>=2)lostHelp();else if(D.auto.on&&t)plan();else G.task=null}else{if(r.beat.length||r.got.length)G.loss=0;if(r.beat.length)qev('win');if(G.task)plan()}
   G.rest=performance.now()+450;G.save();hud()}
@@ -65,7 +65,7 @@ function autoTick(now){const a=G.d.auto,p=G.p;if(!a.on||p.path.length||now<(G.re
   for(let i=0;i<20;i++){const t=Math.random()*6.283,q=Math.sqrt(Math.random())*s.r*.85,x=s.x+Math.cos(t)*q,y=s.y+Math.sin(t)*q*.82;if(free(MAPS.field,x,y)&&sight(MAPS.field,[p.x,p.y],[x,y])){p.path=[[x,y]];return}}p.path=route(MAPS.field,p.x,p.y,s.x,s.y)}
 // 꺼둔 동안의 사냥
 function offline(ms){const D=G.d,a=D.auto;if(!a.on||ms<60000)return;const sec=Math.min(ms/1000,RULE.offMaxH*3600),n=Math.floor(sec/RULE.offSec*RULE.offRate);if(n<1)return;const r={c:0,k:0,g:0,up:0,by:[0,0,0,0,0,0],d:0},evo=[],nw=new Set,h0=heroM().lv,lt={n:0,k:0,m:{}},cs=new Set;
-  for(let i=0;i<n;i++){const P=G.party(),foes=wildGroup(a.k,foeCount('field')),g=goldOf(foes);D.gold+=g;r.g+=g;for(const m of P){m.quiet=1;const u=gainXp(m,foes);if(u){r.up+=u;noteGrow(m)}delete m.quiet;if(m.lv>=RULE.evoLv&&!m.ev){m.ev=1;rec(m.s).ev=1;evo.push(m)}}gainXp(heroM(),foes);stock();
+  for(let i=0;i<n;i++){const P=G.party(),foes=wildGroup(a.k,foeCount('field',a.k)),g=goldOf(foes);D.gold+=g;r.g+=g;for(const m of P){m.quiet=1;const u=gainXp(m,foes);if(u){r.up+=u;noteGrow(m)}delete m.quiet;if(m.lv>=RULE.evoLv&&!m.ev){m.ev=1;rec(m.s).ev=1;evo.push(m)}}gainXp(heroM(),foes);stock();
     for(const f of foes){const ck=wanted(f)&&(D.mons.length<bagMax()||dropOne())?pickCard(f):0;if(ck){useCard(ck);if(ck==1&&cardN(1)&&Math.random()<.5)useCard(1);if(Math.random()<[0,.85,.93,1][ck]){const q=initG(f),b=rec(f.s),w=isWild(f);b.n++;r.c++;cs.add(f);if(!w){b.i|=1<<q;r.by[q]++}if(!f.rare&&!(D.party.length<RULE.team&&!w)&&(w||q<a.min)){D.gold+=3;r.g+=3}else{const rm=makeRoom(f);if(rm!=1){r.d++;r.g+=3}if(!rm)continue;f.hp=maxHp(f);D.mons.push(f);fresh1(f,q,w);nw.add(f.id);if(D.party.length<RULE.team)D.party.push(f.id)}}}}
     for(const o of lootRoll(foes.filter(f=>!cs.has(f)),'field')){lt.n++;if(o.n)lt.m[o.m]=(lt.m[o.m]||0)+o.n;else lt.k++}}
   r.k=D.mons.filter(m=>nw.has(m.id)).length;heal();G.save();const h=Math.floor(sec/3600),mi=Math.floor(sec%3600/60);
@@ -91,7 +91,7 @@ const g2=m=>{const g=growth(m);return isWild(m)?'':g?` › ${gb(g.g,g.sure?'':'d
 const bord=m=>{const g=growth(m);return isWild(m)?0:m.lv>=RULE.knowLv&&g?g.g:initG(m)};
 const mcard=m=>`<button class="mon fr ${m.s} b${bord(m)}" data-a="mon" data-v="${m.id}">${pic(form(m),m.rare)}${m.lock?'<span class="lk">잠금</span>':''}${F.nw&&F.nw.has(m.id)||evoWait(m)?'<span class="nw">!</span>':''}Lv.${m.lv} ${SPEC[m.s].n}<br>${g1(m)}${g2(m)}</button>`;
 // 사냥 = 레벨 올리는 사냥터, 포획 = Lv.1 엠버린. 사냥터가 생기면 HUNT에, 엠버린은 GET에 zone을 넣으면 목록에 나온다
-const HUNT=[{n:'앞마당',L:[['rat',['rat'],'추천'],['grass',['turtle','snake'],'팀 Lv.6',2],['ash',['snake','turtle'],'팀 Lv.9',2]]}];
+const HUNT=[{n:'앞마당',L:[['rat',['rat'],'추천'],['grass',['turtle','snake'],'팀 Lv.6',2],['ash',['snake','turtle'],'팀 Lv.10',2]]}];
 const autoBtn=(k,go)=>G.d.auto.on&&G.d.auto.k==k?`<button class="rd" data-a="stop">멈추기</button>`:`<button class="go" data-a="hunt" data-v="${k}">${go}</button>`;
 function huntTab(){sheet('사냥',`${HUNT.map(z=>`<details class="hz" open><summary>${z.n} <span class="mut">${z.L.length}곳</span></summary>${z.L.map(([k,sp,tip,need=0])=>`<div class="hr"><div class="th">${sp.map(s=>pic(s+1)).join('')}</div><div><h3>${SPOT[k].n}</h3><p class="mut">Lv.${SPOT[k].lv[0]}${SPOT[k].lv[1]!=SPOT[k].lv[0]?'~'+SPOT[k].lv[1]:''} · ${tip}</p></div>${G.party().length<need?'<button data-a="toSeal">포획하러</button>':autoBtn(k,'가기')}${G.party().length<need?`<b class="nd">엠버린 ${need}마리 필요 (지금 ${G.party().length})</b>`:''}</div>`).join('')}</details>`).join('')}`,'roomy')}
 function sealTab(){const D=G.d,a=D.auto,L=Object.keys(SPEC).filter(s=>GET[s].some(r=>r.t=='zone')),zone=s=>GET[s].find(r=>r.t=='zone').k,seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-a="opt" data-k="${k}" data-v="${v}" class="${+(a[k]??1)==v?'on':''}">${n}</button>`).join('')}</div>`;
@@ -100,7 +100,7 @@ function sealTab(){const D=G.d,a=D.auto,L=Object.keys(SPEC).filter(s=>GET[s].som
   sheet('포획',`<p class="mut">잡고 싶은 엠버린을 누르세요.</p><div class="grid cg">${L.map(x=>`<button data-a="pickSeal" data-v="${x}" class="${x==F.seal?'on':''}" aria-expanded="${x==F.seal}">${pic(x+1)}${SPEC[x].n}<br>${elb(x)}${a.on&&zone(x)==a.k?' 포획 중':''}</button>${x==F.seal?box(x):''}`).join('')}</div>`,'roomy')}
 // 진형: 팀 엠버린마다 칸 하나 (0~2 뒷줄, 3~5 앞줄)
 function fixPos(){const used=new Set;for(const m of G.team()){if(!(m.pos>=0&&m.pos<6)||used.has(m.pos))m.pos=[4,0,2,3,5,1].find(p=>!used.has(p)&&!G.team().some(o=>o!==m&&o.pos===p));used.add(m.pos)}}
-const foeCount=(map=G.map)=>{const f=MAPS[map].foes;return f?ri(1,clamp(G.party().length+1,1,f)):ri(1,RULE.foes)};
+const foeCount=(map=G.map,k)=>{if(k&&SPOT[k].foes){let r=Math.random()*100;const i=RULE.foeW.findIndex(w=>(r-=w)<0);return Math.min(SPOT[k].foes,i<0?1:i+1)}const f=MAPS[map].foes;return f?ri(1,clamp(G.party().length+1,1,f)):ri(1,RULE.foes)};
 // 정렬: 같은 버튼을 다시 누르면 순서가 뒤집힌다
 const ELS=['무','불','숲','땅','번개','물','빛','악'],gt=m=>growth(m)?.t??0;
 const SORT={grade:['등급순',(a,b)=>bord(b)-bord(a)||gt(b)-gt(a)||b.lv-a.lv],lv:['레벨순',(a,b)=>b.lv-a.lv||bord(b)-bord(a)],el:['속성별',(a,b)=>ELS.indexOf(SPEC[a.s].el)-ELS.indexOf(SPEC[b.s].el)||a.s.localeCompare(b.s)||bord(b)-bord(a)||b.lv-a.lv]};

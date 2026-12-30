@@ -38,7 +38,7 @@ const Q={get s(){return G.d.q||(G.d.q=G.party().length>=RULE.team&&topLv()>=10?{
 const qFoes=k=>{const q=Q.cur();return q&&q.sp==k&&!own(k)?[Object.assign(newMon(k,1),{rare:false})]:null};
 const qEasy=e=>{const q=Q.cur();return!!q&&q.sp==e.m.s&&e.m.lv==1&&e.m.hp/e.mx<.65};
 // 팀을 다 짜기 전에는 한 마리씩, 우리보다 센 상대는 나오지 않는다
-const qSoft=L=>{if(G.party().length>=RULE.team&&Q.s.i>QS.findIndex(q=>q.id=='form'))return L;const t=Math.max(2,Math.max(...G.party().map(m=>m.lv)));return L.slice(0,1).map(f=>f.lv>t?newMon(f.s,t):f)};
+const qSoft=L=>{if(G.party().length>=RULE.team&&Q.s.i>QS.findIndex(q=>q.id=='form'))return Q.s.i<=QS.findIndex(q=>q.id=='grass')?L.slice(0,3):L; /* 배우는 동안은 떼로 나오지 않는다 */const t=Math.max(2,Math.max(...G.party().map(m=>m.lv)));return L.slice(0,1).map(f=>f.lv>t?newMon(f.s,t):f)};
 function qev(k){const q=Q.cur();if(!q)return;if(k=='win'&&(q.id=='hunt'||q.id=='grass'&&G.d.auto.k=='grass')||k=='heal'&&q.id=='heal'||k=='detail'&&(q.id=='stat'||q.id=='grade')&&Q.s.s||k=='quiz'&&q.id=='elem'){Q.s.c++;G.save()}}
 const gift=q=>[q.ring?`빈 카드 ${q.ring}장`:'',q.gold?`골드 ${q.gold}`:''].filter(Boolean).join(', ');
 function questPage(){const s=Q.s,q=Q.cur();if(!q)return;s.s=1;G.save();sheet('퀘스트',`<div class="qp"><span class="qn">${q.ch?`${qNo()[0]} · `:''}${qNo()[1]} / ${qNo()[2]}</span><h3>${q.n}</h3>${q.t()}<div class="sum" style="display:block"><b>할 일</b>${q.need>1?` (${Math.min(s.c,q.need)}/${q.need})`:''}<br>${q.how}</div><p class="mut">보상: ${gift(q)}</p><div class="row"><button class="go" data-a="qgo">하러 가기</button></div></div>`);hud()}

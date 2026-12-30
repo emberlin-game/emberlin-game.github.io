@@ -37,7 +37,7 @@ function layout(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight,d=Math.min
 const ROWY=[.435,.69,.945],CELLS=[...ROWY.map((y,i)=>[.14,y]),...ROWY.map((y,i)=>[.385,y])];
 // 적 칸: 0~2 앞줄(위·가운데·아래), 3~5 뒷줄. 마릿수에 따라 서는 칸
 const FROWY=[.365,.62,.875],FCELL=[...FROWY.map((y,i)=>[.63,y]),...FROWY.map((y,i)=>[.872,y])];
-const FPOS={1:[1],2:[1,4],3:[1,3,5],4:[0,2,3,5],5:[0,2,3,4,5]};
+const FPOS={1:[1],2:[1,4],3:[1,3,5],4:[0,2,3,5],5:[0,2,3,4,5],6:[0,1,2,3,4,5]};
 const FOE=Object.fromEntries(Object.entries(FPOS).map(([n,L])=>[n,L.map(i=>[...FCELL[i],i>2?1:undefined])]));
 function place(){const bw=Math.min(B.w,B.h*1.15),x0=(B.w-bw)/2,E=B.u.filter(u=>u.side),boss=E.some(u=>SPEC[u.m.s].boss);B.bs=Math.min(bw*.262,B.h*.2);
   for(const u of B.u){const p=u.side?boss&&E.length==1?[.745,.68]:FOE[E.length][E.indexOf(u)]:CELLS[u.m.pos];u.x=x0+p[0]*bw;u.y=p[1]*B.h;u.k=B.bs*SZ[form(u.m)]}}
