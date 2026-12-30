@@ -33,7 +33,7 @@ const B={on:false,u:[],fx:[],spd:2,auto:false,sel:null,wait:null,shake:0};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/B.spd));
 const BG=new Image;BG.src='img/battle.webp';BG.onload=()=>B.w=0;
 // 종족마다 전투 배경이 다르다. 그림이 없는 종족은 낮 숲
-const BGS={b:'img/battle_b.webp'};function setBg(r){const u=BGS[r]||'img/battle.webp';if(BG.dataset.u!=u){BG.dataset.u=u;BG.src=u}}
+const BGS={b:'img/battle_b.webp',d:'img/battle_d.webp'};function setBg(r){const u=BGS[r]||'img/battle.webp';if(BG.dataset.u!=u){BG.dataset.u=u;BG.src=u}}
 function layout(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight,d=Math.min(devicePixelRatio||1,2);if(B.w==w&&B.h==h)return;B.w=w;B.h=h;B.d=d;for(const i of['bbg','bgl','bfx']){$(i).width=w*d;$(i).height=h*d}drawBg();place()}
 // 아군 칸: 0~2 뒷줄(위·가운데·아래), 3~5 앞줄
 const ROWY=[.435,.69,.945],CELLS=[...ROWY.map((y,i)=>[.14,y]),...ROWY.map((y,i)=>[.385,y])];

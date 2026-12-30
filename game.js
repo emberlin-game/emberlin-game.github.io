@@ -21,11 +21,12 @@ function play(k,{v=1,r=1,at=0,len=0,cry=0,j=.06}={}){if(!AC||!BUF[k]||!G.d.snd||
 const SFX={hit:[['punch',{v:.7,r:1.1}]],big:[['punch',{v:1.05,r:.8}]],bite:[['bite',{v:.8}]],zap:[['zap',{v:.9}]],throw:[['throw',{v:.9}]],dodge:[['throw',{v:.5,r:1.6}]],seal:[['seal',{v:.95,j:0}]],heal:[['seal',{v:.6,r:.75,j:0}]],up:[['levelup',{v:.7,r:1.15,j:0,len:1.6}]],charge:[['charge',{v:.8,j:0}]],boom:[['punch',{v:1.2,r:.5}],['levelup',{v:1,at:.1,j:0}]],evo:[['levelup',{v:.9,j:0}]]};
 function sfx(k){for(const[n,o]of SFX[k]||[])play(n,o)}
 // 엠버린 목소리: 종족마다 다르고, 진화하면 굵어진다. 빠른 배속에서는 덜 운다
-const VDIE={coal:1.5,golem:.8,spike:1.05,grim:.7,tail:1.5,rat:1.75,snake:1.4,turtle:.95,boar:.75};
-function vox(m,k,o={}){if(!SND[m.s+'_cry'])return;const q=m.ev?.77:1,v=(o.v||1)*(m.ev?1.15:1),r=(o.r||1)*q,s=B.on?B.spd:1;
+const VSRC={golem:['grim',1.15],anvil:['grim',.78],coal:['tail',1.3]}; // 전용 소리가 오기 전까지 빌려 쓰는 목소리 [누구, 높이]
+const VDIE={anvil:.6,coal:1.5,golem:.8,spike:1.05,grim:.7,tail:1.5,rat:1.75,snake:1.4,turtle:.95,boar:.75};
+function vox(m,k,o={}){const[vs,vr]=VSRC[m.s]||[m.s,1];if(!SND[vs+'_cry'])return;const q=(m.ev?.77:1)*(k=='die'?1:vr),v=(o.v||1)*(m.ev?1.15:1),r=(o.r||1)*q,s=B.on?B.spd:1;
   if(k=='die')return play('death',{v:.75*v,r:(VDIE[m.s]||1.2)*(m.ev?.82:1),len:s>1?.8:1.3,cry:1});
   if(k=='hurt'&&Math.random()>[0,.75,.4,0,.15][s]||k=='atk'&&s==4&&Math.random()>.5)return;
-  play(m.s+'_'+k,{v:(k=='hurt'?.8:1)*v,r,at:o.at||0,len:k=='cry'&&s>1?1.2/s+.3:0,cry:1})}
+  play(vs+'_'+k,{v:(k=='hurt'?.8:1)*v,r,at:o.at||0,len:k=='cry'&&s>1?1.2/s+.3:0,cry:1})}
 const heal=()=>[heroM(),...G.d.mons].forEach(m=>m.hp=maxHp(m));
 function setPos(map,x,y){G.map=map;const o=(G.lead()&&G.lead().ev?104:54)*mapS();Object.assign(G.p,{x,y,lx:x-o,ly:y-6,dir:1,ldir:1,up:false,path:[]});if(!free(MAPS[map],G.p.lx,G.p.ly)){G.p.lx=x-20;G.p.ly=y-14}hud()}
 function goTo(map,x,y,then){G.task={map,x,y,then};plan()}
@@ -75,7 +76,7 @@ function offline(ms){const D=G.d,a=D.auto;if(!a.on||ms<60000)return;const sec=Ma
 // ── 이야기 (글은 story.js) ──
 function opening(then){let i=0;const OPEN=openPages(),e=$('story'),show=()=>{const[b,f,t]=OPEN[i],pc=e.querySelector('.pic');if(pc.dataset.b!=b){pc.dataset.b=b;pc.style.backgroundImage=`url(${b})`;pc.style.animation='none';pc.offsetWidth;pc.style.animation=''}if(OPEN[i+1])new Image().src=OPEN[i+1][0];$('sfg').innerHTML=f=='card'?'<div class="blank"></div>':f?`<img class="fg" src="${ART[f]}" alt="">`:'';e.querySelector('.tx').innerHTML=t+`<small>${i<OPEN.length-1?'눌러서 계속':'눌러서 시작하기'}</small>`},end=()=>{e.classList.add('hide');e.onclick=null;then&&then()};e.classList.remove('hide');show();e.onclick=()=>{if(++i>=OPEN.length)end();else show()};$('skip').onclick=v=>{v.stopPropagation();end()}}
 let TQ=[],TT;function tell(k,again){if(!again){if(G.d.ev[k])return;G.d.ev[k]=1}TQ.push(...talkOf(k));if($('talk').classList.contains('hide'))talkNext()}
-const FACE={'족장 어스름':'img/f_dusk.webp',그믐:ART.grim1,로안:'img/f_roan.webp','이끼 할멈':'img/f_moss.webp','촌장 마루':'img/f_maru.webp'};
+const FACE={'족장 어스름':'img/f_dusk.webp',그믐:ART.grim1,'대장장이 모루':'img/f_moru.webp',쿵쇠:ART.anvil1,로안:'img/f_roan.webp','이끼 할멈':'img/f_moss.webp','촌장 마루':'img/f_maru.webp'};
 function talkNext(){clearTimeout(TT);const x=TQ.shift();if(!x){$('talk').classList.add('hide');return}talkShow(x);TT=setTimeout(talkNext,6500)}
 function talkShow(x){const e=$('talk');e.classList.remove('hide');e.querySelector('b').textContent=x[0]=='조련사'&&G.d.hero?G.d.hero.name:x[0];const fc=x[0]=='조련사'?HS.face:FACE[x[0]];e.classList.toggle('nf',!fc);e.classList.toggle('na',!x[0]);e.querySelector('span').textContent=x[1];const f=e.querySelector('.f');f.style.backgroundImage=fc?`url(${fc})`:'';f.style.backgroundSize='contain';f.style.backgroundPosition='bottom'}$('talk').onclick=talkNext;
 // ── 메뉴 ──

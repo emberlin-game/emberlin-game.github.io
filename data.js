@@ -118,7 +118,10 @@ J.golem1=[[.5,.4,.3,0,0,-.008],[.54,.12,.2,-.8,.006,-.014],[.12,.55,.16,1.2,-.01
 J.golem2=[[.5,.4,.32,0,0,-.008],[.56,.13,.14,-.8,.005,-.012],[.12,.55,.17,1.2,-.010,.008],[.9,.55,.16,-1.2,.010,.008],[.18,.16,.17,.5,-.008,-.010],[.82,.18,.15,-.5,.008,-.010]];
 J.coal1=[[.5,.12,.2,-.6,.012,-.014],[.3,.2,.2,.7,-.010,-.010],[.78,.18,.16,-.7,.010,-.012],[.08,.62,.16,.9,-.008,-.008],[.93,.6,.16,-.9,.008,-.008],[.5,.55,.2,0,0,-.008]];
 J.coal2=[[.5,.09,.18,-.6,.014,-.014],[.32,.15,.18,.7,-.012,-.010],[.74,.13,.15,-.7,.012,-.012],[.08,.56,.16,.9,-.008,-.008],[.92,.53,.16,-.9,.008,-.008],[.5,.45,.2,0,0,-.008]];
-Object.assign(SZ,{coal1:.36,coal2:.42,golem1:.66,golem2:.9,tail1:1.04,tail2:1.36,spike1:.98,spike2:1.3,grim1:2});
+J.anvil1=[[.45,.35,.35,0,0,-.010],[.66,.22,.18,-.8,.006,-.010],[.18,.72,.2,1.2,-.012,.006],[.72,.5,.18,-.9,.008,-.010],[.7,.44,.1,.5,.010,-.016],[.45,.72,.16,0,.010,0]];
+Object.assign(SZ,{anvil1:1.5,coal1:.36,coal2:.42,golem1:.66,golem2:.9,tail1:1.04,tail2:1.36,spike1:.98,spike2:1.3,grim1:2});
+// 망치 골렘 쿵쇠: 드워프 1장의 우두머리
+Object.defineProperty(SPEC,'anvil',{value:{n:'망치 골렘 쿵쇠',sn:'쿵쇠',el:'땅',el2:'불',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'망치 내려치기',t:'hit',p:1.45,c:3,fx:'rock'},{n:'용광로 숨결',t:'all',p:.62,c:6,fx:'fire'}],rage:'쿵쇠의 망치질이 빨라진다! 쿵! 쿵! 쿵!',cap:'뜨거운 쇠가 카드를 튕겨냈다!'}});
 // 큰뿔 마수 그믐: 수인 1장의 우두머리
 Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',el:'땅',el2:'악',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[214,32,25,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
@@ -189,7 +192,7 @@ const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'
 // 종족마다 앞마당 엠버린이 다르다. [버티는 쪽(왼쪽 자리), 때리는 쪽(오른쪽 자리)]. 엘프는 준비될 때까지 인간과 같다.
 const PETS={h:['turtle','snake'],b:['spike','tail'],d:['golem','coal']},ZNAME={h:['이끼 연못','그을린 땅'],b:['파헤친 돌밭','불씨 땅'],d:['자석 구덩이','용암 틈']};
 const pT=()=>SPOT.turtle.s,pS=()=>SPOT.snake.s,spOf=k=>k=='turtle'?pT():k=='snake'?pS():k,snT=s=>({turtle:'거북',snake:'독사'})[s]||SPEC[s].n;
-function setRace(r){const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1]}
+function setRace(r){const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n=r=='d'?'푸른 버섯밭':'높은 풀숲'}
 const spOn=()=>Object.keys(SPEC).filter(s=>s=='rat'||s==pT()||s==pS()||G.d.book[s]); // 카드북에 보이는 종류
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따라 은/는, 과/와
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return y>1330&&x>650?'rat':'mid'};

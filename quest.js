@@ -3,7 +3,7 @@ const inS=t=>SH.open&&$('shT').textContent==t,own=s=>G.d.mons.find(m=>m.s==s&&!i
 const huntH=k=>()=>G.d.auto.on?'':!SH.open?'#nCatch':inS('사냥')?`[data-a="hunt"][data-v="${k}"]`:'';
 const sealH=f=>()=>{const s=f();return G.d.auto.on?'':!SH.open?'#nSeal':inS('포획')?(F.seal==s?'#sbx [data-a="hunt"]':`.cg>[data-v="${s}"]`):''};
 const lookH=f=>()=>!SH.open?'#nMon':inS('엠버린')?`.cel.${f()}`:'',nT=()=>SPEC[pT()].n,nS=()=>SPEC[pS()].n;
-const ELDER={h:{n:'촌장 마루',c:'촌장님',f:'img/f_maru.webp'},b:{n:'족장 어스름',c:'족장님',f:'img/f_dusk.webp'}},elder=()=>ELDER[G.d.hero?G.d.hero.r:'h']||ELDER.h;
+const ELDER={h:{n:'촌장 마루',c:'촌장님',f:'img/f_maru.webp'},b:{n:'족장 어스름',c:'족장님',f:'img/f_dusk.webp'},d:{n:'대장장이 모루',c:'모루 아저씨',f:'img/f_moru.webp'}},elder=()=>ELDER[G.d.hero?G.d.hero.r:'h']||ELDER.h;
 const imgs=(...k)=>`<div class="qim">${k.map(x=>`<div>${pic(x)}</div>`).join('')}</div>`;
 const QS=[
  {id:'fight',n:'싸우는 법 배우기',need:1,ring:5,go:()=>lesson(),h:()=>'',ok:q=>q.c>=1,
@@ -28,8 +28,8 @@ const QS=[
   t:()=>`<p>같은 엠버린도 <b>자라는 힘</b>이 달라요.<br>키워 봐야 알 수 있어요!</p>`,how:'<b>사냥</b> → 들쥐 굴 <b>가기</b>'},
  {id:'grade',n:'성장률과 급수 확인하기',need:1,gold:80,go:()=>{monTab()},h:lookH(pT),ok:q=>q.c>=1&&!SH.open,
   t:()=>`<p><b class="g0">D</b> · <b class="g1">C</b> · <b class="g2">B</b> · <b class="g3">A</b> · <b class="g4">S</b> · <b class="g5">SS</b> 순서로 좋아요</p><table class="qt"><tr><th>초기 급수</th><td>잡자마자 보여요</td></tr><tr><th>성장 급수</th><td><b>Lv.${RULE.knowLv}</b>에 확실해져요</td></tr></table>`,get how(){return`<b>엠버린</b> → ${nT()} 눌러 <b>총성장률</b> 보기`}},
- {id:'grass',n:'높은 풀숲에서 3번 이기기',need:3,ring:10,go:()=>huntTab(),h:huntH('grass'),ok:q=>q.c>=3,
-  t:()=>`${imgs(pT()+1,pS()+1)}<p>Lv.5 ${jo(snT(pT()),'과','와')} ${snT(pS())}${iga(snT(pS())).slice(-1)} 나와요.<br>팀 <b>Lv.6</b>이면 넉넉해요.</p>`,how:'<b>사냥</b> → 높은 풀숲 <b>가기</b>'},
+ {id:'grass',get n(){return SPOT.grass.n+'에서 3번 이기기'},need:3,ring:10,go:()=>huntTab(),h:huntH('grass'),ok:q=>q.c>=3,
+  t:()=>`${imgs(pT()+1,pS()+1)}<p>Lv.5 ${jo(snT(pT()),'과','와')} ${snT(pS())}${iga(snT(pS())).slice(-1)} 나와요.<br>팀 <b>Lv.6</b>이면 넉넉해요.</p>`,get how(){return`<b>사냥</b> → ${SPOT.grass.n} <b>가기</b>`}},
  {id:'auto',n:'자동 포획 켜 두기',need:1,gold:200,ring:10,keep:1,go:()=>{F.seal=0;sealTab()},h:()=>G.d.auto.on?'':!SH.open?'#nSeal':inS('포획')?(F.seal?'#sbx [data-a="hunt"]':'.cg>button'):'',ok:()=>G.d.auto.on&&SPOT[G.d.auto.k].one&&!G.task,
   t:()=>`<p><b>끝없이 잡아서 SS급을 키워 봐요!</b></p><table class="qt"><tr><th>가득 차면</th><td><b>낮은 카드</b>부터 버리고 계속 잡아요</td></tr><tr><th>게임을 꺼도</th><td>${RULE.offMaxH}시간까지 절반 속도로 사냥</td></tr></table>`,how:'<b>포획</b> → 엠버린 → <b>잡으러 가기</b>'}];
 const QL=()=>chap()?[...QS,...chap().Q]:QS;
@@ -43,7 +43,7 @@ const qSoft=L=>{if(G.party().length>=RULE.team&&Q.s.i>QS.findIndex(q=>q.id=='for
 function qev(k){const q=Q.cur();if(!q)return;if(k=='win'&&(q.id=='hunt'||q.id=='grass'&&G.d.auto.k=='grass')||k=='heal'&&q.id=='heal'||k=='detail'&&(q.id=='stat'||q.id=='grade')&&Q.s.s||k=='quiz'&&q.id=='elem'){Q.s.c++;G.save()}}
 const gift=q=>[q.ring?`빈 카드 ${q.ring}장`:'',q.gold?`골드 ${q.gold}`:''].filter(Boolean).join(', ');
 function questPage(){const s=Q.s,q=Q.cur();if(!q)return;s.s=1;G.save();sheet('퀘스트',`<div class="qp"><span class="qn">${q.ch?`${qNo()[0]} · `:''}${qNo()[1]} / ${qNo()[2]}</span><h3>${q.n}</h3>${q.t()}<div class="sum" style="display:block"><b>할 일</b>${q.need>1?` (${Math.min(s.c,q.need)}/${q.need})`:''}<br>${q.how}</div><p class="mut">보상: ${gift(q)}</p><div class="row"><button class="go" data-a="qgo">하러 가기</button></div></div>`);hud()}
-const QZ=()=>SPEC[pT()].el=='땅'?['번개',['숲','번개','물']]:['땅',['불','땅','물']]; // [정답, 보기]
+const QZ=()=>({땅:['번개',['숲','번개','물']],번개:['물',['땅','불','물']]})[SPEC[pT()].el]||['땅',['불','땅','물']]; // [정답, 보기]
 function quiz(no){sheet('퀘스트',`<div class="qp"><div class="wh" style="width:min(100%,240px)">${wheelSvg(1)}</div><h3>${SPEC[pT()].el} 속성 ${jo(nT(),'은','는')}<br>누구에게 강할까요?</h3>${no?'<p style="color:var(--red)">아쉬워요! 화살표를 따라가 보세요.</p>':''}<div class="row">${QZ()[1].map(e=>`<button data-a="qans" data-v="${e}" style="background:${EC[e][1]};color:#fff">${e}</button>`).join('')}</div></div>`)}
 function qDone(){const s=Q.s,q=Q.cur(),D=G.d;D.ring+=q.ring||0;D.gold+=q.gold||0;D.q={i:s.i+1,c:0,s:0};sfx('evo');toast(`퀘스트 완료! ${gift(q)}`);if(D.auto.on&&!q.keep)stopAuto();G.save();if(SH.open){const t=$('shT').textContent;const shut=()=>{if(t.endsWith('장 끝'))return;if($('ghost'))return setTimeout(shut,200);if(SH.open&&$('shT').textContent==t)sheet()};setTimeout(shut,800)}
   if(D.q.i==QS.length)D.q.end=1;hud()}
