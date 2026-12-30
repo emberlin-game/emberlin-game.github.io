@@ -3,8 +3,10 @@ const FXC={무:['#ffd27a','#fff3cf'],불:['#ff7a3c','#ffe08a'],숲:['#8fd44a','#
 const CKC={1:['#f3e7c6','#c98f1d','#ffe58a'],2:['#e9f0f6','#7f93a6','#d8ecff'],3:['#ffe28a','#b87800','#ffd23c']}; // 카드 바탕, 테두리, 빛
 const TAU=Math.PI*2,ez=x=>1-(1-x)**3,seg01=(q,a,b)=>clamp((q-a)/(b-a),0,1);
 function glow(f,x,y,r,c,a){if(r<=0||a<=0)return;const g=f.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,c+'00');f.globalAlpha=a;f.fillStyle=g;f.beginPath();f.arc(x,y,r,0,TAU);f.fill()}
-function flipCard(f,x,y,s,rot,turn,ck,lit,c){const w=Math.cos(turn),C=CKC[ck]||CKC[1];f.save();f.globalAlpha=1;f.translate(x,y);f.rotate(rot);f.scale(Math.abs(w)<.08?.08:w,1);if(lit){f.shadowColor=c||C[2];f.shadowBlur=22*lit}
-  const h=s*1.4;f.fillStyle='#1c2620';f.beginPath();f.roundRect(-s/2-3,-h/2-3,s+6,h+6,6);f.fill();f.shadowBlur=0;f.fillStyle=w<0?C[1]:C[0];f.beginPath();f.roundRect(-s/2,-h/2,s,h,4);f.fill();f.strokeStyle=w<0?C[0]:C[1];f.lineWidth=2;f.strokeRect(-s/2+4,-h/2+4,s-8,h-8);
+const CKI=[0,1,2,3].map(n=>{const i=new Image;i.src=`img/ck${n}.webp`;return i}); // 0 뒷면, 1 빈, 2 은빛, 3 금빛
+function flipCard(f,x,y,s,rot,turn,ck,lit,c){s*=1.25;const w=Math.cos(turn),C=CKC[ck]||CKC[1];f.save();f.globalAlpha=1;f.translate(x,y);f.rotate(rot);f.scale(Math.abs(w)<.08?.08:w,1);if(lit){f.shadowColor=c||C[2];f.shadowBlur=22*lit}
+  const h=s*1.4,I=CKI[w<0?0:ck]||CKI[1];if(I.width){f.drawImage(I,-s/2,-h/2,s,h);f.shadowBlur=0;if(lit){f.globalAlpha=lit*.4;f.fillStyle='#fffbe8';f.beginPath();f.roundRect(-s/2,-h/2,s,h,4);f.fill()}f.restore();return}
+  f.fillStyle='#1c2620';f.beginPath();f.roundRect(-s/2-3,-h/2-3,s+6,h+6,6);f.fill();f.shadowBlur=0;f.fillStyle=w<0?C[1]:C[0];f.beginPath();f.roundRect(-s/2,-h/2,s,h,4);f.fill();f.strokeStyle=w<0?C[0]:C[1];f.lineWidth=2;f.strokeRect(-s/2+4,-h/2+4,s-8,h-8);
   f.strokeStyle=lit?(c||'#e8a91e'):C[1];f.lineWidth=2.5;f.beginPath();f.arc(0,0,s*.24,0,TAU);f.moveTo(0,-s*.24);f.lineTo(s*.2,s*.12);f.lineTo(-s*.2,s*.12);f.closePath();f.stroke();if(lit){f.globalAlpha=lit*.75;f.fillStyle='#fffbe8';f.beginPath();f.roundRect(-s/2,-h/2,s,h,4);f.fill()}f.restore()}
 // 바닥 마법진: 두 겹 고리, 도는 별, 룬 점
 function circle(f,x,y,r,a,rot,c,c2){if(a<=0||r<=1)return;f.save();f.translate(x,y);f.scale(1,.32);f.globalAlpha=a;glow(f,0,0,r*1.15,c,a*.55);f.globalAlpha=a;f.strokeStyle=c;f.lineWidth=4;f.beginPath();f.arc(0,0,r,0,TAU);f.stroke();f.strokeStyle=c2;f.lineWidth=2;f.beginPath();f.arc(0,0,r*.82,0,TAU);f.stroke();f.rotate(rot);f.lineWidth=2.5;
