@@ -65,8 +65,8 @@ const RULE={
   growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
     D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
     A:[.07,.18,.37,.25,.08,.05], S:[0,.05,.23,.35,.22,.15], SS:[0,0,.10,.30,.30,.30]},
-  // 성장 급수 구간: 최고 총성장률(SPEC gr 합, 보통 7.0)에서 몇 백분의 일 모자란가. SS 0~19(7.00~6.81), S ~50(6.80~6.50), A ~90, B ~130, C ~170, D ~210
-  band:[210,170,130,90,50,19], sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
+  // 성장 급수 구간: 최고 총성장률(SPEC gr 합, 보통 7.0)에서 몇 백분의 일 모자란가. SS 0~19(7.00~6.81), S ~30(6.80~6.70), A ~70(6.30), B ~110(5.90), C ~150(5.50), D ~190(5.10)
+  band:[190,150,110,70,30,19], sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:40, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
@@ -134,6 +134,9 @@ const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포�
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>stat(m,i)-evAdd(m,i); // stat0: 추가분을 뺀 타고난 능력치. SS와 비교할 때 쓴다
 // S 기준: 초기치는 최고에서 체력 4를 뺀 값, 성장률은 최고의 6.8/7.0
 const sIni=s=>SPEC[s].ss.map((v,i)=>i?v:v-4),sGr=s=>{const g=SPEC[s].gr,T=tot(g);return g.map(v=>v*(T-RULE.sCut)/T)};
+// 급수 구간을 좁히며 옮긴 저장: 예전 구간에서의 급수와 순서를 지키도록 새 구간으로 끌어올린다. 능력치는 내려가지 않는다
+function reband(m){if(m.cl!=1)return;const O=[999,170,130,90,50,19],B=RULE.band,T=tot(SPEC[m.s].gr),t=tot(m.g),d=Math.round((T-t)*100);let q=0;for(let k=5;k>0;k--)if(d<=O[k]){q=k;break}if(q==5)return;
+  const nd=q==4?B[5]+1+(d-20)*(B[4]-B[5]-1)/30:q?d-20:Math.min(d-20,B[0]),up=(d-nd)/100;if(up<=.0001)return;const n=m.lv-1,k=(t+up)/t;m.g=m.g.map(v=>v*k);if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),z=tot(a),j=(z+up)/z;m.st=a.map((v,i)=>m.c0[i]+v*j*n);m.hp=Math.round(maxHp(m)*r)}}
 // 최고(7.0)를 넘는 성장은 없다: 예전 한계 돌파 엠버린을 최고로 맞춘다
 function capTop(m){if(!m.bt)return;delete m.bt;delete m.btS;const T=tot(SPEC[m.s].gr)+.002,sc=g=>{const t=tot(g);return t>T?g.map(v=>v*T/t):g},n=m.lv-1;m.g=sc(m.g);if(n>0){const r=m.hp/maxHp(m);m.st=sc(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.hp=Math.max(m.hp>0?1:0,Math.round(maxHp(m)*Math.min(1,r)))}}
 const maxHp=m=>stat(m,0);
