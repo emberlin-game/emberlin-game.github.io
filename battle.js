@@ -82,7 +82,7 @@ const evade=(a,d)=>{if(a.m.calm||d.m.calm)return 0;const A=us(a,3),D=us(d,3);con
 function chance(e,ck=1){if(SPEC[e.m.s].boss)return 0;const C=CARD[ck];return clamp(chance0(e)+C.up,.05,C.cap)}
 function chance0(e){if(qEasy(e))return 1;const top=Math.max(...B.u.filter(u=>!u.side).map(u=>u.m.lv));return clamp(.2+.65*(1-e.m.hp/e.mx)-(e.m.lv-1)*.015+(e.psn?.05:0)+clamp((top-e.m.lv)*.03,0,.3)-(e.m.rare?.1:0),.05,.95)}
 async function hurt(u,n,o={}){n=Math.max(1,Math.round(n));if(u.sh>0&&!o.soft){const k=Math.min(u.sh,n);u.sh-=k;n-=k;fx('num',{x:mid(u).x,y:mid(u).y-22,s:'보호막 '+k,c:'#a9dcff'});if(!n){sfx('dodge');u.fl=.6;plate(u);return}}u.m.hp-=n;if(o.soft)u.m.hp=Math.max(1,u.m.hp);u.fl=1;u.tox=u.side?14:-14;fx('num',{...mid(u),s:String(n),c:o.c||'#fff',big:o.big});if(!o.soft)sfx(o.snd||(o.big?'big':'hit'));if(o.snd&&o.big)sfx('big');vox(u.m,u.m.hp<=0?'die':'hurt',{at:u.m.hp<=0?0:.09,v:o.soft?.6:1});if(o.big)B.shake=12;plate(u);setTimeout(()=>u.tox=0,130/B.spd);if(u.m.hp<=0){u.m.hp=0;u.dead=true;moPlay(u,'die');for(const k of[0,1])B.fx.push({k:'soul',...mid(u),r:u.k,t0:performance.now()+(620+k*160)/B.spd,d:900,seed:Math.random()*1e6|0});plate(u)}else moPlay(u,'hurt',o.soft?.45:o.big?1.35:1)}
-// 반사 부적: 되돌려준 피해로는 쓰러지지 않는다
+// 반사 반지: 되돌려준 피해로는 쓰러지지 않는다
 async function thorn(a,d,n){if(!d.rf||a.dead||a.side==d.side)return;await sleep(90);await hurt(a,Math.max(1,n*d.rf),{soft:true,c:'#ffb27a'})}
 // 활과 지팡이: 제자리에서 쏜다. 맞히면 준 피해, 빗나가면 0
 async function shoot(a,d,p,kind='arrow'){moPlay(a,'throw');await sleep(230);const s=mid(a),t=mid(d);sfx('throw');fx(kind,{x:t.x,y:t.y,x0:s.x+a.k*.3,y0:s.y,d:260});await sleep(230);
