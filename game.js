@@ -33,7 +33,7 @@ function goTo(map,x,y,then){G.task={map,x,y,then};plan()}
 function plan(){const k=G.task;if(!k)return;const m=MAPS[G.map],ORD={town:0,field:1,high:2},[x,y]=k.map==G.map?[k.x,k.y]:ORD[k.map]>ORD[G.map]&&m.ex2?m.ex2.gate:m.gate;G.p.path=route(m,G.p.x,G.p.y,x,y);if(!G.p.path.length)arrive()}
 function arrive(){const k=G.task;if(!k||k.map!=G.map)return;G.task=null;k.then&&k.then()}
 function stride(){const m=MAPS[G.map],p=G.p;hud();mapKeep();doorTalk(m,p);
-  const ex=m.exit(p)?m:m.ex2&&m.ex2.exit(p)?m.ex2:null;if(ex){const[to,x,y]=ex.to;setPos(to,x,y);toast(MAPS[to].n);G.save();if(to=='field')tell('yard');if(G.task)plan();return true}
+  const ex=m.exit(p)?m:m.ex2&&m.ex2.exit(p)?m.ex2:null;if(ex){const[to,x,y]=ex.to;const from=G.map;setPos(to,x,y);toast(MAPS[to].n);G.save();if(G.task&&G.task.map==from&&!G.task.then&&!G.d.auto.on)G.task=null;if(to=='field')tell('yard');if(G.task)plan();return true}
   // 자동 이동이나 건물로 가는 길에서는 싸우지 않는다
   const trip=G.task&&(G.d.auto.on||G.task.then||G.task.map!=G.map);if(G.map!='town'&&p.y<(G.map=='high'?3560:1740)&&!trip){let k=spotAt(p.x,p.y);if(G.d.auto.on&&SPOT[G.d.auto.k].g==k)k=G.d.auto.k; /* 고원은 사냥터와 포획 자리가 같다: 고른 엠버린의 Lv.1을 노린다 */if(Math.random()<(G.d.auto.on?RULE.encZone:SPOT[k].one?RULE.encWalkZone:RULE.encField)){encounter(k);return true}}return false}
 const wanted=m=>{const a=G.d.auto,s=SPOT[a.k];return a.on&&(m.rare&&m.lv==1||(s.one&&m.s==s.s&&(!a.lv1||m.lv==1))||(G.d.party.length<RULE.team&&G.d.auto.k!='rat'&&m.lv==1))};
