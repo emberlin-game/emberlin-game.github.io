@@ -46,7 +46,7 @@ const CHAP={
   item:{img:'cord4',t:'풀리지 않는 은빛 끈을 얻었다',s:'소소리의 부리를 묶고 있던 끈이다.<br>매듭이 노래처럼 이어져 있다.'},
   elder:[[ME,'시아 님, 숲이 다시 속삭여요. 들리세요?'],['파수꾼 시아','…응. 들려. 정말 오랜만이야.'],[ME,'소소리가 그랬어요. 나무는 화내지 않았다고.'],['','시아가 먼 곳을 보던 눈을 처음으로 내게 돌렸다.'],[ME,'그리고 은빛 끈이에요. 매듭이 노래처럼 이어져 있어요.'],['파수꾼 시아','그 매듭은… 우리가 영원히 묶지 않기로 한 거야.'],[ME,'왜요?'],['파수꾼 시아','…바람이 차다. 들어가자.']],
   thorn:[['로안','발소리도 없이 오지 마. 심장 떨어질 뻔했잖아.'],[ME,'네가 너무 시끄러운 거야. 숲에서는 다들 조용히 걸어.'],['로안','…난 로안. 이 덩굴은 내가 먼저 넘을 거야.'],['이끼 할멈','둘 다 물러서거라. 이 덩굴은 아무나 넘으라고 친 게 아니야.'],['이끼 할멈','바람이 다시 부는구나. 네가 말을 들어 준 게야.'],[ME,'할머니도 숲의 말을 들으세요?'],['이끼 할멈','그보다 네 카드를 보여다오.'],['','할멈의 호박색 눈이 카드에 닿자, 덩굴무늬가 희미하게 빛났다.'],['이끼 할멈','그 카드도 할 말이 많아 보이는데… 아직은 때가 아니지.'],['로안','…잠깐. 그 무늬, 어디서 봤더라.'],['','로안이 목에 건 낡은 부적을 꽉 쥐었다.'],['이끼 할멈','가거라. 네 카드가 길 잃은 계절을 부르고 있구나.']],
-  end:`<div class="qp"><div class="qst" style="background-image:url(img/s_e1.webp)"></div><h3>돌아온 속삭임</h3><p>숲이 다시 속삭이기 시작했고, 소소리는 가장 높은 가지에서 처음으로 노래했다.</p><p>그런데 귀를 기울이니, 모든 목소리가 내 카드를 부르고 있었다.</p><div class="sum" style="display:block">가시덩굴 너머 <b>2장</b>은 준비 중이에요. 그동안 S+급을 찾아 팀을 키워 주세요!</div></div>`},
+  end:`<div class="qp"><div class="qst" style="background-image:url(img/s_e1.webp)"></div><h3>돌아온 속삭임</h3><p>숲이 다시 속삭이기 시작했고, 소소리는 가장 높은 가지에서 처음으로 노래했다.</p><p>그런데 귀를 기울이니, 모든 목소리가 내 카드를 부르고 있었다.</p><div class="sum" style="display:block">덩굴이 물러나며 <b>안개 호수숲</b>으로 가는 길이 열렸어요!<br>새 엠버린 여섯 마리가 기다려요.</div></div>`},
  d:{Q:CH1D,boss:'anvil',npc:'moru',ready:[['대장장이 모루','손이 야물어졌군. …뭐, 봐줄 만해.'],[ME,'이제 불씨를 찾으러 갈게요. 발자국이 북쪽으로 났어요.'],['대장장이 모루','북쪽 가시덩굴이다. 덜 달군 쇠는 부러져. 둘 다 Lv.10까지 두드리고 가라.']],
   idle:['화로가 식으니 손이 다 굳는군. 할 말 없으면 가 봐.','불씨가 돌아왔다. …고맙다. 두 번은 말 안 해.','쇳조각은 넣어 둬라. 꺼내 보이지 말고.'],
   meet:[['','쿵, 쿵, 쿵. 커다란 골렘이 쇳덩이 하나를 쉬지 않고 두드린다.'],[ME,'불씨를 품고 있어. 훔친 게 아니라… 일하고 있잖아.'],['쿵쇠','…끝내야… 한다… 끝내야…'],[ME,'삼백 년이야. 이제 그만해도 돼!']],
@@ -76,7 +76,7 @@ async function boarScene(){if(G.busy||B.on)return;if(c1()>0||!Q.is('boar'))retur
   G.busy=1;sfx('evo');await scene(C.item);G.busy=0;G.save()}
 async function maruScene(){if(G.busy||B.on)return;const C=chap();if(!Q.is('maru')){TQ=[];talkShow([elder().n,C.idle[c1()>=3?2:c1()?1:0]]);TT=setTimeout(talkNext,5000);return}
   await chat(C.elder);G.d.c1=2;G.save()}
-async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talkShow(['이끼 할멈',highOn()?'길은 열렸다. 고원 끝의 문이 너를 알아볼지는… 가 보면 알겠지.':'길은 열릴 게다. 조금만 더 기다리거라.']);TT=setTimeout(talkNext,5000);return}
+async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talkShow(['이끼 할멈',highOn()?'길은 열렸다. 그 끝의 문이 너를 알아볼지는… 가 보면 알겠지.':'길은 열릴 게다. 조금만 더 기다리거라.']);TT=setTimeout(talkNext,5000);return}
   G.p.up=true;await chat(chap().thorn);
   G.d.c1=3;G.save();sheet('1장 끝',chap().end)}
 // 지도에 서 있는 인물
