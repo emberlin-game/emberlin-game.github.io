@@ -17,4 +17,4 @@ Object.assign(A,{me(){MS.note='';meTab()},
 function meFirst(){return new Promise(res=>{G.busy=1;const end=()=>{clearInterval(t);MS.done=0;const m=heroM();if(!hsSum(m))hsPut(hsRec(m.sp,m.pt));m.hp=maxHp(m);G.busy=0;res()};MS.note=`<b>스탯 ${RULE.heroPt}</b>을 나눠 주세요!`;meTab();MS.done=end;const t=setInterval(()=>{if(!inS('내 캐릭터'))end()},200)})}
 // 예전부터 하던 사람에게 한 번: 바뀐 팀과 스탯 안내
 setInterval(()=>{const N=G.d.hsNew;if(!N||SH.open||B.on||G.busy||G.chat||!HS.img||!$('maker').classList.contains('hide')||!$('story').classList.contains('hide'))return;delete G.d.hsNew;const L=N.map(G.mon).filter(Boolean);
-  MS.note=`<b>이제 캐릭터도 함께 싸워요!</b><br>팀은 <b>캐릭터 + 엠버린 2마리</b>예요.${L.length?`<br>${L.map(m=>`${SPEC[m.s].n} Lv.${m.lv}`).join(', ')}은(는) 잠가서 보관함에 넣어뒀어요.`:''}<br>받은 <b>스탯 ${heroM().pt}</b>을 나눠 주세요.`;meTab();G.save()},600);
+  MS.note=`<b>이제 캐릭터도 함께 싸워요!</b><br>팀은 <b>캐릭터 + 엠버린 2마리</b>예요.${L.length?`<br>${L.map(m=>`${NM(m)} Lv.${m.lv}`).join(', ')}은(는) 잠가서 보관함에 넣어뒀어요.`:''}<br>받은 <b>스탯 ${heroM().pt}</b>을 나눠 주세요.`;meTab();G.save()},600);

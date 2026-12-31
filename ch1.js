@@ -37,7 +37,7 @@ const CHAP={
   item:{img:'handle',t:'나무 자루를 얻었다',s:'바우가 파헤친 자리에 묻혀 있었다.<br>아주 오래된 것 같은데 하나도 썩지 않았다.'},
   elder:[['촌장 마루','바우! 이 녀석, 얼마나 걱정했는지 아느냐. 우리도 고쳐 놨다.'],[ME,'촌장님, 바우가 땅을 파다가 이걸 찾았어요.'],['촌장 마루','그건…'],['','촌장의 웃음이 잠깐 사라졌다.'],['촌장 마루','아니다. 잘 가지고 있거라. 잃어버리면 안 된다.'],['','자루를 본 바우가 처음으로 뒷걸음질 쳤다.']],
   thorn:[['로안','산돼지 한 마리 때문에 여기까지 왔다고?'],['로안','…나쁘지 않네. 난 로안. 이 덩굴은 내가 먼저 넘을 거야.'],['이끼 할멈','둘 다 물러서거라. 이 덩굴은 아무나 넘으라고 친 게 아니야.'],[ME,'할머니가 길을 막은 거예요?'],['이끼 할멈','막은 게 아니라 지킨 게지. 저 너머엔 잠 못 이루는 것들뿐이란다.'],['이끼 할멈','헌데 식구를 데리러 온 아이는 오랜만이구나. 네 카드를 보여다오.'],['','할멈의 호박색 눈이 카드에 닿자, 덩굴무늬가 희미하게 빛났다.'],['이끼 할멈','이 문양은…'],['이끼 할멈','아니다. 늙으면 헛것이 보이는 법이지.'],['로안','…잠깐. 그 무늬, 어디서 봤더라.'],['','로안이 목에 건 낡은 부적을 꽉 쥐었다.'],['이끼 할멈','가거라. 네 카드가 길 잃은 계절을 부르고 있구나.']],
-  end:`<div class="qp"><div class="qst" style="background-image:url(img/s_c3.webp)"></div><h3>돌아온 바우</h3><p>바우는 집으로 돌아왔고, 손에는 정체 모를 나무 자루가 남았다.</p><p>촌장은 왜 웃음을 거뒀을까. 할멈은 카드에서 무엇을 보았을까.</p><div class="sum" style="display:block">가시덩굴 너머 <b>2장</b>은 준비 중이에요. 그동안 SS급을 찾아 팀을 키워 주세요!</div></div>`},
+  end:`<div class="qp"><div class="qst" style="background-image:url(img/s_c3.webp)"></div><h3>돌아온 바우</h3><p>바우는 집으로 돌아왔고, 손에는 정체 모를 나무 자루가 남았다.</p><p>촌장은 왜 웃음을 거뒀을까. 할멈은 카드에서 무엇을 보았을까.</p><div class="sum" style="display:block">덩굴이 물러나며 <b>메아리 고원</b>으로 가는 길이 열렸어요!<br>새 엠버린 여섯 마리가 기다려요.</div></div>`},
  e:{Q:CH1E,boss:'gale',npc:'sia',ready:[['파수꾼 시아','제법이네. 숲이 널 다시 보기 시작했어.'],[ME,'시아 님, 이제 끊긴 속삭임을 쫓아가 볼래요.'],['파수꾼 시아','북쪽 가시덩굴이야. 거긴 바람도 다쳐. 둘 다 Lv.10이 되면 가.']],
   idle:['…바람 소리가 다시 들려. 그걸로 됐어.','숲은 잊지 않아. 우리가 잊었을 뿐이지.','그 끈은 풀려고 하지 마. 아직은.'],
   meet:[['','바람 한 점 없는 숲. 거대한 새가 부리를 꼭 다문 채 떨고 있다.'],[ME,'네가 숲의 목소리를 다 삼키고 있었구나. 무슨 말이길래.'],['소소리','…! …!!'],[ME,'괜찮아. 혼자 삼키지 않아도 돼. 내가 들을게.']],
@@ -76,12 +76,12 @@ async function boarScene(){if(G.busy||B.on)return;if(c1()>0||!Q.is('boar'))retur
   G.busy=1;sfx('evo');await scene(C.item);G.busy=0;G.save()}
 async function maruScene(){if(G.busy||B.on)return;const C=chap();if(!Q.is('maru')){TQ=[];talkShow([elder().n,C.idle[c1()>=3?2:c1()?1:0]]);TT=setTimeout(talkNext,5000);return}
   await chat(C.elder);G.d.c1=2;G.save()}
-async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talkShow(['이끼 할멈','길은 열릴 게다. 조금만 더 기다리거라.']);TT=setTimeout(talkNext,5000);return}
+async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talkShow(['이끼 할멈',highOn()?'길은 열렸다. 고원 끝의 문이 너를 알아볼지는… 가 보면 알겠지.':'길은 열릴 게다. 조금만 더 기다리거라.']);TT=setTimeout(talkNext,5000);return}
   G.p.up=true;await chat(chap().thorn);
   G.d.c1=3;G.save();sheet('1장 끝',chap().end)}
 // 지도에 서 있는 인물
 function npcList(){const L=npcList0();if(mapS()<1)for(const o of L)o.h*=mapS()+.06;return L}
 function npcList0(){const C=chap();if(!C)return[];const L=[];if(G.map=='town')L.push({k:'maru',n:elder().n,img:NIMG[C.npc],x:832,y:1268,h:({dusk:134,moru:104,sia:140})[C.npc]||114,go:goMaru});
-  else{if(c1()==0&&Q.is('boar'))L.push({k:'boar',n:SPEC[C.boss].n,img:IMG[C.boss+1],x:965,y:488,h:178,red:1,go:goBoar});if(c1()>=2)L.push({k:'roan',n:'로안',img:NIMG.roan,x:900,y:478,h:112,go:goThorn},{k:'moss',n:'이끼 할멈',img:NIMG.moss,x:1032,y:484,h:112,go:goThorn})}return L}
+  else if(G.map=='field'){if(c1()==0&&Q.is('boar'))L.push({k:'boar',n:SPEC[C.boss].n,img:IMG[C.boss+1],x:965,y:488,h:178,red:1,go:goBoar});if(c1()>=2){const o=highOn()?70:0; /* 길이 열리면 양옆으로 비켜선다 */L.push({k:'roan',n:'로안',img:NIMG.roan,x:900-o,y:478,h:112,go:goThorn},{k:'moss',n:'이끼 할멈',img:NIMG.moss,x:1032+o,y:484,h:112,go:goThorn})}}return L}
 function npcDraw(g,o,t){const i=o.img;if(!i.width)return;const w=o.h*i.width/i.height;shadow(g,o.x,o.y-3,w*.36);g.save();g.translate(o.x,o.y);g.scale(1,1+.012*Math.sin(t*2.1+o.x));g.drawImage(i,-w/2,-o.h,w,o.h);g.restore()}
 const npcAt=(x,y)=>npcList().find(o=>{const w=o.img.width?o.h*o.img.width/o.img.height:80;return Math.abs(x-o.x)<w/2+8&&y>o.y-o.h-8&&y<o.y+12});

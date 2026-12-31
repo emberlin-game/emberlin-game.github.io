@@ -8,4 +8,4 @@ Object.assign(A,{reroll(id){const m=G.mon(id),c=RULE.reCost[m&&m.rr||0];if(!m||!
   // 새로 태어난 셈: 레벨, 경험치, 진화, 초기치, 성장률을 모두 처음부터. 색과 잠금, 팀 자리는 그대로
   Object.assign(m,{lv:1,cl:1,xp:0,ev:0,i0:n.i0,g:n.g,st:n.st,c0:n.c0,evp:0,nd:[0,0,0,0],rr:(m.rr||0)+1});delete m.fd;m.hp=maxHp(m);const g=initG(m),b=rec(m.s);b.i|=1<<g;
   sfx(g>=3?'evo':g>og?'seal':'throw');toast(`초기 ${GR[og]} → ${GR[g]}급 (총합 ${n2(ot)} → ${n2(tot(m.i0))})`);redraw(()=>detail(m));const t=$('shB').querySelector('.it');if(t)t.classList.add('flash');
-  if(g>=4)scene({img:form(m),rare:m.rare,t:`초기 ${GR[g]}급!`,s:`${SPEC[m.s].n} · 초기 총합 ${n2(tot(m.i0))}`,auto:false})}});
+  if(g>=4)scene({img:form(m),rare:m.rare,t:`초기 ${GR[g]}급!`,s:`${NM(m)} · 초기 총합 ${n2(tot(m.i0))}`,auto:false})}});
