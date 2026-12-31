@@ -172,6 +172,8 @@ const NM=m=>m.s!='hero'&&m.ev&&SPEC[m.s].en||SPEC[m.s].n,ro=w=>{const j=(w.charC
 const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
 const tot=a=>a[0]/4+a[1]+a[2]+a[3];
 // 희귀도(rk): 없음 일반, 1 희귀, 2 퓨전·복권. 카드에는 보석, 이름에는 색으로 보인다. 급수(테두리)나 이로치(색이 다름, m.rare)와는 다른 것
+// 화면에 보이는 합은 공격+방어+속도뿐이다(보이는 숫자 그대로 더한다). 급수는 체력/4까지 넣은 tot으로 따로 매기고, 그 식은 화면에 쓰지 않는다
+const t3=a=>+[1,2,3].reduce((s,i)=>s+ +(+a[i]).toFixed(2),0).toFixed(2);
 const RKN=['','희귀','특급'],rkOf=s=>SPEC[s]&&SPEC[s].rk||0,rkC=s=>rkOf(s)?' rk'+rkOf(s):'',GEM='<svg viewBox="0 0 20 22"><path class="ga" d="M10 1L18 7L10 21L2 7Z"/><path class="gb" d="M10 1L13.500 7L10 21L6.500 7Z"/><path class="gc" d="M2 7H18"/></svg>';
 const gem=s=>rkOf(s)?`<span class="gem g-rk${rkOf(s)}" role="img" aria-label="${RKN[rkOf(s)]}">${GEM.repeat(rkOf(s))}</span>`:'',rkB=s=>rkOf(s)?`<span class="rkb rb${rkOf(s)}">${GEM}${RKN[rkOf(s)]}</span>`:'',rkNm=(s,t)=>rkOf(s)?`<b class="rkn${rkC(s)}">${t}</b>`:t;
 const form=m=>m.s=='hero'?(B.on&&stance()?poseK():'hero1'):m.s+(m.ev?2:1);
