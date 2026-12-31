@@ -94,7 +94,7 @@ const RULE={
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
   knowLv:40, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
   encField:.002, encWalkZone:.005, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
-  lv1Rate:.035, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
+  lv1Rate:.2,lv1Rare:.05, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
   rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
   rareG:{                                         // 희귀 색 Lv.1: 초기 급수별 성장 급수 확률. 어느 초기 급수든 일반보다 좋아야 한다
     D:[0,.15,.50,.27,.06,.02], C:[0,.15,.50,.27,.06,.02], B:[0,.15,.50,.27,.06,.02],
@@ -256,7 +256,7 @@ const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따�
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='high'?'hmid':y>1330&&x>650?'rat':'mid'};
 const lvT=k=>{const[a,b]=SPOT[k].lv;return a==b?a:a+'~'+b};
 function wildHigh(S,n){const Z=S.g?SPOT[S.g]:S,rs=Z.rs,a=[],hunt=G.d.auto.on&&!S.one;for(let i=0;i<n;i++)a.push(newMon(S.one&&Z.ps.includes(S.s)&&Math.random()<.7?S.s:pick(Z.ps),ri(...S.lv)));if(rs&&Math.random()<rs[1])a[a.length-1]=newMon(rs[0],ri(...S.lv));
-  const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;const s=S.one?S.s:pick(Z.ps);if(!hunt&&Math.random()<RULE.lv1Rate*(sc?2:1)*(rs&&s==rs[0]?rs[1]:1))a[0]=newMon(s,1);return a}
+  const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;const q=Math.random()/(sc?2:1),s=S.one?S.s:rs&&q<RULE.lv1Rare?rs[0]:pick(Z.ps);if(!hunt&&q<(rs&&s==rs[0]?RULE.lv1Rare:RULE.lv1Rate))a[0]=newMon(s,1);return a}
 function wildGroup(k,n){const S=SPOT[k],a=[];if(S.m=='high')return wildHigh(S,n);if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick([pT(),pS()]),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<Math.min(.95,(S.l1?S.l1[n==1?1:0]:RULE.lv1Rate)*(sc?2:1)))a[0]=newMon(S.s,1);return a}
 
 // ── 글씨체: t는 제목, b는 본문 (Google Fonts) ──
