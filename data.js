@@ -260,14 +260,14 @@ const SPOT={
   ash:{n:'잿빛 바위틈',x:1690,y:1085,r:130,foes:3,lv:[10,10]},
   mid:{n:'산들바람 들판',lv:[2,4]},
   // 메아리 고원: ps 흔한 두 마리, rs 귀한 엠버린과 한 싸움에 섞여 나올 확률.
-  hi1:{n:'두더지 개울',m:'high',x:698,y:2957,r:223,lv:[10,15],foes:4,ps:['mole','otter']},
-  hi2:{n:'붉은 갈대밭',m:'high',x:1624,y:2500,r:279,lv:[15,25],foes:4,ps:['cock','deer']},
-  hi3:{n:'벼락 맞은 언덕',m:'high',x:944,y:929,r:223,lv:[25,30],foes:6,ps:['bear'],rs:['wolf',.1]},
+  hi1:{n:'두더지 개울',m:'high',x:685,y:2896,r:192,lv:[10,15],foes:4,ps:['mole','otter']},
+  hi2:{n:'붉은 갈대밭',m:'high',x:1679,y:2576,r:201,lv:[15,25],foes:4,ps:['cock','deer']},
+  hi3:{n:'벼락 맞은 언덕',m:'high',x:612,y:879,r:210,lv:[25,30],foes:6,ps:['bear'],rs:['wolf',.1]},
   hmid:{n:'메아리 고원',m:'high',lv:[10,14],foes:2,ps:['mole','otter']},
   // Lv.1 자리(cp): 사냥터와 떨어져 있고, 적이 약하고 적어서 경험치·골드는 사냥터보다 훨씬 적다. Lv.1은 여기서만 나온다
-  cp1:{n:'볕 드는 풀밭',m:'high',x:1430,y:3110,r:165,lv:[6,8],foes:3,one:1,cp:1,ps:['mole','otter']},
-  cp2:{n:'억새 둔덕',m:'high',x:800,y:2230,r:165,lv:[10,13],foes:3,one:1,cp:1,ps:['cock','deer']},
-  cp3:{n:'바람 잔 능선',m:'high',x:1560,y:1040,r:165,lv:[16,20],foes:3,one:1,cp:1,ps:['bear'],rs:['wolf',.1]}
+  cp1:{n:'볕 드는 풀밭',m:'high',x:1576,y:3271,r:169,lv:[6,8],foes:3,one:1,cp:1,ps:['mole','otter']},
+  cp2:{n:'억새 둔덕',m:'high',x:612,y:2490,r:178,lv:[10,13],foes:3,one:1,cp:1,ps:['cock','deer']},
+  cp3:{n:'바람 잔 능선',m:'high',x:1754,y:713,r:192,lv:[16,20],foes:3,one:1,cp:1,ps:['bear'],rs:['wolf',.1]}
 };
 // 포획 화면에서 고르는 엠버린: 저마다 제 Lv.1 자리(g)로 간다
 for(const g of['cp1','cp2','cp3']){const Z=SPOT[g];for(const s of[...Z.ps,...Z.rs?[Z.rs[0]]:[]])SPOT[s]={n:Z.n,m:Z.m,g,hid:1,x:Z.x,y:Z.y,r:Z.r,s,lv:Z.lv,foes:Z.foes,one:1}}

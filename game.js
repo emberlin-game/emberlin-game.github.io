@@ -35,7 +35,7 @@ function arrive(){const k=G.task;if(!k||k.map!=G.map)return;G.task=null;k.then&&
 function stride(){const m=MAPS[G.map],p=G.p;hud();mapKeep();doorTalk(m,p);
   const ex=m.exit(p)?m:m.ex2&&m.ex2.exit(p)?m.ex2:null;if(ex){const[to,x,y]=ex.to;const from=G.map;setPos(to,x,y);toast(MAPS[to].n);G.save();if(G.task&&G.task.map==from&&!G.task.then&&!G.d.auto.on)G.task=null;if(to=='field')tell('yard');if(G.task)plan();return true}
   // 자동 이동이나 건물로 가는 길에서는 싸우지 않는다
-  const trip=G.task&&(G.d.auto.on||G.task.then||G.task.map!=G.map);if(G.map!='town'&&p.y<(G.map=='high'?3560:1740)&&!trip){let k=spotAt(p.x,p.y);if(G.d.auto.on&&SPOT[G.d.auto.k].g==k)k=G.d.auto.k; /* 한 자리에 두 마리가 산다: 고른 엠버린의 Lv.1을 노린다 */if(Math.random()<(G.d.auto.on?RULE.encZone:SPOT[k].one?RULE.encWalkZone:RULE.encField)){encounter(k);return true}}return false}
+  const trip=G.task&&(G.d.auto.on||G.task.then||G.task.map!=G.map);if(G.map!='town'&&p.y<(G.map=='high'?3860:1740)&&!trip){let k=spotAt(p.x,p.y);if(G.d.auto.on&&SPOT[G.d.auto.k].g==k)k=G.d.auto.k; /* 한 자리에 두 마리가 산다: 고른 엠버린의 Lv.1을 노린다 */if(Math.random()<(G.d.auto.on?RULE.encZone:SPOT[k].one?RULE.encWalkZone:RULE.encField)){encounter(k);return true}}return false}
 const wanted=m=>{const a=G.d.auto,s=SPOT[a.k];return a.on&&(m.rare&&m.lv==1||(s.one&&m.s==s.s&&(!a.lv1||m.lv==1))||(G.d.party.length<RULE.team&&G.d.auto.k!='rat'&&m.lv==1))};
 // 정령의 문: 아직 열리지 않는다. 다가가면 한 번 말한다
 let DOOR=0;function doorTalk(m,p){if(!m.doorAt)return;const d=Math.hypot(p.x-m.doorAt[0],p.y-m.doorAt[1]);if(d>420)DOOR=0;else if(d<150&&!DOOR&&!G.d.auto.on){DOOR=1;TQ=[['','푸른 빛의 막이 길을 막고 있다.'],['정령의 문',heroM().lv>=30?'…때가 되었다. 허나 문은 아직 잠들어 있다.':'…아직 때가 아니다.']];talkNext()}}
