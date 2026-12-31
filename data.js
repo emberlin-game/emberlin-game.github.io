@@ -435,8 +435,12 @@ const spOn=()=>bookR4().flatMap(x=>x.L); // 카드북에 보이는 종류
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따라 은/는, 과/와
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='high'?HPX[RL]+'mid':fk(y>1330&&x>650?'rat':'mid')};
 const avLv=k=>{const[a,b]=SPOT[k].lv;return Math.round((a+b)/2)},teamAv=()=>{const L=G.party();return L.length?Math.round(L.reduce((a,m)=>a+m.lv,0)/L.length):1};
-const tooHard=k=>avLv(k)>=6&&teamAv()<SPOT[k].lv[0]; // 우리 팀 평균이 그 자리의 가장 낮은 레벨보다도 낮다
-const easyAt=()=>{const l=teamAv();return[hi0().replace('1','3'),hi0().replace('1','2'),hi0()].find(k=>SPOT[k].lv[0]+2<=l)||(l>=9?'ash':l>=5?'grass':'rat')}; // 지금 팀에 알맞은 사냥터
+// 권장 레벨: 장비 없는 평범한 팀(캐릭터 + C~A급 엠버린 둘)이 이어서 사냥해도 90% 넘게 이기는 가장 낮은 팀 평균 레벨. 자리마다 수백 판씩 싸워서 잰 값 (여러 팀 가운데 약한 쪽). 사냥터 레벨이나 전투 규칙을 바꾸면 다시 잰다
+const REC={h:{rat:1,turtle:1,snake:2,grass:4,ash:10,hi1:11,cp1:5,hi2:22,cp2:11,hi3:28,cp3:15},e:{rat:1,turtle:2,snake:3,grass:5,ash:10,ei1:13,ec1:6,ei2:20,ec2:10,ei3:29,ec3:17},d:{rat:1,turtle:1,snake:3,grass:5,ash:10,di1:12,dc1:6,di2:21,dc2:10,di3:31,dc3:18},b:{rat:1,turtle:2,snake:3,grass:5,ash:10,bi1:12,bc1:6,bi2:22,bc2:12,bi3:24,bc3:14}};
+const recOf=k=>{const S=SPOT[k];return REC[landOf(k)][S.g||(S.fk?k.slice(2):k)]},recGap=k=>G.party().length<RULE.team?0:recOf(k)-teamAv(); // 팀을 다 짜기 전에는 한 마리씩만 나오니 겁주지 않는다
+const recT=k=>{const d=recGap(k);return`<span class="rec ${d>3?'r2':d>0?'r1':'r0'}">권장 Lv.${recOf(k)}${d>3?'<br>아직 벅차요!':''}</span>`};
+const tooHard=k=>recGap(k)>3;
+const easyAt=()=>{const l=teamAv();return[hi0().replace('1','3'),hi0().replace('1','2'),hi0(),'ash','grass'].find(k=>recOf(k)<=l)||'rat'}; // 지금 팀에 알맞은 사냥터
 const lvT=k=>{const[a,b]=SPOT[k].lv;return a==b?a:a+'~'+b};
 function wildHigh(S,n){const Z=S.g?SPOT[S.g]:S,rs=Z.rs,a=[];for(let i=0;i<n;i++)a.push(newMon(Z.ps.includes(S.s)&&Math.random()<.7?S.s:pick(Z.ps),ri(...S.lv)));if(rs&&Math.random()<rs[1])a[a.length-1]=newMon(rs[0],ri(...S.lv));
   const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;const q=Math.random()/(sc?2:1),s=S.s||(rs&&q<RULE.lv1Rare?rs[0]:pick(Z.ps));if(S.one&&q<(rs&&s==rs[0]?RULE.lv1Rare:RULE.lv1Rate))a[0]=newMon(s,1);return a}
