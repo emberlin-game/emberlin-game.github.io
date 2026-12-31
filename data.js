@@ -228,19 +228,18 @@ const SPOT={
   grass:{n:'높은 풀숲',x:960,y:600,r:230,foes:3,lv:[5,5]},
   ash:{n:'잿빛 바위틈',x:1690,y:1085,r:130,foes:3,lv:[10,10]},
   mid:{n:'산들바람 들판',lv:[2,4]},
-  // 메아리 고원: ps 흔한 두 마리, rs 귀한 엠버린과 한 싸움에 섞여 나올 확률. 한 사냥터에서 Lv.1도 3.5%로 나온다
+  // 메아리 고원: ps 흔한 두 마리, rs 귀한 엠버린과 한 싸움에 섞여 나올 확률.
   hi1:{n:'두더지 개울',m:'high',x:698,y:2957,r:223,lv:[10,15],foes:4,ps:['mole','otter']},
   hi2:{n:'붉은 갈대밭',m:'high',x:1624,y:2500,r:279,lv:[15,25],foes:4,ps:['cock','deer']},
   hi3:{n:'벼락 맞은 언덕',m:'high',x:944,y:929,r:223,lv:[25,30],foes:6,ps:['bear'],rs:['wolf',.1]},
   hmid:{n:'메아리 고원',m:'high',lv:[10,14],foes:2,ps:['mole','otter']},
-  // 포획할 때 고르는 자리 (사냥터 g와 같은 곳)
-  mole:{n:'두더지 개울',m:'high',g:'hi1',hid:1,x:698,y:2957,r:223,s:'mole',lv:[10,15],foes:4,one:1},
-  otter:{n:'두더지 개울',m:'high',g:'hi1',hid:1,x:698,y:2957,r:223,s:'otter',lv:[10,15],foes:4,one:1},
-  cock:{n:'붉은 갈대밭',m:'high',g:'hi2',hid:1,x:1624,y:2500,r:279,s:'cock',lv:[15,25],foes:4,one:1},
-  deer:{n:'붉은 갈대밭',m:'high',g:'hi2',hid:1,x:1624,y:2500,r:279,s:'deer',lv:[15,25],foes:4,one:1},
-  bear:{n:'벼락 맞은 언덕',m:'high',g:'hi3',hid:1,x:944,y:929,r:223,s:'bear',lv:[25,30],foes:6,one:1},
-  wolf:{n:'벼락 맞은 언덕',m:'high',g:'hi3',hid:1,x:944,y:929,r:223,s:'wolf',lv:[25,30],foes:6,one:1}
+  // Lv.1 자리(cp): 사냥터와 떨어져 있고, 적이 약하고 적어서 경험치·골드는 사냥터보다 훨씬 적다. Lv.1은 여기서만 나온다
+  cp1:{n:'볕 드는 풀밭',m:'high',x:1430,y:3110,r:165,lv:[6,8],foes:3,one:1,cp:1,ps:['mole','otter']},
+  cp2:{n:'억새 둔덕',m:'high',x:800,y:2230,r:165,lv:[10,13],foes:3,one:1,cp:1,ps:['cock','deer']},
+  cp3:{n:'바람 잔 능선',m:'high',x:1560,y:1040,r:165,lv:[16,20],foes:3,one:1,cp:1,ps:['bear'],rs:['wolf',.1]}
 };
+// 포획 화면에서 고르는 엠버린: 저마다 제 Lv.1 자리(g)로 간다
+for(const g of['cp1','cp2','cp3']){const Z=SPOT[g];for(const s of[...Z.ps,...Z.rs?[Z.rs[0]]:[]])SPOT[s]={n:Z.n,m:Z.m,g,hid:1,x:Z.x,y:Z.y,r:Z.r,s,lv:Z.lv,foes:Z.foes,one:1}}
 // 얻는 방법: zone(1레벨 출현지) / start(시작 엠버린) / quest(퀘스트, at이 있으면 바로 가기)
 //   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
 const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}],spike:[{t:'zone',k:'turtle'}],tail:[{t:'zone',k:'snake'}],golem:[{t:'zone',k:'turtle'}],coal:[{t:'zone',k:'snake'}],dew:[{t:'zone',k:'turtle'}],pine:[{t:'zone',k:'snake'}]};
@@ -255,8 +254,8 @@ const spOn=()=>Object.keys(SPEC).filter(s=>s=='rat'||s==pT()||s==pS()||highOn()&
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따라 은/는, 과/와
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='high'?'hmid':y>1330&&x>650?'rat':'mid'};
 const lvT=k=>{const[a,b]=SPOT[k].lv;return a==b?a:a+'~'+b};
-function wildHigh(S,n){const Z=S.g?SPOT[S.g]:S,rs=Z.rs,a=[],hunt=G.d.auto.on&&!S.one;for(let i=0;i<n;i++)a.push(newMon(S.one&&Z.ps.includes(S.s)&&Math.random()<.7?S.s:pick(Z.ps),ri(...S.lv)));if(rs&&Math.random()<rs[1])a[a.length-1]=newMon(rs[0],ri(...S.lv));
-  const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;const q=Math.random()/(sc?2:1),s=S.one?S.s:rs&&q<RULE.lv1Rare?rs[0]:pick(Z.ps);if(!hunt&&q<(rs&&s==rs[0]?RULE.lv1Rare:RULE.lv1Rate))a[0]=newMon(s,1);return a}
+function wildHigh(S,n){const Z=S.g?SPOT[S.g]:S,rs=Z.rs,a=[];for(let i=0;i<n;i++)a.push(newMon(Z.ps.includes(S.s)&&Math.random()<.7?S.s:pick(Z.ps),ri(...S.lv)));if(rs&&Math.random()<rs[1])a[a.length-1]=newMon(rs[0],ri(...S.lv));
+  const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;const q=Math.random()/(sc?2:1),s=S.s||(rs&&q<RULE.lv1Rare?rs[0]:pick(Z.ps));if(S.one&&q<(rs&&s==rs[0]?RULE.lv1Rare:RULE.lv1Rate))a[0]=newMon(s,1);return a}
 function wildGroup(k,n){const S=SPOT[k],a=[];if(S.m=='high')return wildHigh(S,n);if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick([pT(),pS()]),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<Math.min(.95,(S.l1?S.l1[n==1?1:0]:RULE.lv1Rate)*(sc?2:1)))a[0]=newMon(S.s,1);return a}
 
 // ── 글씨체: t는 제목, b는 본문 (Google Fonts) ──
