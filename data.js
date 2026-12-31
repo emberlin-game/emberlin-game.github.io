@@ -33,7 +33,7 @@ const SPEC={
     sk:[{n:'뿔 받기',t:'hit',p:1.3,c:2,fx:'leaf'},{n:'새순 나눔',t:'heal',p:.18,c:3}]},
   bear:{n:'달구마',en:'산악구마',el:'땅',ss:[49,7,10,1],gr:[11.2075,1.6302,1.6,0.9679],note:'등에 앉은 이끼가 한 해에 한 겹씩 쌓인다. 산만큼 자라면 정말로 산이 된다.',
     sk:[{n:'묵직한 앞발',t:'hit',p:1.3,c:2,fx:'rock'},{n:'산가죽',t:'ward',p:.08,n1:3,c:3}]},
-  wolf:{n:'스파랑',en:'볼트캉',el:'번개',eg:3,ss:[33,11,3,8],gr:[10.37,2.1858,1.3217,1.6],note:'벼락 맞은 언덕에만 산다. 천둥이 치면 짖지 않고 하늘을 올려다본다.',
+  wolf:{n:'스파랑',en:'볼트캉',el:'번개',rk:1,eg:3,ss:[33,11,3,8],gr:[10.37,2.1858,1.3217,1.6],note:'벼락 맞은 언덕에만 산다. 천둥이 치면 짖지 않고 하늘을 올려다본다.',
     sk:[{n:'번개 물기',t:'hit',p:1.4,c:2,fx:'bolt'},{n:'뇌우',t:'all',p:1.1,c:5,fx:'bolt'}]}
 };
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
@@ -171,6 +171,9 @@ const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])retu
 const NM=m=>m.s!='hero'&&m.ev&&SPEC[m.s].en||SPEC[m.s].n,ro=w=>{const j=(w.charCodeAt(w.length-1)-44032)%28;return w+(j&&j!=8?'으로':'로')}; // 이름: 성체는 en. ro: 으로/로
 const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
 const tot=a=>a[0]/4+a[1]+a[2]+a[3];
+// 희귀도(rk): 없음 일반, 1 희귀, 2 퓨전·복권. 카드에는 보석, 이름에는 색으로 보인다. 급수(테두리)나 이로치(색이 다름, m.rare)와는 다른 것
+const RKN=['','희귀','특급'],rkOf=s=>SPEC[s]&&SPEC[s].rk||0,rkC=s=>rkOf(s)?' rk'+rkOf(s):'',GEM='<svg viewBox="0 0 20 22"><path class="ga" d="M10 1L18 7L10 21L2 7Z"/><path class="gb" d="M10 1L13.500 7L10 21L6.500 7Z"/><path class="gc" d="M2 7H18"/></svg>';
+const gem=s=>rkOf(s)?`<span class="gem g-rk${rkOf(s)}" role="img" aria-label="${RKN[rkOf(s)]}">${GEM.repeat(rkOf(s))}</span>`:'',rkB=s=>rkOf(s)?`<span class="rkb rb${rkOf(s)}">${GEM}${RKN[rkOf(s)]}</span>`:'',rkNm=(s,t)=>rkOf(s)?`<b class="rkn${rkC(s)}">${t}</b>`:t;
 const form=m=>m.s=='hero'?(B.on&&stance()?poseK():'hero1'):m.s+(m.ev?2:1);
 const STN=['체력','공격','방어','속도'],evoGot=m=>Array.isArray(m.evp)?m.evp.reduce((a,b)=>a+b,0):0,evoWait=m=>!!m.ev&&evoGot(m)<RULE.evoPt; // 진화했지만 아직 다 나누지 않음. 10포인트이던 때 진화한 엠버린은 모자란 만큼만 더 받는다 (m.evp: 체공방속에 준 포인트)
 const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // 최고(SS) 초기치 총합과의 차이. S 기준은 최고보다 1포인트(체력 4) 낮다
