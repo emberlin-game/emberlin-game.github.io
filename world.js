@@ -63,8 +63,8 @@ const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;co
 function shadow(g,x,y,w){g.fillStyle='#1c201655';g.beginPath();g.ellipse(x,y,w,w*.32,0,0,7);g.fill()}
 // 앞마당에서는 캐릭터를 작게 그려 땅을 넓게 쓴다
 // 화면 거리: 휠이나 두 손가락으로 바꾼다. 1이 예전 거리, 작을수록 멀리 보인다. 이 기기에만 기억한다
-const ZOOM={min:.5,max:1.5,v:.8,to:.8,set(v){ZOOM.to=clamp(v,ZOOM.min,ZOOM.max);clearTimeout(ZOOM.t);ZOOM.t=setTimeout(()=>{try{localStorage.setItem('masu2-zoom',ZOOM.to)}catch(e){}},300)}};
-try{const v=+localStorage.getItem('masu2-zoom');if(v>=ZOOM.min&&v<=ZOOM.max)ZOOM.v=ZOOM.to=v}catch(e){}
+const ZOOM={min:.69,max:1.5,v:.8,to:.8,set(v){ZOOM.to=clamp(v,ZOOM.min,ZOOM.max);clearTimeout(ZOOM.t);ZOOM.t=setTimeout(()=>{try{localStorage.setItem('masu2-zoom',ZOOM.to)}catch(e){}},300)}};
+try{const v=+localStorage.getItem('masu2-zoom');if(v>0)ZOOM.v=ZOOM.to=Math.min(ZOOM.max,Math.max(ZOOM.min,v))}catch(e){}
 const zoomStep=()=>ZOOM.v+=Math.abs(ZOOM.to-ZOOM.v)<.002?ZOOM.to-ZOOM.v:(ZOOM.to-ZOOM.v)*.28;
 const mapS=()=>G.map=='town'?1:G.map=='high'?1.08:.72; // 고원은 나무와 돌이 크게 그려져서 캐릭터도 앞마당의 1.5배
 function drawTamer(g,p,mv,t){const i=HS.img;if(!i)return;const fw=i.width/6,H=raceOf().H*mapS(),w=H*fw/i.height,ph=t*(mv?7:0),st=Math.floor(ph)%4,f=p.up?(mv?[3,4,3,5][st]:3):(mv?[0,1,0,2][st]:0),b=mv?Math.abs(Math.sin(ph*Math.PI/2))*4:Math.sin(t*2.2)*.8;shadow(g,p.x,p.y-2,26*mapS());g.save();g.translate(p.x,p.y-b);if(p.dir<0)g.scale(-1,1);if(!mv)g.scale(1,1+.008*Math.sin(t*2.2));g.drawImage(i,f*fw,0,fw,i.height,-w/2,-H,w,H);g.restore()}
