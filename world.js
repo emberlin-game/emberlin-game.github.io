@@ -62,11 +62,15 @@ const W={c:document.getElementById('world'),z:1,cam:[0,0]};W.g=W.c.getContext('2
 const GLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,214,110,.75)');r.addColorStop(.4,'rgba(255,180,60,.28)');r.addColorStop(1,'rgba(255,160,40,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c})();
 function shadow(g,x,y,w){g.fillStyle='#1c201655';g.beginPath();g.ellipse(x,y,w,w*.32,0,0,7);g.fill()}
 // 앞마당에서는 캐릭터를 작게 그려 땅을 넓게 쓴다
+// 화면 거리: 휠이나 두 손가락으로 바꾼다. 1이 예전 거리, 작을수록 멀리 보인다. 이 기기에만 기억한다
+const ZOOM={min:.5,max:1.5,v:.8,to:.8,set(v){ZOOM.to=clamp(v,ZOOM.min,ZOOM.max);clearTimeout(ZOOM.t);ZOOM.t=setTimeout(()=>{try{localStorage.setItem('masu2-zoom',ZOOM.to)}catch(e){}},300)}};
+try{const v=+localStorage.getItem('masu2-zoom');if(v>=ZOOM.min&&v<=ZOOM.max)ZOOM.v=ZOOM.to=v}catch(e){}
+const zoomStep=()=>ZOOM.v+=Math.abs(ZOOM.to-ZOOM.v)<.002?ZOOM.to-ZOOM.v:(ZOOM.to-ZOOM.v)*.28;
 const mapS=()=>G.map=='town'?1:G.map=='high'?1.08:.72; // 고원은 나무와 돌이 크게 그려져서 캐릭터도 앞마당의 1.5배
 function drawTamer(g,p,mv,t){const i=HS.img;if(!i)return;const fw=i.width/6,H=raceOf().H*mapS(),w=H*fw/i.height,ph=t*(mv?7:0),st=Math.floor(ph)%4,f=p.up?(mv?[3,4,3,5][st]:3):(mv?[0,1,0,2][st]:0),b=mv?Math.abs(Math.sin(ph*Math.PI/2))*4:Math.sin(t*2.2)*.8;shadow(g,p.x,p.y-2,26*mapS());g.save();g.translate(p.x,p.y-b);if(p.dir<0)g.scale(-1,1);if(!mv)g.scale(1,1+.008*Math.sin(t*2.2));g.drawImage(i,f*fw,0,fw,i.height,-w/2,-H,w,H);g.restore()}
 const OPENI=new Image; // 덩굴이 걷힌 길
 function drawWorld(G,t){const c=W.c,d=Math.min(devicePixelRatio||1,2),vw=innerWidth,vh=innerHeight;if(c.width!=Math.round(vw*d)||c.height!=Math.round(vh*d)){c.width=Math.round(vw*d);c.height=Math.round(vh*d)}
-  const g=W.g,m=MAPS[G.map],p=G.p,z=W.z=Math.max((vw>700?.92:.8)*(G.map=='town'?1:1.12),vw/mW(m),vh/mH(m)),cx=clamp(p.x-vw/2/z,0,mW(m)-vw/z),cy=clamp(p.y-50-vh/2/z,0,mH(m)-vh/z);W.cam=[cx,cy];
+  const g=W.g,m=MAPS[G.map],p=G.p,z=W.z=Math.max((vw>700?.92:.8)*(G.map=='town'?1:1.12)*zoomStep(),vw/mW(m),vh/mH(m)),cx=clamp(p.x-vw/2/z,0,mW(m)-vw/z),cy=clamp(p.y-50-vh/2/z,0,mH(m)-vh/z);W.cam=[cx,cy];
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#2c4222';g.fillRect(0,0,c.width,c.height);g.setTransform(d*z,0,0,d*z,-cx*d*z,-cy*d*z);if(m.img.width)g.drawImage(m.img,0,0,mW(m),mH(m));if(m.k=='field'&&highOn()&&MAPS.high.open){const o=OPENI;if(!o.src)o.src=MAPS.high.open[0];if(o.width)g.drawImage(o,...MAPS.high.open[1])}
   const glow=()=>{g.globalCompositeOperation='lighter';m.glow.forEach(([x,y,r],i)=>{const k=r*(1.7+.35*Math.sin(t*1.7+i*2.1));g.globalAlpha=.55+.25*Math.sin(t*2.3+i);g.drawImage(GLOW,x-k,y-k,k*2,k*2)});g.globalAlpha=1;g.globalCompositeOperation='source-over'};glow();
   if(m.k!='town')for(const k in SPOT){const s=SPOT[k];if(!s.x||s.hid||smap(k)!=m.k)continue;g.setLineDash([16,13]);g.lineDashOffset=-t*8;g.lineWidth=4;g.strokeStyle=k=='snake'||s.cp?'#ffd84acc':k=='turtle'?'#d9f0a0cc':'#fff4d055';g.beginPath();g.ellipse(s.x,s.y,s.r,s.r*.82,0,0,7);g.stroke();g.setLineDash([])}
