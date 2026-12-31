@@ -88,9 +88,11 @@ const RULE={
   eg:2, egMax:10,                                 // 엠버 게이지: 턴마다 쌓이는 양(흔함 2, 귀함·보스 3, 퓨전 4 예정 — SPEC의 eg로 따로 정함)과 한계. 기술의 c가 소모량 (1~3 초급 기술, 4 이상 중급 기술. 초급 엠버린은 1~3만 쓴다)
   initP:[.2375,.545,.20,.015,.002,.0005],           // 1레벨 초기 급수 확률 D C B A S SS
   growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
-    D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
-    A:[.07,.18,.37,.25,.08,.05], S:[0,.05,.23,.35,.22,.15], 'S+':[0,0,.10,.30,.30,.30]},
-  hpP:[.10,.25,.35,.20,.08,.02], hpR:[0,.10,.30,.33,.19,.08], // 체력 성장 급수 확률 D C B A S S+ (초기 급수와 상관없음) / 이로치
+    D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3955,.35,.07,.01,.0045],
+    A:[.05,.14,.30,.22,.09,.20], S:[0,.02,.13,.25,.20,.40], 'S+':[0,0,.04,.14,.22,.60]},
+  // S+/S+가 Lv.1 800마리에 하나 나오게 맞춘 값: 공방속 S+ 약 200마리에 하나 x 그 가운데 체력도 S+ 25%(hpT). 공방속이 S+인 녀석은 체력도 잘 타고난다
+  hpT:[.04,.12,.22,.20,.17,.25], hpTR:[0,.05,.15,.22,.23,.35], // 공방속이 S+일 때 체력 급수 / 이로치
+  hpP:[.08,.24,.35,.20,.08,.05], hpR:[0,.10,.30,.33,.19,.08], // 체력 성장 급수 확률 D C B A S S+ (초기 급수와 상관없음) / 이로치
   // 성장 급수 구간: 최고 총성장률(SPEC gr 합, 보통 7.0)에서 몇 백분의 일 모자란가. SS 0~19(7.00~6.81), S ~30(6.80~6.70), A ~40(6.60), B ~55(6.45), C ~75(6.25), D ~100(6.00)
   band:[100,75,55,40,30,19], ssHi:.2, /* SS 가운데 S 대비 +11~+20이 나올 확률. 나머지는 +1~+10 */ sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
@@ -101,7 +103,7 @@ const RULE={
   rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
   rareG:{                                         // 희귀 색 Lv.1: 초기 급수별 성장 급수 확률. 어느 초기 급수든 일반보다 좋아야 한다
     D:[0,.15,.50,.27,.06,.02], C:[0,.15,.50,.27,.06,.02], B:[0,.15,.50,.27,.06,.02],
-    A:[0,.13,.42,.29,.10,.06], S:[0,.02,.20,.35,.25,.18], 'S+':[0,0,.05,.27,.33,.35]},
+    A:[.02,.09,.27,.27,.10,.25], S:[0,.01,.10,.22,.20,.47], 'S+':[0,0,.02,.11,.20,.67]},
   rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foeW:[15,20,22,20,14,9], // 사냥터에서 1~6마리가 나올 확률(%). 떼로 나오는 건 가끔
@@ -200,10 +202,10 @@ const bands=s=>{if(GB[s])return GB[s];const g=SPEC[s].gr,T=tot(g),A=r2(ab3(g)),H
 const gradeIn=(d,B)=>{for(let q=5;q>0;q--)if(d<=B[q]+1e-9)return q;return 0},gradeA=(s,a)=>gradeIn(r2(bands(s).A-r2(ab3(a))),bands(s).a),gradeH=(s,a)=>gradeIn(r2(bands(s).H-r2(a[0])),bands(s).h);
 const rollIn=(q,B)=>{const c=B.map(b=>Math.round(b*100)),h=c[5]>>1;return(q==5?Math.random()<RULE.ssHi?ri(0,h-1):ri(h,c[5]):ri(c[q+1]+1,c[q]))/100}; // 0.01 단위로 뽑아서 확정된 뒤 급수가 흔들리지 않는다
 function floorA(a){const F=RULE.gMin,b=a.map((v,i)=>!i||v>F[i]+.01?v:F[i]+.01+Math.random()*.04),d=ab3(b)-ab3(a);if(d<1e-9)return a;const R=b.map((v,i)=>i&&b[i]==a[i]?v-F[i]-.01:0),S=ab3(R);return S>d?b.map((v,i)=>v-R[i]*d/S):a}
-function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG[GR[g]]:RULE.growP[GR[g]]),T=tot(S.gr),
+function newMon(s,lv,ig,gg,r0){const S=SPEC[s],rr=r0??Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG[GR[g]]:RULE.growP[GR[g]]),T=tot(S.gr),
     t=lv>1?T-RULE.wildGap+rnd(.15,-.15):T-(q==5?(Math.random()<RULE.ssHi?ri(0,9):ri(10,RULE.band[5])):ri(RULE.band[q+1]+1,RULE.band[q]))/100+(q==5?.002:0),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
   const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}m.g=floorG(m.g);
-  if(lv==1){const B=bands(s),h=roll(rr?RULE.hpR:RULE.hpP),A=B.A-rollIn(q,B.a),j=ab3(m.g);m.g=floorA([B.H-rollIn(h,B.h),m.g[1]*A/j,m.g[2]*A/j,m.g[3]*A/j])}
+  if(lv==1){const B=bands(s),h=roll(q==5?rr?RULE.hpTR:RULE.hpT:rr?RULE.hpR:RULE.hpP),A=B.A-rollIn(q,B.a),j=ab3(m.g);m.g=floorA([B.H-rollIn(h,B.h),m.g[1]*A/j,m.g[2]*A/j,m.g[3]*A/j])}
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포인트로 더한 값
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>stat(m,i)-evAdd(m,i); // stat0: 추가분을 뺀 타고난 능력치. SS와 비교할 때 쓴다
