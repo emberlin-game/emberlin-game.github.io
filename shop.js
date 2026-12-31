@@ -15,10 +15,10 @@ function shopTab(){const D=G.d,t=F.sh=F.sh||'card',tab=(k,n)=>`<button data-a="s
   sheet('상점',`<div class="shh"><b>골드 ${D.gold}</b><div class="seg">${tab('card','카드')}${tab('gear','장비')}${tab('scent','약')}${tab('up','넓히기')}</div></div>${h}`,'roomy')}
 // 진화억제제: 아직 진화하지 않은 엠버린에게 먹인다. 언제든 그만두고 진화할 수 있고, 진화 포인트는 그때 받는다
 const nsM=m=>m.ns&&m.lv>=RULE.evoLv?'<span class="ns" aria-label="진화억제제">어린</span>':'';
-function nsBox(m){if(m.ev)return'';const n=G.d.evst||0;if(m.ns)return`<div class="sum"><span><b>진화억제제를 먹었어요</b><br><span class="mut">어린 모습 그대로 자라요. 진화하면 ${RULE.evoPt}포인트를 받아요.</span></span><button data-a="evoff" data-v="${m.id}">${m.lv>=RULE.evoLv?'지금 진화하기':'약효 없애기'}</button></div>`;
+function nsBox(m){if(m.ev||SPEC[m.s].noev)return'';const n=G.d.evst||0;if(m.ns)return`<div class="sum"><span><b>진화억제제를 먹었어요</b><br><span class="mut">어린 모습 그대로 자라요. 진화하면 ${RULE.evoPt}포인트를 받아요.</span></span><button data-a="evoff" data-v="${m.id}">${m.lv>=RULE.evoLv?'지금 진화하기':'약효 없애기'}</button></div>`;
   return n&&!isWild(m)?`<div class="sum"><span><b>진화억제제 ${n}개</b><br><span class="mut">먹이면 진화하지 않고 어린 모습으로 자라요</span></span><button data-a="evon" data-v="${m.id}">먹이기</button></div>`:''}
 const SHOP_A={evbuy(){if(G.d.gold<PRICE.evst)return;G.d.gold-=PRICE.evst;G.d.evst=(G.d.evst||0)+1;sfx('seal');redraw(shopTab)},
-  evon(id,e){const m=G.mon(id);if(!m||m.ev||m.ns||!(G.d.evst>0))return;if(!e.dataset.ok){e.dataset.ok=1;e.textContent='정말 먹일까요?';return}G.d.evst--;m.ns=1;sfx('heal');toast(`${iga(NM(m))} 진화억제제를 먹었어요`);redraw(()=>detail(m))},
+  evon(id,e){const m=G.mon(id);if(!m||m.ev||m.ns||SPEC[m.s].noev||!(G.d.evst>0))return;if(!e.dataset.ok){e.dataset.ok=1;e.textContent='정말 먹일까요?';return}G.d.evst--;m.ns=1;sfx('heal');toast(`${iga(NM(m))} 진화억제제를 먹었어요`);redraw(()=>detail(m))},
   async evoff(id,e){const m=G.mon(id);if(!m||!m.ns)return;if(!e.dataset.ok){e.dataset.ok=1;e.textContent=m.lv>=RULE.evoLv?'정말 진화할까요?':'정말 없앨까요?';return}delete m.ns;if(m.lv<RULE.evoLv){toast('약효가 사라졌어요');return redraw(()=>detail(m))}sheet();G.busy=1;await evolve(m);G.busy=0;G.save();hud()},
   shop(v){F.sh=v;shopTab()},buy(v){const[k,n]=v.split(':').map(Number),c=n*CARD[k].c;if(G.d.gold<c)return;G.d.gold-=c;G.d[CARD[k].f]=cardN(k)+n;sfx('seal');redraw(shopTab)},
   scent(i){const[n,c]=PRICE.scent[i];if(G.d.gold<c)return;G.d.gold-=c;G.d.scent=(G.d.scent||0)+n;sfx('heal');redraw(shopTab)},

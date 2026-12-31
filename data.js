@@ -73,11 +73,22 @@ const SPEC={
   rhino:{n:'바위코',en:'암벽뿔',el:'땅',ss:[49,7,10,1],gr:[12.233,1.682,1.9,0.5097],note:'길을 막는 것이 아니라 길이 비켜 가지 않은 것이다. 산이 걷는다는 소문의 절반은 이 녀석이다.',
     sk:[{n:'바위 들이받기',t:'hit',p:1.2,c:2,fx:'rock'},{n:'바위 가죽',t:'ward',p:.08,n1:3,c:3}]},
   saber:{n:'염호',en:'작열아',el:'불',rk:1,eg:3,ss:[37,11,4,6],gr:[10.5926,2.25,1.2731,1.5787],note:'분노가 깊어지면 불꽃이 붉은빛을 잃고 푸르게 식는다. 가장 뜨거운 순간이다.',
-    sk:[{n:'불이빨',t:'hit',p:1.4,c:2,fx:'fire'},{n:'목숨 건 물기',t:'over',p:2.2,q:.5,n1:2,c:5,fx:'fire'}]}
+    sk:[{n:'불이빨',t:'hit',p:1.4,c:2,fx:'fire'},{n:'목숨 건 물기',t:'over',p:2.2,q:.5,n1:2,c:5,fx:'fire'}]},
+  // 중급정령: 정령왕의 시험을 마치면 한 명이 따라온다. 진화가 없고(noev), Lv.40에 원기를 흡수해 포인트를 받는다
+  saeum:{n:'새움',el:'숲',rk:1,eg:3,noev:1,ss:[45,7,8,4],gr:[11.6018,1.5265,1.85,1.323],note:'도토리 모자 밑에서 새싹이 자란다. 기분이 좋으면 잎이 한 장 더 돋는다.',
+    sk:[{n:'새싹 주먹',t:'hit',p:1.4,c:2,fx:'leaf'},{n:'푸른 숨결',t:'healA',p:.15,c:5}]},
+  dodam:{n:'도담',el:'땅',rk:1,eg:3,noev:1,ss:[49,7,10,1],gr:[12.0248,1.7324,2.2,0.6114],note:'등에 진 돌을 한 번도 내려놓은 적이 없다. 무겁냐고 물으면 고개만 젓는다.',
+    sk:[{n:'돌주먹',t:'hit',p:1.4,c:2,fx:'rock'},{n:'돌담 두르기',t:'wardA',p:.09,n1:2,c:5}]},
+  chalna:{n:'찰나',el:'번개',rk:1,eg:3,noev:1,ss:[37,9,5,7],gr:[9.767,2.0348,1.3735,1.6],note:'가만히 서 있는 것을 제일 어려워한다. 기다리는 동안에도 발은 이미 뛰고 있다.',
+    sk:[{n:'번쩍 차기',t:'hit',p:1.4,c:2,fx:'bolt'},{n:'네 갈래 벼락',t:'storm',p:.7,n1:4,c:5}]},
+  modak:{n:'모닥',el:'불',rk:1,eg:3,noev:1,ss:[37,11,5,5],gr:[10.1887,2.2,1.4264,1.4264],note:'손이 뜨거워 늘 두꺼운 장갑을 낀다. 그래도 손은 꼭 먼저 내민다.',
+    sk:[{n:'뜨거운 손',t:'hit',p:1.4,c:2,fx:'fire'},{n:'모닥불 터뜨리기',t:'splash',p:1.7,p2:.6,c:5,fx:'fire'}]},
+  yeoul:{n:'여울',el:'물',rk:1,eg:3,noev:1,ss:[41,8,6,6],gr:[10.2,1.7854,1.6323,1.6323],note:'소라 껍데기에 남의 울음소리를 담아 둔다. 누구 것인지는 말해 주지 않는다.',
+    sk:[{n:'물살 밀기',t:'hit',p:1.4,c:2,fx:'water'},{n:'가라앉히기',t:'dull',q:.25,n1:2,c:5}]}
 };
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
 const pc=v=>Math.round(v*100)+'%';
-const skD=(s,long)=>({hunt:long?`공격력의 ${s.p}배 피해, 체력이 절반 아래인 적에게는 ${s.p2}배`:`${s.p}배 · 약한 적 ${s.p2}배`,rend:long?`${s.p}배 피해 · ${s.n1}턴 방어 -${pc(s.q)}`:`${s.p}배 · 방어 -${pc(s.q)}`,heat:long?`${s.n1}턴 동안 공격 +${pc(s.p)}, 대신 방어 -${pc(s.q)}`:`공격 +${pc(s.p)} 방어 -${pc(s.q)}`,over:long?`공격력의 ${s.p}배 피해, 대신 ${s.n1}턴 동안 내 방어 -${pc(s.q)}`:`${s.p}배 · 내 방어 -${pc(s.q)}`,cover:long?`${s.n1}턴 동안 한 명을 노린 공격을 모두 대신 맞고, 받는 피해 -${pc(s.q)}`:`${s.n1}턴 모두 대신 맞기`,
+const skD=(s,long)=>({healA:long?`우리 편 모두 체력 ${pc(s.p)} 회복`:`모두 회복 ${pc(s.p)}`,wardA:long?`우리 편 모두 ${s.n1}턴 보호막 (내 체력의 ${pc(s.p)})`:`모두 ${s.n1}턴 보호막`,storm:long?`아무 적에게나 ${s.p}배로 ${s.n1}번`:`${s.p}배 × ${s.n1}번`,splash:long?`고른 적에게 ${s.p}배, 나머지 적에게 ${s.p2}배`:`${s.p}배 · 나머지 ${s.p2}배`,dull:long?`${s.n1}턴 동안 적 모두 공격 -${pc(s.q)}`:`적 공격 -${pc(s.q)}`,hunt:long?`공격력의 ${s.p}배 피해, 체력이 절반 아래인 적에게는 ${s.p2}배`:`${s.p}배 · 약한 적 ${s.p2}배`,rend:long?`${s.p}배 피해 · ${s.n1}턴 방어 -${pc(s.q)}`:`${s.p}배 · 방어 -${pc(s.q)}`,heat:long?`${s.n1}턴 동안 공격 +${pc(s.p)}, 대신 방어 -${pc(s.q)}`:`공격 +${pc(s.p)} 방어 -${pc(s.q)}`,over:long?`공격력의 ${s.p}배 피해, 대신 ${s.n1}턴 동안 내 방어 -${pc(s.q)}`:`${s.p}배 · 내 방어 -${pc(s.q)}`,cover:long?`${s.n1}턴 동안 한 명을 노린 공격을 모두 대신 맞고, 받는 피해 -${pc(s.q)}`:`${s.n1}턴 모두 대신 맞기`,
   multi:long?`한 적에게 ${s.p}배 피해를 ${s.n1}번`:`${s.p}배 ${s.n1}번`,hit:long?`공격력의 ${s.p}배 피해`:`${s.p}배 공격`,all:long?`적 모두에게 ${s.p}배 피해`:`모두 ${s.p}배`,
   gnaw:long?`${s.p}배 피해 · ${RULE.lowN}턴 방어 -${pc(RULE.lowD)}`:`${s.p}배 · 방어 -${pc(RULE.lowD)}`,poison:long?`${s.p}배 피해 · ${RULE.psnN}턴 독 (턴마다 체력 ${pc(RULE.psnD)}, 우두머리는 공격력의 ${RULE.psnB}배)`:`${s.p}배 · ${RULE.psnN}턴 독`,
   volley:long?`${s.p}배 화살을 2~3번. 처음은 고른 적, 다음부터는 아무 적에게나 (같은 적은 피해 ${pc(s.dr?.[1])} → ${pc(s.dr?.[2])})`:`${s.p}배 2~3번`,
@@ -220,6 +231,27 @@ Object.assign(SZ,{hedge1:.72,hedge2:.98,toad1:.9,toad2:.94,lynx1:1.04,lynx2:1.28
 // 동물 엠버린의 크기: 실제 동물의 순서를 따르되 차이는 줄인다. 눈에 보이는 넓이(덩치)로 맞춘 값 — 코뿔소 115, 곰·악어·검치호 100, 사슴·늑대 90, 살쾡이·오소리·수달·거북이·뱀 80, 담비·닭·고슴도치·두꺼비·두더지 70, 쥐 60. 어린 모습은 성체의 7할쯤
 Object.assign(SZ,{rhino2:1.52,rhino1:1.15,bear2:1.09,bear1:0.84,croc2:1.52,croc1:1.32,saber2:1.4,saber1:1.05,deer2:1.1,deer1:0.78,wolf2:1.11,wolf1:1.02,lynx2:1.31,lynx1:0.98,spike2:1.17,spike1:0.88,otter2:1.02,otter1:1.1,turtle2:0.98,turtle1:0.75,snake2:0.96,snake1:0.74,tail2:1.16,tail1:0.91,cock2:0.79,cock1:0.52,hedge2:0.81,hedge1:0.6,toad2:0.78,toad1:0.84,mole2:0.8,mole1:0.64,rat2:0.82,rat1:0.58});
 const WW={rhino2:195,rhino1:122,bear2:138,bear1:89,croc2:195,croc1:140,saber2:177,saber1:111,deer2:139,deer1:82,wolf2:140,wolf1:108,lynx2:165,lynx1:104,spike2:148,spike1:94,otter2:129,otter1:116,turtle2:124,turtle1:80,snake2:121,snake1:79,tail2:146,tail1:96,cock2:100,cock1:56,hedge2:102,hedge1:64,toad2:99,toad1:89,mole2:101,mole1:68,rat2:104,rat1:61}; // 필드에서 따라다닐 때의 너비
+// 정령왕: 형태가 없어서 좋아하는 모습을 빌려 입는다. 힘의 삼 할만 쓰고, 체력이 3할 남으면 싸움을 멈추고 인정한다 (king). 봉인할 수 없다
+const KSP={
+  aram:{n:'아람',king:'숲의 왕',el:'숲',st:[700,68,50,30],rg:1.1,sk:[{n:'낙엽 베기',t:'hit',p:1.35,c:3,fx:'leaf'},{n:'숨 고르기',t:'heal',p:.08,c:5,lim:2}],rage:'“삼 할로는 잎 하나 떨구기도 벅차구나. 허허.”'},
+  neoruk:{n:'너럭',king:'땅의 왕',el:'땅',st:[800,75,62,20],rg:1.1,sk:[{n:'산 내려놓기',t:'all',p:.62,c:5,fx:'rock'},{n:'바위 등',t:'thorn',p:.2,n1:2,c:4}],rage:'“…아직, 손가락 하나다.”'},
+  ure:{n:'우레',king:'번개의 왕',el:'번개',st:[620,71,44,69],rg:1.1,sk:[{n:'벼락 발톱',t:'hit',p:1.3,c:3,fx:'bolt'},{n:'마른하늘',t:'storm',p:.6,n1:3,c:6}],rage:'“진짜 나였으면 넌 벌써 세 번 졌어!”'},
+  ingeol:{n:'잉걸',king:'불의 왕',el:'불',st:[700,76,48,40],rg:1.35,sk:[{n:'재의 창',t:'hit',p:1.35,c:3,fx:'fire'},{n:'타오르는 땅',t:'all',p:.6,c:6,fx:'fire'}],rage:'“이것이 삼 할이다. 나머지는 보지 않는 편이 좋다.”'},
+  yunseul:{n:'윤슬',king:'물의 왕',el:'물',st:[740,72,52,46],rg:1.1,sk:[{n:'거울 물결',t:'all',p:.6,c:5,fx:'water'},{n:'물안개',t:'veil',n1:2,c:4}],rage:'“얕은 물이라 여기지 마라. 바닥은 아직 보여 주지 않았다.”'}};
+for(const k in KSP)Object.defineProperty(SPEC,k,{value:{boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],cap:'정령왕은 카드에 담을 수 없다!',...KSP[k]}});
+Object.assign(J,{
+  saeum1:[[.5,.12,.26,-.8,.008,-.012],[.4,.02,.14,-1.2,.02,-.01],[.03,.55,.12,2,-.024,.02],[.9,.55,.12,.6,.01,-.012],[.1,.8,.18,1.4,-.012,0],[.55,.6,.18,.2,0,-.006]],
+  dodam1:[[.62,.2,.24,-.8,.006,-.01],[.15,.55,.22,.8,-.004,-.01],[.2,.52,.1,2,-.014,.01],[.85,.6,.18,-.6,.006,-.008],[.5,.85,.14,.4,0,0],[.7,.62,.18,.2,0,-.006]],
+  chalna1:[[.55,.14,.26,-.8,.01,-.012],[.1,.45,.18,2,-.022,.03],[.1,.68,.14,2.4,-.024,.024],[.9,.55,.12,.4,.012,-.01],[.3,.66,.12,1,-.01,-.008],[.65,.55,.16,.2,0,-.006]],
+  modak1:[[.6,.3,.24,-.8,.006,-.01],[.15,.2,.24,1.8,-.022,-.024],[.12,.65,.16,2.2,-.02,.014],[.92,.7,.12,-.4,.008,-.008],[.35,.06,.18,1.4,-.012,-.022],[.6,.6,.2,.2,0,-.006]],
+  yeoul1:[[.5,.2,.28,-.8,.006,-.01],[.28,.03,.14,-1.4,-.02,-.008],[.8,.5,.18,.4,.004,-.01],[.15,.75,.18,1.4,-.01,0],[.85,.8,.16,-1.4,.01,0],[.5,.58,.18,.2,0,-.006]],
+  aram1:[[.35,.55,.28,0,0,-.008],[.78,.36,.16,-.8,.006,-.01],[.4,.14,.26,-1.2,-.006,-.008],[.85,.12,.2,-1,.008,-.006],[.1,.58,.12,1.8,-.008,.006],[.72,.6,.16,.3,.005,.004]],
+  neoruk1:[[.5,.5,.3,0,0,-.006],[.68,.32,.16,-.8,.004,-.008],[.15,.62,.2,1.1,-.006,.006],[.9,.62,.18,-1.1,.006,.006],[.48,.12,.22,-.4,0,-.006],[.1,.42,.14,2,-.01,-.004]],
+  ure1:[[.6,.6,.2,0,0,-.008],[.68,.34,.14,-.8,.006,-.01],[.2,.22,.28,.8,-.006,-.03],[.92,.18,.2,-.8,.006,-.03],[.14,.85,.2,1.4,-.012,.012],[.55,.42,.16,2,-.006,-.006]],
+  ingeol1:[[.5,.4,.2,0,0,-.006],[.5,.16,.14,-.8,.004,-.008],[.22,.3,.2,1.6,-.014,-.02],[.8,.32,.22,2.2,.014,-.024],[.45,.86,.28,1,.008,-.008],[.9,.7,.16,-1.2,.014,.004]],
+  yunseul1:[[.52,.3,.2,0,0,-.006],[.54,.1,.14,-.8,.005,-.007],[.34,.42,.2,1.6,-.014,0],[.5,.7,.2,.6,.006,0],[.14,.82,.22,2,-.012,-.018],[.86,.82,.22,-2,.012,-.018]]});
+Object.assign(SZ,{saeum1:.48,dodam1:.6,chalna1:.68,modak1:.48,yeoul1:.41,aram1:2,neoruk1:2.1,ure1:2.15,ingeol1:1.5,yunseul1:1.8});
+Object.assign(WW,{saeum1:47,dodam1:58,chalna1:66,modak1:47,yeoul1:40});
 const LIGHT=['빛','악'];
 // 속성 배율: 무속성은 다섯 속성에 90%, 빛·악에 110%. 다섯 속성은 빛·악에 90%, 무속성에 110%. 빛↔악은 서로 125%. 다섯 속성은 불>숲>땅>번개>물>불 순서로 이긴다(125%/75%)
 const CYC=['불','숲','땅','번개','물'];
@@ -265,7 +297,7 @@ const tot=a=>a[0]/4+a[1]+a[2]+a[3];
 const t3=a=>+[1,2,3].reduce((s,i)=>s+ +(+a[i]).toFixed(2),0).toFixed(2);
 const RKN=['','희귀','특급'],rkOf=s=>SPEC[s]&&SPEC[s].rk||0,rkC=s=>rkOf(s)?' rk'+rkOf(s):'',GEM='<svg viewBox="0 0 20 22"><path class="ga" d="M10 1L18 7L10 21L2 7Z"/><path class="gb" d="M10 1L13.500 7L10 21L6.500 7Z"/><path class="gc" d="M2 7H18"/></svg>';
 const gem=s=>rkOf(s)?`<span class="gem g-rk${rkOf(s)}" role="img" aria-label="${RKN[rkOf(s)]}">${GEM.repeat(rkOf(s))}</span>`:'',rkB=s=>rkOf(s)?`<span class="rkb rb${rkOf(s)}">${GEM}${RKN[rkOf(s)]}</span>`:'',rkNm=(s,t)=>rkOf(s)?`<b class="rkn${rkC(s)}">${t}</b>`:t;
-const form=m=>m.s=='hero'?(B.on&&stance()?poseK():'hero1'):m.s+(m.ev?2:1);
+const form=m=>m.s=='hero'?(B.on&&stance()?poseK():'hero1'):m.s+(big(m)?2:1),big=m=>!!m.ev&&!SPEC[m.s].noev; // big: 모습이 바뀐 성체인가 (정령은 모습이 바뀌지 않는다)
 const STN=['체력','공격','방어','속도'],evoGot=m=>Array.isArray(m.evp)?m.evp.reduce((a,b)=>a+b,0):0,evoWait=m=>!!m.ev&&evoGot(m)<RULE.evoPt; // 진화했지만 아직 다 나누지 않음. 10포인트이던 때 진화한 엠버린은 모자란 만큼만 더 받는다 (m.evp: 체공방속에 준 포인트)
 const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // 최고(SS) 초기치 총합과의 차이. S 기준은 최고보다 1포인트(체력 4) 낮다
 function initG(m){const d=lack(m);return d<.4?5:d<1.2?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
@@ -386,24 +418,29 @@ for(const g of['cp1','cp2','cp3','ec1','ec2','ec3','dc1','dc2','dc3','bc1','bc2'
 const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}],spike:[{t:'zone',k:'turtle'}],tail:[{t:'zone',k:'snake'}],golem:[{t:'zone',k:'turtle'}],coal:[{t:'zone',k:'snake'}],dew:[{t:'zone',k:'turtle'}],pine:[{t:'zone',k:'snake'}]};
 // 둘째 지역 엠버린은 종족마다 다르다. RC = 지금 캐릭터의 종족
 let RC='h';const HIPS={h:['mole','otter','cock','deer','bear','wolf'],e:['spore','bee','slime','lamp','drum','mist'],d:['root','mill','bell','frost','cog','quartz'],b:['hedge','toad','lynx','croc','rhino','saber']},hip=()=>HIPS[RC]||[],HPX={h:'h',e:'e',d:'d',b:'b'},hi0=()=>(HPX[RC]||'h')+'i1',hmid=()=>(HPX[RC]||'h')+'mid';for(const s of Object.values(HIPS).flat())GET[s]=[{t:'zone',k:s}];
+const SPR=['saeum','dodam','chalna','modak','yeoul'];for(const s of SPR)GET[s]=[{t:'gift'}];
 // 종족마다 앞마당 엠버린이 다르다. [버티는 쪽(왼쪽 자리), 때리는 쪽(오른쪽 자리)].
 const PETS={h:['turtle','snake'],b:['spike','tail'],d:['golem','coal'],e:['dew','pine']},ZNAME={h:['이끼 연못','그을린 땅'],b:['파헤친 돌밭','불씨 땅'],d:['자석 구덩이','용암 틈'],e:['이슬 연못','솔잎 마당']};
 const pT=()=>SPOT.turtle.s,pS=()=>SPOT.snake.s,spOf=k=>k=='turtle'?pT():k=='snake'?pS():k,snT=s=>({turtle:'거북',snake:'독사'})[s]||SPEC[s].n;
 // 마을 앞 첫 사냥 지역의 이름
 const FNAME={h:'산들바람 들판',d:'잿불 협곡',e:'속삭임 숲',b:'달그늘 골짜기'},fName=()=>SPOT.mid.n;
-function setRace(r){RC=r||'h';SPOT.mid.n=FNAME[r]||FNAME.h;const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n={d:'푸른 버섯밭',e:'은빛 풀숲'}[r]||'높은 풀숲'}
+function setRace(r){RL=RC=r||'h';SPOT.mid.n=FNAME[r]||FNAME.h;const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n={d:'푸른 버섯밭',e:'은빛 풀숲'}[r]||'높은 풀숲'}
 const homeOf=s=>['h','e','d','b'].find(r=>PETS[r].includes(s)||(HIPS[r]||[]).includes(s))||RC; // 어느 종족 땅에 사는지. 시작 엠버린은 내 종족 묶음에
-const bookR4=()=>[RC,...['h','e','d','b'].filter(r=>r!=RC)].map(r=>({r,L:[...r==RC?['rat']:[],...PETS[r],...HIPS[r]||[]]})); // 카드북: 네 종족을 모두, 내 종족부터
+const bookR4=()=>[RC,...['h','e','d','b'].filter(r=>r!=RC)].map(r=>({r,L:[...r==RC?['rat']:[],...PETS[r],...HIPS[r]||[]]})).concat({r:'s',L:SPR}); // 카드북: 네 종족을 모두, 내 종족부터
+// ── 땅: RL = 지금 서 있는 땅의 종족. 내 종족의 앞마당 자리는 원래 이름(turtle…), 다른 종족의 앞마당 자리는 e_turtle처럼 앞에 종족을 붙인다 ──
+let RL='h';for(const r of['h','e','d','b']){const P=PETS[r],Z=ZNAME[r],c=(k,o)=>SPOT[r+'_'+k]={...SPOT[k],rc:r,fk:1,...o};c('turtle',{s:P[0],n:Z[0]});c('snake',{s:P[1],n:Z[1]});c('rat',{});c('grass',{n:{d:'푸른 버섯밭',e:'은빛 풀숲'}[r]||'높은 풀숲'});c('ash',{s:P[1]});c('mid',{n:FNAME[r]})}
+const spOpen=()=>(G.d.c3||0)>=1,landOf=k=>SPOT[k].rc||RC,mapOf=k=>SPOT[k].m||'field',fk=k=>RL==RC?k:RL+'_'+k; // fk: 지금 땅의 앞마당 자리 이름
+const zoneOf=s=>{const r=(GET[s]||[]).find(r=>r.t=='zone');if(!r)return null;const h=homeOf(s);return h!=RC&&!SPOT[r.k].rc?h+'_'+r.k:r.k}; // Lv.1이 나오는 자리
 const spOn=()=>bookR4().flatMap(x=>x.L); // 카드북에 보이는 종류
 const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따라 은/는, 과/와
-const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='high'?hmid():y>1330&&x>650?'rat':'mid'};
+const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='high'?HPX[RL]+'mid':fk(y>1330&&x>650?'rat':'mid')};
 const avLv=k=>{const[a,b]=SPOT[k].lv;return Math.round((a+b)/2)},teamAv=()=>{const L=G.party();return L.length?Math.round(L.reduce((a,m)=>a+m.lv,0)/L.length):1};
 const tooHard=k=>avLv(k)>=6&&teamAv()<SPOT[k].lv[0]; // 우리 팀 평균이 그 자리의 가장 낮은 레벨보다도 낮다
 const easyAt=()=>{const l=teamAv();return[hi0().replace('1','3'),hi0().replace('1','2'),hi0()].find(k=>SPOT[k].lv[0]+2<=l)||(l>=9?'ash':l>=5?'grass':'rat')}; // 지금 팀에 알맞은 사냥터
 const lvT=k=>{const[a,b]=SPOT[k].lv;return a==b?a:a+'~'+b};
 function wildHigh(S,n){const Z=S.g?SPOT[S.g]:S,rs=Z.rs,a=[];for(let i=0;i<n;i++)a.push(newMon(Z.ps.includes(S.s)&&Math.random()<.7?S.s:pick(Z.ps),ri(...S.lv)));if(rs&&Math.random()<rs[1])a[a.length-1]=newMon(rs[0],ri(...S.lv));
   const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;const q=Math.random()/(sc?2:1),s=S.s||(rs&&q<RULE.lv1Rare?rs[0]:pick(Z.ps));if(S.one&&q<(rs&&s==rs[0]?RULE.lv1Rare:RULE.lv1Rate))a[0]=newMon(s,1);return a}
-function wildGroup(k,n){const S=SPOT[k],a=[];if(S.m=='high')return wildHigh(S,n);if(k=='rat')n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(k=='rat'||Math.random()<.7)?S.s:pick([pT(),pS()]),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<Math.min(.95,(S.l1?S.l1[n==1?1:0]:RULE.lv1Rate)*(sc?2:1)))a[0]=newMon(S.s,1);return a}
+function wildGroup(k,n){const S=SPOT[k],a=[];if(S.m=='high')return wildHigh(S,n);const rt=S.s=='rat';if(rt)n=Math.min(n,2);for(let i=0;i<n;i++)a.push(newMon(S.s&&(rt||Math.random()<.7)?S.s:pick(S.rc?PETS[S.rc]:[pT(),pS()]),ri(...S.lv)));const sc=S.one&&G.d.scent>0;if(sc)G.d.scent--;if(S.one&&Math.random()<Math.min(.95,(S.l1?S.l1[n==1?1:0]:RULE.lv1Rate)*(sc?2:1)))a[0]=newMon(S.s,1);return a}
 
 // ── 글씨체: t는 제목, b는 본문 (Google Fonts) ──
 const FONTS={

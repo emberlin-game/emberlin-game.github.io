@@ -71,6 +71,16 @@ const RIG={
   rhino2:{n:[.66,.48],d:[.97,-.2],r:[.02,.18],paw:[.54,.88,.12],px:.18},
   saber1:{n:[.72,.45],d:[.6,-.8],r:[0,.2],xl:.46,paw:[.82,.88,.12],px:.27},
   saber2:{n:[.74,.44],d:[.6,-.8],r:[0,.2],xl:.5,paw:[.82,.88,.12],px:.27},
+  saeum1:{n:[.55,.5],d:[.1,-1],r:[0,.12],paw:[.92,.5,.14],px:.5},
+  dodam1:{n:[.65,.42],d:[.1,-1],r:[0,.12],xl:.28,paw:[.85,.66,.16],px:.55},
+  chalna1:{n:[.6,.46],d:[.15,-1],r:[0,.12],paw:[.9,.55,.13],px:.55},
+  modak1:{n:[.6,.44],d:[.1,-1],r:[0,.12],paw:[.92,.7,.14],px:.5},
+  yeoul1:{n:[.55,.41],d:[.1,-1],r:[0,.12],paw:[.85,.5,.16],px:.5},
+  aram1:{n:[.68,.5],d:[.35,-.94],r:[0,.18],xl:.16,paw:[.62,.92,.1],px:.25},
+  neoruk1:{n:[.66,.42],d:[.1,-1],r:[0,.1],xl:.52,paw:[.88,.75,.18],px:.5},
+  ure1:{n:[.64,.5],d:[.35,-.94],r:[0,.14],xl:.55,paw:[.92,.2,.18],px:.58},
+  ingeol1:{n:[.5,.26],d:[.05,-1],r:[0,.1],xl:.34,paw:[.12,.46,.2],px:.5},
+  yunseul1:{n:[.55,.18],d:[.05,-1],r:[0,.1],paw:[.68,.35,.14],px:.5},
   grim1:{n:[.7,.46],d:[.97,-.24],r:[.05,.18],paw:[.83,.88,.12],px:.17}};
 // 걷는 다리 [x, 위쪽 끝 y, 반너비, 박자]: 대각선 다리가 함께 움직인다
 const PI=Math.PI,LEG={
@@ -103,6 +113,9 @@ const PI=Math.PI,LEG={
   croc1:[[.34,.66,.08,0],[.64,.64,.1,PI],[.78,.68,.08,0],[-9,0,.1,0]],croc2:[[.4,.72,.09,0],[.62,.74,.09,PI],[-9,0,.1,0],[-9,0,.1,0]],
   rhino1:[[.16,.7,.09,0],[.32,.74,.07,PI],[.53,.68,.1,PI],[.68,.7,.08,0]],rhino2:[[.16,.72,.09,0],[.32,.75,.07,PI],[.53,.7,.1,PI],[.68,.72,.08,0]],
   saber1:[[.24,.76,.08,0],[.43,.76,.07,PI],[.66,.74,.09,PI],[.79,.75,.08,0]],saber2:[[.24,.74,.08,0],[.43,.74,.07,PI],[.66,.72,.1,PI],[.8,.74,.08,0]],
+  saeum1:[[.42,.8,.13,0],[.68,.8,.13,PI],[-9,0,.1,0],[-9,0,.1,0]],dodam1:[[.5,.82,.13,0],[.8,.82,.12,PI],[-9,0,.1,0],[-9,0,.1,0]],
+  chalna1:[[.38,.72,.13,0],[.7,.72,.13,PI],[-9,0,.1,0],[-9,0,.1,0]],modak1:[[.4,.78,.15,0],[.74,.78,.14,PI],[-9,0,.1,0],[-9,0,.1,0]],
+  yeoul1:[[.35,.83,.12,0],[.65,.83,.13,PI],[-9,0,.1,0],[-9,0,.1,0]],
   grim1:[[.16,.72,.08,0],[.36,.76,.07,PI],[.55,.72,.09,PI],[.82,.72,.08,0]]},NOLEG=[-9,0,.1,0,-9,0,.1,0,-9,0,.1,0,-9,0,.1,0];
 const PK=['x','y','b','sq','sh','h','hx','hy','pw','ph'],REST={x:0,y:0,b:0,sq:1,sh:0,h:0,hx:0,hy:0,pw:0,ph:0};
 // [시점 0~1, 자세] — .53이 상대에게 닿는 순간
@@ -176,6 +189,9 @@ MO.spore=MO.golem;MO.bee={atk:MO.gale.atk,hurt:MO.coal.hurt,die:MO.boar.die};MO.
 MO.root=MO.quartz=MO.golem;MO.mill={...MO.golem,atk:MO.anvil.atk};MO.bell={...MO.golem,atk:MO.anvil.atk};MO.frost=MO.boar;MO.cog={atk:MO.coal.atk,bolt:MO.golem.bolt,hurt:MO.coal.hurt,die:MO.golem.die};
 // 달무리 고개: 고슴도치·코뿔소는 들이받고, 두꺼비는 출렁 뛰고, 삵과 검치호는 웅크렸다 덮친다
 MO.hedge=MO.rhino=MO.boar;MO.toad={...MO.dew,slam:MO.boar.slam};MO.lynx=MO.saber=MO.wolf;MO.croc={...MO.boar,atk:MO.wolf.atk};
+// 정령의 뜰: 정령 다섯은 사뿐히, 정령왕은 저마다 빌려 입은 모습대로
+MO.saeum=MO.modak=MO.chalna=MO.coal;MO.chalna={...MO.coal,bolt:MO.golem.bolt};MO.dodam=MO.golem;MO.yeoul=MO.mist;
+MO.aram={...MO.boar};MO.neoruk={...MO.golem,slam:MO.anvil.slam};MO.ure={...MO.gale,hurt:MO.coal.hurt};MO.ingeol={...MO.anvil};MO.yunseul={...MO.mist,slam:MO.dew.cast};
 MO.tail={atk:MO.rat.atk,hurt:MO.rat.hurt,die:MO.boar.die};MO.spike=MO.grim=MO.boar;
 const MOD={atk:710,gnaw:710,bolt:710,bash:710,slam:900,hurt:420,die:950,roar:900,cast:750,dodge:420,hide:620,guard:520,cheer:600,throw:700};
 const moOf=(s,k)=>(MO[s]&&MO[s][k])||MO.all[k]||(MO[s]&&MO[s].atk)||MO.all.cast;

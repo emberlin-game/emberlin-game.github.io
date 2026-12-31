@@ -33,8 +33,8 @@ const QS=[
   t:()=>`${imgs(pT()+1,pS()+1)}<p>Lv.5 ${jo(snT(pT()),'과','와')} ${snT(pS())}${iga(snT(pS())).slice(-1)} 나와요.<br>팀 <b>Lv.6</b>이면 넉넉해요.</p>`,get how(){return`<b>사냥</b> → ${SPOT.grass.n} <b>가기</b>`}},
  {id:'auto',n:'자동 포획으로 3마리 잡기',need:3,gold:200,ring:10,keep:1,at:()=>SPOT[G.d.auto.k].one?G.d.auto.k:petAt(pT()),go:()=>{F.seal=0;sealTab()},h:()=>G.d.auto.on&&SPOT[G.d.auto.k].one?'':!SH.open?'#nSeal':inS('포획')?(F.seal?'#sbx [data-a="hunt"]':'.cg>button'):'',ok:q=>q.c>=3,
   t:()=>`<p><b>끝없이 잡아서 S+급을 키워 봐요!</b></p><table class="qt"><tr><th>가득 차면</th><td><b>낮은 카드</b>부터 버리고 계속 잡아요</td></tr><tr><th>게임을 꺼도</th><td>${RULE.offMaxH}시간까지 절반 속도로 사냥</td></tr></table>`,how:'<b>포획</b> → 엠버린 → <b>잡으러 가기</b><br>보내 두면 알아서 잡아 와요'}];
-const QL=()=>typeof chap=='function'&&typeof CHAP=='object'&&chap()?[...QS,...chap().Q,...typeof CH2=='object'&&hip().length?CH2:[]]:QS;
-const qNo=()=>{const i=Q.s.i,q=Q.cur();return q.ch==2?['2장',i-QS.length-chap().Q.length+1,CH2.length]:q.ch?[`${q.ch}장`,i-QS.length+1,chap().Q.length]:['퀘스트',i+1,QS.length]};
+const QL=()=>typeof chap=='function'&&typeof CHAP=='object'&&chap()?[...QS,...chap().Q,...typeof CH2=='object'&&hip().length?CH2:[],...typeof CH3=='object'&&hip().length?CH3:[]]:QS;
+const qNo=()=>{const i=Q.s.i,q=Q.cur();return q.ch==3?['3장',i-QS.length-chap().Q.length-CH2.length+1,CH3.length]:q.ch==2?['2장',i-QS.length-chap().Q.length+1,CH2.length]:q.ch?[`${q.ch}장`,i-QS.length+1,chap().Q.length]:['퀘스트',i+1,QS.length]};
 const Q={get s(){return G.d.q||(G.d.q=G.party().length>=RULE.team&&topLv()>=10?{i:QS.length,c:0,s:1}:{i:0,c:0,s:0})},cur(){return QL()[Q.s.i]},is(id){const q=Q.cur();return!!q&&q.id==id}};
 // 배우는 동안: 잡을 차례에는 Lv.1 한 마리만, 확실하게 봉인된다
 const qFoes=k=>{const q=Q.cur();return q&&q.sp==k&&!own(k)?[Object.assign(newMon(k,1),{rare:false})]:null};
