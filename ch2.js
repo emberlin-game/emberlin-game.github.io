@@ -31,4 +31,4 @@ async function doorScene(){if(G.busy||B.on)return;if(!Q.is('door')||heroM().lv<3
 // 로안은 부적 이야기를 하기 전까지 둘째 지역 입구에 서 있다
 const roanAt=()=>{const i=CH2.findIndex(q=>q.id=='win2'),n=QS.length+chap().Q.length;return Q.s.i<=n+i},goRoan=()=>{const[x,y]=MAPS.high.start;goTo('high',x-20,y-70,()=>{TQ=[];talkShow(['로안',pickR(['먼저 가. 난 좀 쉬었다 갈 거야.','노란 이름이 붙은 자리에 어린 녀석들이 나와.','레벨 안 보고 덤비다간 나처럼… 아니, 아무것도 아니야.'])]);TT=setTimeout(talkNext,5000)})},pickR=L=>L[Math.random()*L.length|0];
 // 퀘스트 뒤에 이어지는 짧은 대화
-async function talk2(){const k=Q.s.tk;delete Q.s.tk;G.save();if(TALK2[k])await chat(TALK2[k]());hud()}
+async function talk2(){const L=talks().splice(0);G.save();for(const k of L)if(k=='_end')await endTalk();else if(TALK2[k])await chat(TALK2[k]());hud()}
