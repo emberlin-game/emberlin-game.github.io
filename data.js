@@ -1,5 +1,5 @@
 // ── 수치와 규칙: 밸런스를 바꿀 때는 이 파일만 고치면 됩니다 ──
-const GR=['D','C','B','A','S','SS'];
+const GR=['D','C','B','A','S','S+']; // 코드 안의 SS는 모두 S+를 뜻한다
 const SPEC={
   // sk: 고유 기술 2개 (c = 엠버 게이지 소모량. 효과가 클수록 많이 쓴다)
   // ss: 1레벨 SS급 초기치 [체력,공격,방어,속도] / gr: SS급 성장률 (총성장률 = 체력/4+공격+방어+속도)
@@ -89,7 +89,8 @@ const RULE={
   initP:[.2375,.545,.20,.015,.002,.0005],           // 1레벨 초기 급수 확률 D C B A S SS
   growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
     D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3998,.35,.07,.01,.0002],
-    A:[.07,.18,.37,.25,.08,.05], S:[0,.05,.23,.35,.22,.15], SS:[0,0,.10,.30,.30,.30]},
+    A:[.07,.18,.37,.25,.08,.05], S:[0,.05,.23,.35,.22,.15], 'S+':[0,0,.10,.30,.30,.30]},
+  hpP:[.10,.25,.35,.20,.08,.02], hpR:[0,.10,.30,.33,.19,.08], // 체력 성장 급수 확률 D C B A S S+ (초기 급수와 상관없음) / 이로치
   // 성장 급수 구간: 최고 총성장률(SPEC gr 합, 보통 7.0)에서 몇 백분의 일 모자란가. SS 0~19(7.00~6.81), S ~30(6.80~6.70), A ~40(6.60), B ~55(6.45), C ~75(6.25), D ~100(6.00)
   band:[100,75,55,40,30,19], ssHi:.2, /* SS 가운데 S 대비 +11~+20이 나올 확률. 나머지는 +1~+10 */ sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
@@ -100,7 +101,7 @@ const RULE={
   rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
   rareG:{                                         // 희귀 색 Lv.1: 초기 급수별 성장 급수 확률. 어느 초기 급수든 일반보다 좋아야 한다
     D:[0,.15,.50,.27,.06,.02], C:[0,.15,.50,.27,.06,.02], B:[0,.15,.50,.27,.06,.02],
-    A:[0,.13,.42,.29,.10,.06], S:[0,.02,.20,.35,.25,.18], SS:[0,0,.05,.27,.33,.35]},
+    A:[0,.13,.42,.29,.10,.06], S:[0,.02,.20,.35,.25,.18], 'S+':[0,0,.05,.27,.33,.35]},
   rare:.003, // lv1Solo: 혼자일 때는 1레벨이 더 자주
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foeW:[15,20,22,20,14,9], // 사냥터에서 1~6마리가 나올 확률(%). 떼로 나오는 건 가끔
@@ -192,14 +193,22 @@ function floorFix(m,O){if(O)resplit(m,O);const n=m.lv-m.cl,r=m.hp/maxHp(m);m.g=f
 // 체력 위주로 다시 나누기 전의 분배(속성 빼고). 예전 저장을 옮길 때만 쓴다
 const GR2={rat:[7,1.35,0.8,1.6],turtle:[8,1.9,1.9,1.2],snake:[7.2,1.95,1.45,1.8],spike:[7.8,2.1,1.9,1.05],tail:[7,1.85,1.45,1.95],golem:[8,1.8,2,1.2],coal:[7,1.95,1.4,1.9],dew:[8.2,1.8,1.95,1.2],pine:[7,1.9,1.35,2],mole:[8.8,1.6,2.25,0.95],otter:[8.4,1.7,1,2.2],cock:[6.8,2.22,0.95,2.13],deer:[8.4,1.45,2.05,1.4],bear:[9.2,1.7,2.2,0.8],wolf:[6.7,2.33,0.82,2.175]};
 const GR1={wolf:[6.68,2.5,.48,2.35],deer:[8.6,1.3,2.15,1.4],cock:[6.8,2.25,.9,2.15]}; // 바닥 규칙 전의 분배(속성 빼고)
+// 성장 급수는 둘로 나뉜다: 공방속(공격+방어+속도의 합) / 체력. 따로 뽑고 따로 매긴다. 앞의 공방속 급수가 테두리·카드북·인연을 정한다
+// 급수 구간은 RULE.band를 그 종류의 총성장률에서 공방속·체력이 차지하는 만큼으로 나눈 것. 체력은 바닥(gMin) 위에 여섯 급수가 모두 들어가게 좁힌다
+const ab3=a=>a[1]+a[2]+a[3],r2=v=>Math.round(v*100)/100,GB={};
+const bands=s=>{if(GB[s])return GB[s];const g=SPEC[s].gr,T=tot(g),A=r2(ab3(g)),H=r2(g[0]),k=Math.min(1,(H-RULE.gMin[0]-.03)/(H*RULE.band[0]/100/T));return GB[s]={A,H,a:RULE.band.map(b=>r2(b/100*A/T)),h:RULE.band.map(b=>r2(b/100*H/T*k))}};
+const gradeIn=(d,B)=>{for(let q=5;q>0;q--)if(d<=B[q]+1e-9)return q;return 0},gradeA=(s,a)=>gradeIn(r2(bands(s).A-r2(ab3(a))),bands(s).a),gradeH=(s,a)=>gradeIn(r2(bands(s).H-r2(a[0])),bands(s).h);
+const rollIn=(q,B)=>{const c=B.map(b=>Math.round(b*100)),h=c[5]>>1;return(q==5?Math.random()<RULE.ssHi?ri(0,h-1):ri(h,c[5]):ri(c[q+1]+1,c[q]))/100}; // 0.01 단위로 뽑아서 확정된 뒤 급수가 흔들리지 않는다
+function floorA(a){const F=RULE.gMin,b=a.map((v,i)=>!i||v>F[i]+.01?v:F[i]+.01+Math.random()*.04),d=ab3(b)-ab3(a);if(d<1e-9)return a;const R=b.map((v,i)=>i&&b[i]==a[i]?v-F[i]-.01:0),S=ab3(R);return S>d?b.map((v,i)=>v-R[i]*d/S):a}
 function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG[GR[g]]:RULE.growP[GR[g]]),T=tot(S.gr),
     t=lv>1?T-RULE.wildGap+rnd(.15,-.15):T-(q==5?(Math.random()<RULE.ssHi?ri(0,9):ri(10,RULE.band[5])):ri(RULE.band[q+1]+1,RULE.band[q]))/100+(q==5?.002:0),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
   const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}m.g=floorG(m.g);
+  if(lv==1){const B=bands(s),h=roll(rr?RULE.hpR:RULE.hpP),A=B.A-rollIn(q,B.a),j=ab3(m.g);m.g=floorA([B.H-rollIn(h,B.h),m.g[1]*A/j,m.g[2]*A/j,m.g[3]*A/j])}
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포인트로 더한 값
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>stat(m,i)-evAdd(m,i); // stat0: 추가분을 뺀 타고난 능력치. SS와 비교할 때 쓴다
 // S 기준: 초기치는 최고에서 체력 4를 뺀 값, 성장률은 최고의 6.8/7.0
-const sIni=s=>SPEC[s].ss.map((v,i)=>i?v:v-4),sGr=s=>{const g=SPEC[s].gr,T=tot(g);return g.map(v=>v*(T-RULE.sCut)/T)};
+const sIni=s=>SPEC[s].ss.map((v,i)=>i?v:v-4),sGr=s=>{const g=SPEC[s].gr,B=bands(s);return g.map((v,i)=>i?v*(B.A-B.a[5]-.005)/ab3(g):B.H-B.h[5]-.005)};
 // 급수 구간을 좁히며 옮긴 저장: 예전 구간에서의 급수와 순서를 지키도록 새 구간으로 끌어올린다. 능력치는 내려가지 않는다
 function reband(m,v){if(m.cl!=1)return;const O=v>1?[190,150,110,70,30,19]:[210,170,130,90,50,19],B=RULE.band,T=tot(SPEC[m.s].gr),t=tot(m.g),d=Math.min(O[0],Math.round((T-t)*100));let q=0;for(let k=5;k>0;k--)if(d<=O[k]){q=k;break}if(q==5)return;
   const nd=B[q+1]+1+(d-O[q+1]-1)*(B[q]-B[q+1]-1)/(O[q]-O[q+1]-1),up=T-nd/100-t;if(up<=.0001)return;const n=m.lv-1,k=(t+up)/t;m.g=m.g.map(v=>v*k);if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),z=tot(a),j=(z+up)/z;m.st=a.map((v,i)=>m.c0[i]+v*j*n);m.hp=Math.round(maxHp(m)*r)}}
@@ -221,7 +230,8 @@ const maxHp=m=>stat(m,0);
 function hpFix(m){const n=m.lv-m.cl,hf=RULE.hpMin+rnd(.6,.06),shift=(a,h)=>{const T=tot(a),k=(T-h/4)/(T-a[0]/4);return k>.2?a.map((v,i)=>i?v*k:h):null},g0=m.g[0];if(g0<hf)m.g=shift(m.g,hf)||m.g;
   if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),h=Math.max(hf,a[0]+m.g[0]-g0);if(a[0]<h-.001){const b=shift(a,h)||m.g;m.st=b.map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0]}m.hp=Math.round(maxHp(m)*r)}}
 // 총합의 운은 확정 레벨(knowLv)에 다가갈수록 줄어 그때부터는 타고난 총성장률과 같아진다. 그래서 확정된 급수가 흔들리지 않는다 (체력은 두고 공방속으로 맞춘다)
-function fixTot(m,p){if(m.cl!=1||m.lv<RULE.knowLv-6)return;const n=m.lv-1,lim=Math.max(0,RULE.knowLv-m.lv)*.4,a=m.st.map((v,i)=>v-p[i]),dv=tot(m.st)-tot(m.c0)-tot(m.g)*n,cut=dv-clamp(dv,-lim,lim),R=a.map((v,i)=>i?cut>0?Math.max(0,p[i]+v-m.c0[i]-(RULE.gMin[i]+.005)*n):v:0),s=R[1]+R[2]+R[3];if(Math.abs(cut)<1e-6||s<1e-6)return;const k=Math.min(1,cut/s);m.st=a.map((v,i)=>p[i]+v-R[i]*k);m.nd=m.nd.map((d,i)=>d-R[i]*k)}
+function fixTot(m,p){if(m.cl!=1||m.lv<RULE.knowLv-6)return;const n=m.lv-1,lim=Math.max(0,RULE.knowLv-m.lv)*.4,dh=m.st[0]-m.c0[0]-m.g[0]*n,ch=dh-clamp(dh,-lim*4,lim*4);m.st[0]-=ch;m.nd[0]-=ch;
+  const a=m.st.map((v,i)=>v-p[i]),dv=ab3(m.st)-ab3(m.c0)-ab3(m.g)*n,cut=dv-clamp(dv,-lim,lim),R=a.map((v,i)=>i?cut>0?Math.max(0,p[i]+v-m.c0[i]-(RULE.gMin[i]+.005)*n):v:0),s=ab3(R);if(Math.abs(cut)<1e-6||s<1e-6)return;const k=Math.min(1,cut/s);m.st=a.map((v,i)=>p[i]+v-R[i]*k);m.nd=m.nd.map((d,i)=>d-R[i]*k)}
 // 예전 저장: SS였던 엠버린은 7.00(종마다 SS 기준) 이상으로 올리고, 나머지는 실제로 자란 만큼을 그대로 굳힌다. 능력치는 내려가지 않는다
 function ssFix(m){if(m.cl!=1)return;const T=tot(SPEC[m.s].gr),n=m.lv-1,G0=tot(m.g),sc=(g,t)=>{const k=(t-g[0]/4)/(tot(g)-g[0]/4);return g.map((v,i)=>i?v*k:v)},a=n?m.st.map((v,i)=>(v-m.c0[i])/n):null,t0=a?tot(a):0,sure=m.lv>=RULE.knowLv;
   let t=sure?t0:G0;const ss=t>=T-.2;if(ss)t=Math.max(t,G0,T+.002);else if(sure)t=Math.min(t,T-.01);
@@ -229,8 +239,9 @@ function ssFix(m){if(m.cl!=1)return;const T=tot(SPEC[m.s].gr),n=m.lv-1,G0=tot(m.
 function levelUp(m){if(m.s=='hero'){m.lv++;m.pt+=RULE.heroUp;return}const b=maxHp(m),p0=m.st,D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,m.g[i]>RULE.gMin[i]?m.c0[i]+(RULE.gMin[i]+.005)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});fixTot(m,p0);if(m.hp>0)m.hp+=maxHp(m)-b}
 // 지금까지 실제로 오른 수치의 평균
 // 성장 급수: 둘째 자리까지 반올림해 S 기준(6.80)을 넘으면(6.81부터) SS. Lv.100이면 S 기준보다 1포인트(체력 4)는 높은 셈이다
-const gradeT=(s,t)=>{const T=tot(SPEC[s].gr);const d=Math.round(T*100)-Math.round(t*100);for(let q=5;q>0;q--)if(d<=RULE.band[q])return q;return 0};
-function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,g:gradeT(m.s,t),sure:m.lv>=RULE.knowLv}}
+function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(v-m.c0[i])/n),t=tot(a);return{a,t,s:t3(a),g:gradeA(m.s,a),h:gradeH(m.s,a),sure:m.lv>=RULE.knowLv}}
+// 급수를 하나로 매기던 때의 엠버린: 이미 확정된 녀석은 실제로 자란 만큼을 타고난 값으로 굳힌다. 능력치는 그대로다
+function splitFix(m){const n=m.lv-m.cl;if(m.cl==1&&m.lv>=RULE.knowLv-6){m.g=m.st.map((v,i)=>(v-m.c0[i])/n);m.nd=[0,0,0,0]}}
 const isWild=m=>m.cl>1;
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
