@@ -163,8 +163,11 @@ const sIni=s=>SPEC[s].ss.map((v,i)=>i?v:v-4),sGr=s=>{const g=SPEC[s].gr,T=tot(g)
 function reband(m,v){if(m.cl!=1)return;const O=v>1?[190,150,110,70,30,19]:[210,170,130,90,50,19],B=RULE.band,T=tot(SPEC[m.s].gr),t=tot(m.g),d=Math.min(O[0],Math.round((T-t)*100));let q=0;for(let k=5;k>0;k--)if(d<=O[k]){q=k;break}if(q==5)return;
   const nd=B[q+1]+1+(d-O[q+1]-1)*(B[q]-B[q+1]-1)/(O[q]-O[q+1]-1),up=T-nd/100-t;if(up<=.0001)return;const n=m.lv-1,k=(t+up)/t;m.g=m.g.map(v=>v*k);if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),z=tot(a),j=(z+up)/z;m.st=a.map((v,i)=>m.c0[i]+v*j*n);m.hp=Math.round(maxHp(m)*r)}}
 // 앞마당 분배를 고르게 바꾼 저장: 총성장률과 급수는 그대로 두고, 타고난 치우침(개성)도 비율로 지킨다
+// 속성의 색깔: 숲·땅은 방어, 불은 공격, 물은 체력, 번개는 속도가 아주 조금 높다. 총성장률은 그대로 두고 나머지 셋에서 비율대로 덜어 온다. SPEC에는 속성을 뺀 분배만 적으면 새 엠버린에도 저절로 붙는다
+const ELG={물:0,불:1,숲:2,땅:2,번개:3},ELUP=.1;
+for(const S of Object.values(SPEC)){S.gb=[...S.gr];const i=ELG[S.el];if(i==null)continue;const h=k=>k?1:.25,R=tot(S.gr)-S.gr[i]*h(i);S.gr=S.gr.map((v,k)=>k==i?v+ELUP/h(k):v*(1-ELUP/R))}
 const GR0={turtle:[9.2,1.5,2.5,.7],snake:[7.2,2.15,.95,2.1],spike:[8.4,1.9,2.2,.8],tail:[6.8,2.15,.85,2.3]};
-function resplit(m){const O=GR0[m.s];if(!O)return;const N=SPEC[m.s].gr,f=a=>{const t=tot(a),b=a.map((v,i)=>v*N[i]/O[i]),k=t/(tot(b)||1);return b.map(v=>v*k)},n=m.lv-m.cl,r=m.hp/maxHp(m);m.g=f(m.g);if(n>0)m.st=f(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0];hpFix(m);m.hp=m.hp>0?Math.max(1,Math.round(maxHp(m)*Math.min(1,r))):0}
+function resplit(m,O=GR0[m.s]){if(!O)return;const N=SPEC[m.s].gr,f=a=>{const t=tot(a),b=a.map((v,i)=>v*N[i]/O[i]),k=t/(tot(b)||1);return b.map(v=>v*k)},n=m.lv-m.cl,r=m.hp/maxHp(m);m.g=f(m.g);if(n>0)m.st=f(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0];hpFix(m);m.hp=m.hp>0?Math.max(1,Math.round(maxHp(m)*Math.min(1,r))):0}
 // 최고(7.0)를 넘는 성장은 없다: 예전 한계 돌파 엠버린을 최고로 맞춘다
 function capTop(m){if(!m.bt)return;delete m.bt;delete m.btS;const T=tot(SPEC[m.s].gr)+.002,sc=g=>{const t=tot(g);return t>T?g.map(v=>v*T/t):g},n=m.lv-1;m.g=sc(m.g);if(n>0){const r=m.hp/maxHp(m);m.st=sc(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.hp=Math.max(m.hp>0?1:0,Math.round(maxHp(m)*Math.min(1,r)))}}
 const maxHp=m=>stat(m,0);
