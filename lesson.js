@@ -17,5 +17,5 @@ function lesDraw(a){const e=$('les');for(const x of document.querySelectorAll('.
 function lesNext(){if(LES.on&&LES.s<LESSON.length-1)LES.s++;$('les').classList.add('hide')}
 function lesEnd(){if(LES.on&&B.on){B.spd=2;ui()}LES.on=0;$('bauto').disabled=false;$('les').classList.add('hide');for(const x of document.querySelectorAll('.lh'))x.classList.remove('lh')}
 async function lesson(){if(G.busy||B.on)return;if(G.d.auto.on)stopAuto();const real=Q.is('fight'),a=G.party()[0],sp=B.spd;G.busy=1;sheet();TQ=[];$('talk').classList.add('hide');heal();
-  const f=newMon('rat',2);f.rare=false;f.calm=1;const d=stat(a,1)**2/(stat(a,1)+stat(f,2))*1.8;f.st[0]=Math.ceil(d*3.6);f.st[1]=Math.max(2,Math.round(maxHp(a)*.05)); /* 네 번쯤 맞으면 쓰러지고 약하게 때린다 */
+  const f=newMon('rat',2);f.rare=false;f.calm=1;const d=stat(a,1)**2/(stat(a,1)+stat(f,2)*RULE.defK)*RULE.dmgK;f.st[0]=Math.ceil(d*3.6);f.st[1]=Math.max(2,Math.round(maxHp(a)*.05)); /* 네 번쯤 맞으면 쓰러지고 약하게 때린다 */
   LES.on=1;LES.s=0;B.spd=1;const ps=a.pos;a.pos=3; /* 말풍선에 가리지 않게 윗칸에 세운다 */const r=await battle([f],{auto:false,team:[a]});a.pos=ps;lesEnd();B.spd=sp;heal();if(real){await settle(r);Q.s.c++}G.busy=0;G.rest=performance.now()+900;G.save();hud()}

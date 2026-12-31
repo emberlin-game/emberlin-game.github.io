@@ -80,7 +80,7 @@ const live=s=>B.u.filter(u=>u.side==s&&!u.dead&&!u.gone);
 const us=(u,i)=>stat(u.m,i)*((i==0||i==2)==!u.back?RULE.rowBonus:1)*(!u.side&&i==raceOf().st?RACEB:1); // 종족 특성은 우리 편에만
 // 방패로 밀칠 때는 공격과 방어를 섞는다
 const push=u=>u.m.s=='hero'&&gW()?.push,atkOf=u=>{const k=push(u);return k?us(u,1)*k[0]+us(u,2)*k[1]:us(u,1)};
-const dmg=(a,d,p)=>{const A=atkOf(a),D=us(d,2)*(d.low?1-RULE.lowD:1);return A*A/(A+D)*1.8*p*elemS(a.m.s,d.m.s)*(a.rage?1.2:1)*(1+Math.max(0,(B.rd||0)-RULE.longT)*RULE.longUp)*(d.def?.5:1)*(d.mag?1-d.magQ:1)};
+const dmg=(a,d,p)=>{const A=atkOf(a),D=us(d,2)*(d.low?1-RULE.lowD:1);return A*A/(A+D*RULE.defK)*RULE.dmgK*p*elemS(a.m.s,d.m.s)*(a.rage?1.2:1)*(1+Math.max(0,(B.rd||0)-RULE.longT)*RULE.longUp)*(d.def?.5:1)*(d.mag?1-d.magQ:1)};
 // 회피 확률: 맞는 쪽이 빠를수록 잘 피하고, 때리는 쪽이 빠를수록 잘 맞힌다
 const evade=(a,d)=>{if(a.m.calm||d.m.calm)return 0;const A=us(a,3),D=us(d,3);const x=(D-A)/(D+A);return clamp(Math.max(0,RULE.evB+RULE.evS*Math.sign(x)*Math.abs(x)**RULE.evP)+(d.dodge>0?RULE.hideEv:0),0,1-RULE.hitMin)};
 function chance(e,ck=1){if(SPEC[e.m.s].boss)return 0;const C=CARD[ck];return clamp(chance0(e)+C.up,.05,C.cap)}
