@@ -109,8 +109,9 @@ const CYC=['불','숲','땅','번개','물'];
 function elem(a,b){if(a==b)return 1;const la=LIGHT.includes(a),lb=LIGHT.includes(b);if(la&&lb)return 1.25;if(a=='무')return lb?1.1:.9;if(b=='무')return la?1:1.25;if(lb)return .9;if(la)return 1;const i=CYC.indexOf(a),j=CYC.indexOf(b);return[1,1.25,1,1,.75][(j-i+5)%5]}
 // 두 속성: 모든 짝의 +와 -를 더한다 (50~150%)
 const els=s=>SPEC[s].el2?[SPEC[s].el,SPEC[s].el2]:[SPEC[s].el];
-function elemS(a,b){if(a=='hero'||b=='hero')return 1;let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
-// 캐릭터: 엠버린과 같은 방식으로 싸우지만 상성과 기술이 없고 봉인을 맡는다
+// 캐릭터도 무속성 규칙을 그대로 받는다: 장비·환생으로 세질 것을 미리 누르고, 빛·악을 잡는 역할을 맡긴다
+function elemS(a,b){let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
+// 캐릭터: 엠버린과 같은 방식으로 싸우지만 기술이 없고 봉인을 맡는다
 Object.defineProperty(SPEC,'hero',{value:{get n(){return G.d.hero?G.d.hero.name:'조련사'},el:'무',get sk(){return ['w','n','r'].map(gAt).filter(Boolean).map(gSk).filter(Boolean)},get eg(){return RULE.eg+gOn().reduce((a,x)=>a+(x.eg||0),0)}}});
 // 우두머리: 도감과 포획 목록에 나오지 않게 숨겨서 둔다
 Object.defineProperty(SPEC,'boar',{value:{n:'덩굴뿔 바우',el:'숲',el2:'땅',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[222,33,25,15],sk:[{n:'덩굴 돌진',t:'hit',p:1.45,c:3,fx:'leaf'},{n:'땅 울리기',t:'all',p:.62,c:6}],rage:'덩굴이 바우를 더 세게 조인다! 바우가 울부짖는다',cap:'덩굴이 카드를 튕겨 냈다!'}});
