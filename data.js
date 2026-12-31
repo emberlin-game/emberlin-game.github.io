@@ -33,7 +33,7 @@ const SPEC={
     sk:[{n:'뿔 받기',t:'hit',p:1.3,c:2,fx:'leaf'},{n:'새순 나눔',t:'heal',p:.18,c:3}]},
   bear:{n:'달구마',en:'산악구마',el:'땅',ss:[49,7,10,1],gr:[11.2075,1.6302,1.6,0.9679],note:'등에 앉은 이끼가 한 해에 한 겹씩 쌓인다. 산만큼 자라면 정말로 산이 된다.',
     sk:[{n:'묵직한 앞발',t:'hit',p:1.3,c:2,fx:'rock'},{n:'산가죽',t:'ward',p:.08,n1:3,c:3}]},
-  wolf:{n:'스파랑',en:'볼트캉',el:'번개',eg:3,ss:[33,11,3,8],gr:[11.3867,2.1858,1.0675,1.6],note:'벼락 맞은 언덕에만 산다. 천둥이 치면 짖지 않고 하늘을 올려다본다.',
+  wolf:{n:'스파랑',en:'볼트캉',el:'번개',eg:3,ss:[33,11,3,8],gr:[10.37,2.1858,1.3217,1.6],note:'벼락 맞은 언덕에만 산다. 천둥이 치면 짖지 않고 하늘을 올려다본다.',
     sk:[{n:'번개 물기',t:'hit',p:1.4,c:2,fx:'bolt'},{n:'뇌우',t:'all',p:1.1,c:5,fx:'bolt'}]}
 };
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
@@ -204,8 +204,8 @@ const elGr=(g,el)=>{const i=ELG[el];if(i==null)return g;const h=k=>k?1:.25,R=tot
 for(const S of Object.values(SPEC)){S.gb=[...S.gr];S.gr=elGr(S.gr,S.el)}
 const GR0={turtle:[9.2,1.5,2.5,.7],snake:[7.2,2.15,.95,2.1],spike:[8.4,1.9,2.2,.8],tail:[6.8,2.15,.85,2.3]};
 // 저장이 언제 것이냐에 따라 그때 쓰던 분배를 돌려준다
-const GR3={wolf:[11.7933,1.9825,1.1692,1.6]}; // 스파랑 공격을 올리기 전 (fl:2)
-const oldGr=(m,s)=>s.fl==2?elGr(GR3[m.s],SPEC[m.s].el):!s.gd?GR0[m.s]||GR2[m.s]:!s.eg?GR2[m.s]:elGr(!s.fl&&GR1[m.s]||GR2[m.s],SPEC[m.s].el);
+const GRW={2:[11.7933,1.9825,1.1692,1.6],3:[11.3867,2.1858,1.0675,1.6]}; // 스파랑 분배가 바뀌어 온 값 (저장의 fl 번호별, 속성 빼고)
+const oldGr=(m,s)=>s.fl>1?elGr(GRW[s.fl],SPEC[m.s].el):!s.gd?GR0[m.s]||GR2[m.s]:!s.eg?GR2[m.s]:elGr(!s.fl&&GR1[m.s]||GR2[m.s],SPEC[m.s].el);
 function resplit(m,O=GR0[m.s]){if(!O)return;const N=SPEC[m.s].gr,up=tot(N)-tot(O),f=a=>{const t=tot(a)+up,b=a.map((v,i)=>v*N[i]/O[i]),k=t/(tot(b)||1);return b.map(v=>v*k)},n=m.lv-m.cl,r=m.hp/maxHp(m);m.g=f(m.g);if(n>0)m.st=f(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0];hpFix(m);m.hp=m.hp>0?Math.max(1,Math.round(maxHp(m)*Math.min(1,r))):0}
 // 최고(7.0)를 넘는 성장은 없다: 예전 한계 돌파 엠버린을 최고로 맞춘다
 function capTop(m){if(!m.bt)return;delete m.bt;delete m.btS;const T=tot(SPEC[m.s].gr)+.002,sc=g=>{const t=tot(g);return t>T?g.map(v=>v*T/t):g},n=m.lv-1;m.g=sc(m.g);if(n>0){const r=m.hp/maxHp(m);m.st=sc(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.hp=Math.max(m.hp>0?1:0,Math.round(maxHp(m)*Math.min(1,r)))}}
