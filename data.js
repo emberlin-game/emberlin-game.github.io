@@ -4,7 +4,7 @@ const SPEC={
   // sk: 고유 기술 2개 (c = 엠버 게이지 소모량. 효과가 클수록 많이 쓴다)
   // ss: 1레벨 SS급 초기치 [체력,공격,방어,속도] / gr: SS급 성장률 (총성장률 = 체력/4+공격+방어+속도)
   // 분배도 급을 나눈다: 앞마당은 주력 능력치에 55% 안팎만 몰리고, 다음 지역 60~65%, 귀한 엠버린 70%, 퓨전 75%로 갈수록 또렷해진다
-  rat:{n:'들쥐',el:'무',ss:[25,6,4,6],gr:[7,1.15,.8,1.8],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
+  rat:{n:'들쥐',el:'무',ss:[25,6,4,6],gr:[7,1.35,.8,1.6],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
     sk:[{n:'갉아먹기',t:'gnaw',p:.8,c:1},{n:'재빨리 숨기',t:'hide',c:2}]},
   turtle:{n:'이끼거북',el:'숲',ss:[45,6,10,3],gr:[8,1.9,1.9,1.2],note:'등껍질 틈의 결정이 자라면 숲의 수호신이 된다고 전해진다.',
     sk:[{n:'이끼 회복',t:'heal',p:.18,c:3},{n:'등껍질 박치기',t:'hit',p:1.3,c:2,fx:'leaf'}]},
@@ -27,13 +27,13 @@ const SPEC={
     sk:[{n:'흙 파헤치기',t:'gnaw',p:.8,c:2,fx:'rock'},{n:'바위 발톱',t:'hit',p:1.4,c:3,fx:'rock'}]},
   otter:{n:'물결달',en:'파도달',el:'물',ss:[45,7,4,8],gr:[8.4,1.7,1,2.2],note:'개울이 불어나는 날을 하루 먼저 안다. 등 무늬가 물결처럼 흐르기 때문이다.',
     sk:[{n:'물살 타기',t:'hide',c:2},{n:'물보라',t:'all',p:.6,c:3,fx:'water'}]},
-  cock:{n:'불볏이',en:'화관꼬',el:'불',ss:[33,11,3,8],gr:[6.8,2.25,.9,2.15],note:'작다고 놀리면 볏이 먼저 달아오른다. 다 자라면 아무도 놀리지 못한다.',
+  cock:{n:'불볏이',en:'화관꼬',el:'불',ss:[33,11,3,8],gr:[6.8,2.22,.95,2.13],note:'작다고 놀리면 볏이 먼저 달아오른다. 다 자라면 아무도 놀리지 못한다.',
     sk:[{n:'불쪼기',t:'hit',p:1.3,c:2,fx:'fire'},{n:'연속 쪼기',t:'multi',p:.5,n1:3,c:3,fx:'fire'}]},
-  deer:{n:'사슴싹',en:'신목령',el:'숲',ss:[45,6,9,4],gr:[8.6,1.3,2.15,1.4],note:'뿔에 핀 꽃 한 송이가 숲이 된다. 신목령이 지나간 자리에는 겨울에도 싹이 튼다.',
+  deer:{n:'사슴싹',en:'신목령',el:'숲',ss:[45,6,9,4],gr:[8.4,1.45,2.05,1.4],note:'뿔에 핀 꽃 한 송이가 숲이 된다. 신목령이 지나간 자리에는 겨울에도 싹이 튼다.',
     sk:[{n:'뿔 받기',t:'hit',p:1.3,c:2,fx:'leaf'},{n:'새순 나눔',t:'heal',p:.18,c:3}]},
   bear:{n:'달구마',en:'산악구마',el:'땅',ss:[49,7,10,1],gr:[9.2,1.7,2.2,.8],note:'등에 앉은 이끼가 한 해에 한 겹씩 쌓인다. 산만큼 자라면 정말로 산이 된다.',
     sk:[{n:'묵직한 앞발',t:'hit',p:1.3,c:2,fx:'rock'},{n:'산가죽',t:'ward',p:.08,n1:3,c:3}]},
-  wolf:{n:'스파랑',en:'볼트캉',el:'번개',eg:3,ss:[33,11,3,8],gr:[6.68,2.5,.48,2.35],note:'벼락 맞은 언덕에만 산다. 천둥이 치면 짖지 않고 하늘을 올려다본다.',
+  wolf:{n:'스파랑',en:'볼트캉',el:'번개',eg:3,ss:[33,11,3,8],gr:[6.7,2.33,.82,2.175],note:'벼락 맞은 언덕에만 산다. 천둥이 치면 짖지 않고 하늘을 올려다본다.',
     sk:[{n:'번개 물기',t:'hit',p:1.4,c:2,fx:'bolt'},{n:'뇌우',t:'all',p:1.1,c:5,fx:'bolt'}]}
 };
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
@@ -75,6 +75,7 @@ const RULE={
   heroPt:10, heroUp:3, heroXp:.75, heroRe:100,     // 캐릭터: 처음 스탯, 레벨업마다 스탯, 엠버린 대비 경험치, 스탯 초기화 값(레벨당 골드)
   hero0:[5,5,5,5],                                 // 누구나 갖고 시작하는 기본 스탯. 초기화해도 남는다
   heroRec:[5,6,4,5],                               // 추천으로 나누는 비율 [체력,공격,방어,속도]. 체력은 1포인트에 4
+  gMin:[6.5,1.3,.7,.3], // 모든 엠버린의 성장 바닥 [체력,공격,방어,속도]: 아무리 몰빵형이라도 이 값을 넘는다. 모자란 만큼은 넉넉한 능력치에서 옮겨 와 총성장률(급수)은 그대로다
   hpMin:6.5,                                       // 모든 엠버린의 체력 성장은 이 값을 넘는다. 모자라면 총성장률은 그대로 두고 공방속에서 옮겨 온다
   lowD:.35, lowN:2, psnD:.08, psnN:3, psnB:.3,    // 방어 낮춤: 세기와 턴 / 독: 턴마다 최대 체력의 비율과 턴. 우두머리는 체력이 높으니 비율 대신 건 엠버린 공격력의 psnB배
   reCost:[500,1000,2000,4000,8000],               // 다시 태어나기(초기치·성장률 다시 뽑기) 값 (한 마리에 5번)
@@ -178,9 +179,14 @@ function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]
   for(let k=ri(0,2);k--;){const i=ri(0,3),j=ri(0,3);if(i!=j&&a[i]>(i?1:8)){a[i]-=i?1:4;a[j]+=j?1:4}}return a}
 let uid=Date.now();
 const ssT=s=>{const v=((G.d&&G.d.book||{})[s]||{}).i||0;return(v&31)==31?2:(v&15)==15?1:0},initPof=s=>{const[S,W]=RULE.bookP[ssT(s)],P=[...RULE.initP];P[1]-=S-P[4]+W-P[5];P[4]=S;P[5]=W;return P};
+// 성장 바닥(gMin) 지키기: 모자란 능력치를 바닥 바로 위로 올리고, 그만큼을 바닥에서 여유가 있는 능력치에서 비율대로 덜어 온다
+function floorG(a){const F=RULE.gMin,h=i=>i?1:.25,b=a.map((v,i)=>v>F[i]+.01?v:F[i]+(i?.01+Math.random()*.04:.02));let d=tot(b)-tot(a);if(d<1e-9)return a;const R=b.map((v,i)=>(v-Math.max(F[i]+.01,b[i]==a[i]?0:v))*h(i)),S=R.reduce((x,y)=>x+y,0);return S>d?b.map((v,i)=>v-R[i]*d/S/h(i)):a}
+// 이미 키운 엠버린에 바닥을 적용한다: 총성장률과 급수는 그대로
+function floorFix(m,O){if(O)resplit(m,O);const n=m.lv-m.cl,r=m.hp/maxHp(m);m.g=floorG(m.g);if(n>0){const a=m.st.map((v,i)=>(v-m.c0[i])/n),b=floorG(a);if(b!==a){m.st=b.map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0];m.hp=m.hp>0?Math.max(1,Math.round(maxHp(m)*Math.min(1,r))):0}}}
+const GR1={wolf:[6.68,2.5,.48,2.35],deer:[8.6,1.3,2.15,1.4],cock:[6.8,2.25,.9,2.15]}; // 바닥 규칙 전의 분배(속성 빼고)
 function newMon(s,lv,ig,gg){const S=SPEC[s],rr=Math.random()<RULE.rare,g=lv>1?roll([.5,.5]):ig??roll(rr?RULE.rareI:initPof(s)),i0=rollInit(s,g),q=gg??roll(rr&&lv==1?RULE.rareG[GR[g]]:RULE.growP[GR[g]]),T=tot(S.gr),
     t=lv>1?T-RULE.wildGap+rnd(.15,-.15):T-(q==5?(Math.random()<RULE.ssHi?ri(0,9):ri(10,RULE.band[5])):ri(RULE.band[q+1]+1,RULE.band[q]))/100+(q==5?.002:0),jit=S.gr.map(()=>1+gauss()*.05),jt=tot(S.gr.map((v,i)=>v*jit[i]));
-  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}
+  const m={id:++uid,s,lv,cl:lv,xp:0,i0,g:S.gr.map((v,i)=>v*jit[i]*t/jt),st:[...i0],rare:rr};const hf=RULE.hpMin+rnd(.6,.06);if(m.g[0]<hf){const k=(t-hf/4)/(t-m.g[0]/4);m.g=m.g.map((v,i)=>i?v*k:hf)}m.g=floorG(m.g);
   for(let i=1;i<lv;i++)m.st=m.st.map((v,k)=>v+m.g[k]);m.c0=[...m.st];return m}
 const evAdd=(m,i)=>m.ev&&Array.isArray(m.evp)?m.evp[i]*(i?1:4):0; // 진화 포인트로 더한 값
 const stat=(m,i)=>Math.max(1,Math.floor(m.st[i]+evAdd(m,i)+1e-6)),stat0=(m,i)=>stat(m,i)-evAdd(m,i); // stat0: 추가분을 뺀 타고난 능력치. SS와 비교할 때 쓴다
@@ -192,7 +198,8 @@ function reband(m,v){if(m.cl!=1)return;const O=v>1?[190,150,110,70,30,19]:[210,1
 // 앞마당 분배를 고르게 바꾼 저장: 총성장률과 급수는 그대로 두고, 타고난 치우침(개성)도 비율로 지킨다
 // 속성의 색깔: 숲·땅은 방어, 불은 공격, 물은 체력, 번개는 속도가 아주 조금 높다. 총성장률은 그대로 두고 나머지 셋에서 비율대로 덜어 온다. SPEC에는 속성을 뺀 분배만 적으면 새 엠버린에도 저절로 붙는다
 const ELG={물:0,불:1,숲:2,땅:2,번개:3},ELUP=.1;
-for(const S of Object.values(SPEC)){S.gb=[...S.gr];const i=ELG[S.el];if(i==null)continue;const h=k=>k?1:.25,R=tot(S.gr)-S.gr[i]*h(i);S.gr=S.gr.map((v,k)=>k==i?v+ELUP/h(k):v*(1-ELUP/R))}
+const elGr=(g,el)=>{const i=ELG[el];if(i==null)return g;const h=k=>k?1:.25,R=tot(g)-g[i]*h(i);return g.map((v,k)=>k==i?v+ELUP/h(k):v*(1-ELUP/R))};
+for(const S of Object.values(SPEC)){S.gb=[...S.gr];S.gr=elGr(S.gr,S.el)}
 const GR0={turtle:[9.2,1.5,2.5,.7],snake:[7.2,2.15,.95,2.1],spike:[8.4,1.9,2.2,.8],tail:[6.8,2.15,.85,2.3]};
 function resplit(m,O=GR0[m.s]){if(!O)return;const N=SPEC[m.s].gr,f=a=>{const t=tot(a),b=a.map((v,i)=>v*N[i]/O[i]),k=t/(tot(b)||1);return b.map(v=>v*k)},n=m.lv-m.cl,r=m.hp/maxHp(m);m.g=f(m.g);if(n>0)m.st=f(m.st.map((v,i)=>(v-m.c0[i])/n)).map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0];hpFix(m);m.hp=m.hp>0?Math.max(1,Math.round(maxHp(m)*Math.min(1,r))):0}
 // 최고(7.0)를 넘는 성장은 없다: 예전 한계 돌파 엠버린을 최고로 맞춘다
@@ -203,12 +210,12 @@ const maxHp=m=>stat(m,0);
 function hpFix(m){const n=m.lv-m.cl,hf=RULE.hpMin+rnd(.6,.06),shift=(a,h)=>{const T=tot(a),k=(T-h/4)/(T-a[0]/4);return k>.2?a.map((v,i)=>i?v*k:h):null},g0=m.g[0];if(g0<hf)m.g=shift(m.g,hf)||m.g;
   if(n>0){const r=m.hp/maxHp(m),a=m.st.map((v,i)=>(v-m.c0[i])/n),h=Math.max(hf,a[0]+m.g[0]-g0);if(a[0]<h-.001){const b=shift(a,h)||m.g;m.st=b.map((v,i)=>m.c0[i]+v*n);m.nd=[0,0,0,0]}m.hp=Math.round(maxHp(m)*r)}}
 // 총합의 운은 확정 레벨(knowLv)에 다가갈수록 줄어 그때부터는 타고난 총성장률과 같아진다. 그래서 확정된 급수가 흔들리지 않는다 (체력은 두고 공방속으로 맞춘다)
-function fixTot(m,p){if(m.cl!=1||m.lv<RULE.knowLv-6)return;const n=m.lv-1,lim=Math.max(0,RULE.knowLv-m.lv)*.4,a=m.st.map((v,i)=>v-p[i]),dv=tot(m.st)-tot(m.c0)-tot(m.g)*n,cut=dv-clamp(dv,-lim,lim),s=a[1]+a[2]+a[3];if(Math.abs(cut)<1e-6||s<1e-6)return;const k=Math.max(0,(s-cut)/s);m.st=a.map((v,i)=>p[i]+(i?v*k:v));m.nd=m.nd.map((d,i)=>i?d+a[i]*(k-1):d)}
+function fixTot(m,p){if(m.cl!=1||m.lv<RULE.knowLv-6)return;const n=m.lv-1,lim=Math.max(0,RULE.knowLv-m.lv)*.4,a=m.st.map((v,i)=>v-p[i]),dv=tot(m.st)-tot(m.c0)-tot(m.g)*n,cut=dv-clamp(dv,-lim,lim),R=a.map((v,i)=>i?cut>0?Math.max(0,p[i]+v-m.c0[i]-(RULE.gMin[i]+.005)*n):v:0),s=R[1]+R[2]+R[3];if(Math.abs(cut)<1e-6||s<1e-6)return;const k=Math.min(1,cut/s);m.st=a.map((v,i)=>p[i]+v-R[i]*k);m.nd=m.nd.map((d,i)=>d-R[i]*k)}
 // 예전 저장: SS였던 엠버린은 7.00(종마다 SS 기준) 이상으로 올리고, 나머지는 실제로 자란 만큼을 그대로 굳힌다. 능력치는 내려가지 않는다
 function ssFix(m){if(m.cl!=1)return;const T=tot(SPEC[m.s].gr),n=m.lv-1,G0=tot(m.g),sc=(g,t)=>{const k=(t-g[0]/4)/(tot(g)-g[0]/4);return g.map((v,i)=>i?v*k:v)},a=n?m.st.map((v,i)=>(v-m.c0[i])/n):null,t0=a?tot(a):0,sure=m.lv>=RULE.knowLv;
   let t=sure?t0:G0;const ss=t>=T-.2;if(ss)t=Math.max(t,G0,T+.002);else if(sure)t=Math.min(t,T-.01);
   m.g=sc(m.g,t);if(!a)return;const up=sure?t-t0:ss?t-G0:0;if(up>0){const b=sc(a,t0+up);m.st=b.map((v,i)=>m.c0[i]+v*n)}}
-function levelUp(m){if(m.s=='hero'){m.lv++;m.pt+=RULE.heroUp;return}const b=maxHp(m),p0=m.st,D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,!i&&m.g[0]>RULE.hpMin?m.c0[0]+(RULE.hpMin+.01)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});fixTot(m,p0);if(m.hp>0)m.hp+=maxHp(m)-b}
+function levelUp(m){if(m.s=='hero'){m.lv++;m.pt+=RULE.heroUp;return}const b=maxHp(m),p0=m.st,D=m.nd=m.nd||[0,0,0,0];m.lv++;m.st=m.st.map((v,i)=>{const a=Math.max(0,m.g[i]+gauss()*RULE.noise*(i?1:4)-D[i]*RULE.back,m.g[i]>RULE.gMin[i]?m.c0[i]+(RULE.gMin[i]+.005)*(m.lv-m.cl)-v:0);D[i]=+(D[i]+a-m.g[i]).toFixed(4);return v+a});fixTot(m,p0);if(m.hp>0)m.hp+=maxHp(m)-b}
 // 지금까지 실제로 오른 수치의 평균
 // 성장 급수: 둘째 자리까지 반올림해 S 기준(6.80)을 넘으면(6.81부터) SS. Lv.100이면 S 기준보다 1포인트(체력 4)는 높은 셈이다
 const gradeT=(s,t)=>{const T=tot(SPEC[s].gr);const d=Math.round(T*100)-Math.round(t*100);for(let q=5;q>0;q--)if(d<=RULE.band[q])return q;return 0};
