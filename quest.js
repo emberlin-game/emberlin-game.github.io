@@ -66,8 +66,14 @@ Object.assign(A,{qgo(){sheet();Q.cur()&&Q.cur().go()},qans(v){if(v==QZ()[0])qev(
 // 왼쪽 진행도를 누르면 바로 하러 간다. 사냥터로 가는 퀘스트는 at에 자리 이름을 적어 두면 창 없이 떠나고, 나머지는 go를 한다. 이미 하는 중이면 내용을 보여준다
 async function qRun(){const q=Q.cur(),a=G.d.auto;if(!q||G.busy||B.on||G.chat)return;if(qBusy()&&qNew()&&!(Q.s.up>0)){/* 반짝일 때: 밀린 이야기와 새 퀘스트를 보여주고, 닫으면 하던 자동을 이어 간다 */if(talks().length)await talk2();return questPage()}if(Q.s.up>0)Q.s.up=-1;const k=q.at&&q.at();if(k&&a.on&&a.k==k)return questPage();Q.s.s=1;if(k){if(q.id=='kind')Q.s.a=k;return A.hunt(k)}if(a.on)stopAuto();q.go()}
 $('qbar').onclick=qRun;
+// 사냥 중 새 퀘스트 알림: 싸우는 화면 왼쪽 아래에서 반짝인다. 누르면 하던 싸움을 마친 뒤 내용을 보여주고, 닫으면 자동사냥을 이어 간다
+let QN=0;$('qnb').onclick=()=>{QN=QN?0:1};
+function qnTick(free){const on=B.on&&G.d.auto.on&&qNew(),e=$('qnb'),t=QN?'이 싸움이 끝나면 보여줄게요':'✦ 새로운 퀘스트가 열렸어요!';e.classList.toggle('hide',!on);e.classList.toggle('ok',!!QN);if(e.textContent!=t)e.textContent=t;
+  if(!QN)return;if(!qNew()){QN=0;return}if(free&&!SH.open&&$('talk').classList.contains('hide')&&!TQ.length){QN=0;qOpen()}}
+async function qOpen(){if(talks().length)await talk2();if(Q.s.up>0)Q.s.up=-1;if(Q.cur())questPage()}
 let qT=0,qEl=null;function qTick(now){if(now-qT<140||$('ghost'))return;qT=now;const q=Q.cur(),hid=k=>$(k).classList.contains('hide'),free=!B.on&&!G.busy&&hid('story')&&hid('maker')&&hid('scene'),bar=$('qbar');
   bar.classList.toggle('hide',!q);document.documentElement.style.setProperty('--bot',document.querySelector('#hud .bot').offsetHeight+'px');
+  qnTick(free);
   {const w=qNew();if(bar.classList.contains('qnew')!=w)bar.classList.toggle('qnew',w)}
   if(talks().length&&free&&!qBusy()){if(!SH.open&&hid('talk'))talk2();return}
   if(q){const[n,t]=qPg(q),h=`<span>${qNew()?'새 퀘스트!':'퀘스트 진행'}</span><b>${q.n}</b><i>( ${n} / ${t} )</i>`;if(bar.dataset.h!=h){bar.dataset.h=h;bar.innerHTML=h}}
