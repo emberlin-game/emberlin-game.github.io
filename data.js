@@ -93,7 +93,7 @@ const RULE={
   band:[100,75,55,40,30,19], ssHi:.2, /* SS 가운데 S 대비 +11~+20이 나올 확률. 나머지는 +1~+10 */ sCut:.2, wildGap:2.6, // S 기준 = 최고 - sCut(6.8). 화면의 +와 -는 이 기준과 비교한다 / 야생(2레벨 이상)은 최고보다 2.6 낮음
   back:.2,                                         // 레벨업 운이 한쪽으로 쌓이지 않게 되돌리는 힘. Lv.100에도 정해진 성장에서 2포인트쯤만 벗어난다
   noise:.22,                                       // 레벨업마다 흔들리는 폭(능력치별)
-  knowLv:40, evoLv:40, fuseLv:100, maxLv:140, evoPt:10, evoCap:5, // 진화하면 능력치 포인트 10개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
+  knowLv:40, evoLv:40, fuseLv:100, maxLv:140, evoPt:15, evoCap:5, // 진화하면 능력치 포인트 15개를 직접 나눠 준다. 한 곳에 최대 5개, 체력은 1포인트에 4. 급수와 상관없이 모두 같아서 차이가 벌어지지 않는다
   encField:.002, encWalkZone:.005, encZone:.16,   // 직접 걸을 때(길·Lv.1 자리) / 자동사냥
   lv1Rate:.2,lv1Rare:.05, // 싸움마다 Lv.1이 있을 기본 확률. 배우는 곳인 앞마당만 SPOT의 l1:[여럿, 혼자]로 후하게. 향수는 두 배(최대 95%)
   rareI:[0,.10,.50,.32,.06,.02],                  // 희귀 색 Lv.1의 초기 급수 확률 D C B A S SS
@@ -171,7 +171,7 @@ const NM=m=>m.s!='hero'&&m.ev&&SPEC[m.s].en||SPEC[m.s].n,ro=w=>{const j=(w.charC
 const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
 const tot=a=>a[0]/4+a[1]+a[2]+a[3];
 const form=m=>m.s=='hero'?(B.on&&stance()?poseK():'hero1'):m.s+(m.ev?2:1);
-const STN=['체력','공격','방어','속도'],evoWait=m=>!!m.ev&&!Array.isArray(m.evp); // 진화했지만 아직 포인트를 나누지 않음 (m.evp: 체공방속에 준 포인트)
+const STN=['체력','공격','방어','속도'],evoGot=m=>Array.isArray(m.evp)?m.evp.reduce((a,b)=>a+b,0):0,evoWait=m=>!!m.ev&&evoGot(m)<RULE.evoPt; // 진화했지만 아직 다 나누지 않음. 10포인트이던 때 진화한 엠버린은 모자란 만큼만 더 받는다 (m.evp: 체공방속에 준 포인트)
 const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // 최고(SS) 초기치 총합과의 차이. S 기준은 최고보다 1포인트(체력 4) 낮다
 function initG(m){const d=lack(m);return d<.4?5:d<1.2?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
 function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]),1.5,1,0][g],a=[...SPEC[s].ss];let r=d;
