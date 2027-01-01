@@ -39,7 +39,8 @@ MO.hero={
   throw:[[0,{}],[.35,{b:-.2,h:-.1,pw:-.06,ph:-.22,sq:.97}],[.5,{b:-.24,h:-.12,pw:-.08,ph:-.26}],[.62,{b:.2,h:.12,pw:.2,ph:-.08,x:.1}],[1,{}]],
   hurt:[[0,{}],[.22,{b:-.2,h:-.14,x:-.08}],[.55,{b:.07,h:.08,sq:.95}],[1,{}]],
   die:[[0,{}],[.2,{b:-.18,h:-.12}],[.4,{b:.1,h:.2,sq:.86}],[.66,{b:-1.42,y:-.1,x:.3}],[.76,{b:-1.34,y:-.14,x:.3}],[1,{b:-1.42,y:-.1,x:.3}]]};
-const hsSync=m=>{const g=gSum();m.st=m.sp.map((v,i)=>(v+RULE.hero0[i])*(i?1:4)+g[i]);return m},hsSum=m=>m.sp.reduce((a,b)=>a+b,0);
+const heroSt=sp=>[0,1,2,3].map(j=>Math.floor(sp.reduce((a,v,i)=>a+(v+RULE.hero0[i])*RULE.heroMx[i][j],0)+1e-6)); // 찍은 스탯 → 능력치 (장비 빼고)
+const hsSync=m=>{const g=gSum(),b=heroSt(m.sp);m.st=b.map((v,i)=>v+g[i]);return m},hsSum=m=>m.sp.reduce((a,b)=>a+b,0);
 const heroM=()=>{const m=G.d.hs||(G.d.hs={s:'hero',id:'hero',lv:1,cl:1,xp:0,sp:[0,0,0,0],pt:RULE.heroPt,pos:2});hsSync(m);m.hp??=maxHp(m);return m};
 // 추천 비율에 가장 모자란 곳부터 1씩 n포인트를 나눈 값
 function hsRec(sp,n){const Z=RULE.hero0,o=sp.map((v,i)=>v+Z[i]),R=RULE.heroRec;while(n-->0){let k=0;for(let i=1;i<4;i++)if(o[i]/R[i]<o[k]/R[k]-1e-9)k=i;o[k]++}return o.map((v,i)=>v-sp[i]-Z[i])}

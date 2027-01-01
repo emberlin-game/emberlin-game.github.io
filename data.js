@@ -125,6 +125,8 @@ const RULE={
   team:2,                                          // 전투에 나가는 엠버린 수 (캐릭터 1명은 따로 늘 함께 싸운다)
   heroPt:10, heroUp:3, heroXp:.75, heroRe:100,     // 캐릭터: 처음 스탯, 레벨업마다 스탯, 엠버린 대비 경험치, 스탯 초기화 값(레벨당 골드)
   hero0:[5,5,5,5],                                 // 누구나 갖고 시작하는 기본 스탯. 초기화해도 남는다
+  // 스탯 하나가 올리는 값 [HP,공격,방어,속도]. 소수는 쌓아 두고 버림한다 (스톤에이지 방식)
+  heroMx:[[4,.1,.1,0],[1,1,.1,0],[1,.1,1,0],[1,.05,.05,1]],
   heroRec:[5,6,4,5],                               // 추천으로 나누는 비율 [체력,공격,방어,속도]. 체력은 1포인트에 4
   gMin:[8,1.3,1,.3], // 모든 엠버린의 성장 바닥 [체력,공격,방어,속도]: 아무리 몰빵형이라도 이 값을 넘는다. 모자란 만큼은 넉넉한 능력치에서 옮겨 와 총성장률(급수)은 그대로다
   hpMin:8,                                         // 모든 엠버린의 체력 성장은 이 값을 넘는다. 모자라면 총성장률은 그대로 두고 공방속에서 옮겨 온다
@@ -367,7 +369,7 @@ const isWild=m=>m.cl>1;
 // 돌릴 때마다 값을 m.rh에 적어 둔다({n:몇 번째, i0, g}). 다섯 번을 다 쓰면 그중 하나를 딱 한 번 고른다(m.rd). 총성장률이나 급수 구간을 옮기는 저장 변환을 만들 때는 rh도 함께 옮길 것
 const reborn=(m,o)=>{Object.assign(m,{lv:1,cl:1,xp:0,ev:0,i0:[...o.i0],g:[...o.g],st:[...o.i0],c0:[...o.i0],evp:0,nd:[0,0,0,0]});delete m.fd;m.hp=maxHp(m)},reRec=m=>(m.rh=m.rh||[]).push({n:m.rr||0,i0:[...m.i0],g:[...m.g]}),
   // 떠나보내는 값에는 그때까지 키워 본 만큼의 성장만 남긴다. 타고난 성장(g)은 끝까지 보여주지 않는다
-  reSee=m=>{const h=m.rh&&m.rh[m.rh.length-1],o=growth(m);if(h&&o)h.o={lv:m.lv,h:o.h,g:o.g,sure:o.sure}};
+  reSee=m=>{const h=m.rh&&m.rh[m.rh.length-1],o=growth(m);if(h)h.o={lv:m.lv,st:[...m.st],...o?{h:o.h,g:o.g,a:[...o.a],sure:o.sure}:{}}};
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
 function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
@@ -441,7 +443,7 @@ const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따�
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='high'?HPX[RL]+'mid':fk(y>1330&&x>650?'rat':'mid')};
 const avLv=k=>{const[a,b]=SPOT[k].lv;return Math.round((a+b)/2)},teamAv=()=>{const L=G.party();return L.length?Math.round(L.reduce((a,m)=>a+m.lv,0)/L.length):1};
 // 권장 레벨: 장비 없는 평범한 팀(캐릭터 + C~A급 엠버린 둘)이 이어서 사냥해도 90% 넘게 이기는 가장 낮은 팀 평균 레벨. 자리마다 수백 판씩 싸워서 잰 값 (여러 팀 가운데 약한 쪽). 사냥터 레벨이나 전투 규칙을 바꾸면 다시 잰다
-const REC={h:{rat:1,turtle:1,snake:2,grass:4,ash:10,hi1:11,cp1:5,hi2:22,cp2:11,hi3:28,cp3:15},e:{rat:1,turtle:2,snake:3,grass:5,ash:10,ei1:13,ec1:6,ei2:20,ec2:10,ei3:29,ec3:17},d:{rat:1,turtle:1,snake:3,grass:5,ash:10,di1:12,dc1:6,di2:21,dc2:10,di3:31,dc3:18},b:{rat:1,turtle:2,snake:3,grass:5,ash:10,bi1:12,bc1:6,bi2:22,bc2:12,bi3:24,bc3:14}};
+const REC={h:{rat:1,turtle:1,snake:2,grass:4,ash:9,hi1:10,cp1:5,hi2:21,cp2:10,hi3:27,cp3:14},e:{rat:1,turtle:1,snake:2,grass:4,ash:9,ei1:12,ec1:6,ei2:19,ec2:10,ei3:28,ec3:17},d:{rat:1,turtle:1,snake:2,grass:5,ash:10,di1:11,dc1:6,di2:20,dc2:10,di3:29,dc3:17},b:{rat:1,turtle:1,snake:2,grass:4,ash:9,bi1:11,bc1:5,bi2:20,bc2:11,bi3:23,bc3:14}};
 const recOf=k=>{const S=SPOT[k];return REC[landOf(k)][S.g||(S.fk?k.slice(2):k)]},recGap=k=>G.party().length<RULE.team?0:recOf(k)-teamAv(); // 팀을 다 짜기 전에는 한 마리씩만 나오니 겁주지 않는다
 const recT=k=>{const d=recGap(k);return`<span class="rec ${d>3?'r2':d>0?'r1':'r0'}">권장 Lv.${recOf(k)}${d>3?'<br>아직 벅차요!':''}</span>`};
 const tooHard=k=>recGap(k)>3;
