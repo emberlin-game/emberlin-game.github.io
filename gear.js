@@ -44,12 +44,11 @@ const gearRow=()=>{const w=gAt('w');return`<div class="gsl">${Object.keys(SLOTN)
 // 같은 자리에 낀 장비와 비교: 바꿔 끼면 달라지는 능력과 기술
 const gCmp=(x,s)=>{const w=gAt(s);if(!w)return'';const v=o=>[...gSt(o),o.eg||0],a=v(x),b=v(w),d=a.map((n,i)=>[i<4?STN[i]:'차례마다 엠버',n-b[i]]).filter(e=>e[1]).map(([n,e])=>`<span class="${e>0?'up':'dn'}">${n} ${e>0?'▲':'▼'}${Math.abs(e)}</span>`),p=gSk(x),q=gSk(w),D=o=>o?skD(o):'';if(p&&q){if(p.n!=q.n)d.push(`<span class="sk">${q.n} → ${p.n}</span>`);else if(D(p)!=D(q))d.push(`<span class="sk">${p.n} ${D(q)} → ${D(p)}</span>`)}
   return`<div class="gcp">${gSvg(w.k,w.t)}<div><small>장착 중 <b>${gName(w)}</b>에서 바꾸면</small><p>${d.join('')||'능력이 똑같아요'}</p></div></div>`};
-// 가진 장비 한 줄: 능력, 장착·벗기, 팔기, 분해
-const gRow=(x,s)=>{const on=Object.keys(gEq()).find(k=>gEq()[k]==x.id),low=heroM().lv<GT[x.t].lv;return`<div class="gr1 ${on?'on':''}">${gSvg(x.k,x.t)}<div><h4>${gName(x)}${gBest(x)?' <b class="gbs">최상</b>':''}${F.gn.has(x.id)?' <b class="gnb">새로 얻음</b>':''}</h4><p>${gStat(x)}</p>${gSkill(x)}</div><div class="bt">${on?`<button data-a="goff" data-v="${on}">벗기</button>`:`<button class="go" data-a="gon" data-v="${x.id}:${s}" ${low?'disabled':''}>${low?`Lv.${GT[x.t].lv}부터`:'장착'}</button><div class="bt2"><button data-a="gsell" data-v="${x.id}">${F.sl==x.id?'정말?':'팔기'}<small>${gPrice(x)}골드</small></button><button data-a="gsalv" data-v="${x.id}">${F.sl=='s'+x.id?'정말?':'분해'}<small>${MATS[MOF[x.k]].n}</small></button></div>`}</div>${on?'':gCmp(x,s)}</div>`},gBack=()=>redraw(()=>inS('가방')?bagTab():gearPick(F.gs));
+// 가진 장비 한 줄: 능력, 장착·벗기, 분해 (파는 기능은 없다)
+const gRow=(x,s)=>{const on=Object.keys(gEq()).find(k=>gEq()[k]==x.id),low=heroM().lv<GT[x.t].lv;return`<div class="gr1 ${on?'on':''}">${gSvg(x.k,x.t)}<div><h4>${gName(x)}${gBest(x)?' <b class="gbs">최상</b>':''}${F.gn.has(x.id)?' <b class="gnb">새로 얻음</b>':''}</h4><p>${gStat(x)}</p>${gSkill(x)}</div><div class="bt">${on?`<button data-a="goff" data-v="${on}">벗기</button>`:`<button class="go" data-a="gon" data-v="${x.id}:${s}" ${low?'disabled':''}>${low?`Lv.${GT[x.t].lv}부터`:'장착'}</button><div class="bt2"><button data-a="gsalv" data-v="${x.id}">${F.sl=='s'+x.id?'정말?':'분해'}<small>${MATS[MOF[x.k]].n}</small></button></div>`}</div>${on?'':gCmp(x,s)}</div>`},gBack=()=>redraw(()=>inS('가방')?bagTab():gearPick(F.gs));
 // 칸을 누르면: 가진 장비 고르기
 function gearPick(s){if(F.gs!=s||!inS(SLOTN[s]))F.gn=new Set(gNewIn(s));if(F.gn.size&&G.d.gnew){G.d.gnew=gNew().filter(id=>!F.gn.has(id))}F.gs=s;const L=gInv().filter(x=>GEAR[x.k].s==s[0]).sort((a,b)=>F.gn.has(b.id)-F.gn.has(a.id)||b.t-a.t||a.k.localeCompare(b.k));
   sheet(SLOTN[s],`<div class="gl"><div class="row"><button data-a="me">캐릭터로</button><button class="go" data-a="gshop" data-v="${s[0]}">상점에서 보기</button></div>${L.map(x=>gRow(x,s)).join('')||'<p class="mut">아직 가진 장비가 없어요.</p>'}</div>`,1)}
-const gPrice=x=>Math.floor(GEAR[x.k].c[x.t]*.25);
 function gWear(f){const m=heroM(),r=m.hp/maxHp(m);f();hsSync(m);m.hp=m.hp>0?Math.max(1,Math.round(maxHp(m)*Math.min(1,r))):0}
 // 상점 장비 칸
 function gearShop(){const t=F.gt??(F.gt=Math.max(0,GT.findLastIndex(g=>heroM().lv>=g.lv))),lv=heroM().lv,D=G.d,own=k=>gInv().filter(x=>x.k==k&&x.t==t).length;
@@ -57,8 +56,7 @@ function gearShop(){const t=F.gt??(F.gt=Math.max(0,GT.findLastIndex(g=>heroM().l
 Object.assign(A,{gslot:s=>{F.sl=0;gearPick(s)},gtier(t){F.gt=+t;redraw(shopTab)},gshop(s){F.sh='gear';F.gt=undefined;shopTab();const e=$('gs-'+s);if(e)e.scrollIntoView({block:'start'})},
   gbuy(k){const t=F.gt,c=GEAR[k].c[t];if(G.d.gold<c||heroM().lv<GT[t].lv)return;G.d.gold-=c;const x={id:'g'+(++uid),k,t},s=GEAR[k].s,E=gEq();gInv().push(x);const free=gAt(s)?0:s;if(free)gWear(()=>{E[free]=x.id});sfx('seal');toast(`${gName(x)}: ${free?'바로 장착했어요':'캐릭터에서 장착해요'}`);redraw(shopTab)},
   gon(v){const[id,s]=v.split(':'),x=gInv().find(o=>o.id==id),E=gEq();if(!x||heroM().lv<GT[x.t].lv||GEAR[x.k].s!=s[0])return;gWear(()=>{E[s]=x.id});F.bk=bagKey(x);sfx('up');gBack()},
-  goff(s){const x=gAt(s);gWear(()=>{delete gEq()[s]});if(x)F.bk=bagKey(x);gBack()},
-  gsell(id){const x=gInv().find(o=>o.id==id);if(!x||Object.values(gEq()).includes(id))return;if(F.sl!=id){F.sl=id;return gBack()}F.sl=0;G.d.inv=gInv().filter(o=>o!==x);G.d.gold+=gPrice(x);toast(`${gName(x)}: 골드 +${gPrice(x)}`);gBack()}});
+  goff(s){const x=gAt(s);gWear(()=>{delete gEq()[s]});if(x)F.bk=bagKey(x);gBack()}});
 
 // ── 가방: 가진 장비를 한눈에, 재료는 옆 칸(loot.js matTab) ──
 const bagHead=t=>`<div class="row"><button data-a="me">캐릭터로</button></div><div class="seg bgt"><button data-a="bag" data-v="g" class="${t=='g'?'on':''}">장비</button><button data-a="bag" data-v="m" class="${t=='m'?'on':''}">재료</button></div>`;

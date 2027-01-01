@@ -1,5 +1,5 @@
-// ── 드랍, 분해, 재료. 앞마당은 낡은 장비만 떨어진다. 다른 사냥터가 생기면 DROP에 지도 이름으로 더한다 ──
-const DROP={field:{t:0,p:.05,rare:.5,acc:.06}};DROP.high=DROP.c=DROP.cs=DROP.field; // acc 떨어진 장비가 목걸이·반지일 확률, t 장비 단계, p 이긴 싸움마다 확률, rare 이로치를 쓰러뜨릴 때마다 확률
+// ── 드랍, 분해, 재료. 앞마당과 고원은 낡은 장비, 해안과 난파선은 튼튼한 장비. 다른 사냥터가 생기면 DROP에 지도 이름으로 더한다 ──
+const DROP={field:{t:0,p:.05,rare:.5,acc:.06}};DROP.high=DROP.field;DROP.c=DROP.cs={...DROP.field,t:1}; // acc 떨어진 장비가 목걸이·반지일 확률, t 장비 단계, p 이긴 싸움마다 확률, rare 이로치를 쓰러뜨릴 때마다 확률
 // 재료: r 분해해서 얻는 것, n 100개를 모아 만드는 것
 const MATS={cloth:{r:'낡은 원단',n:'원단'},iron:{r:'부식된 철',n:'철'},leather:{r:'찢어진 가죽',n:'가죽'},wood:{r:'갈라진 나무',n:'나무'},ember:{r:'엠버가루',n:'엠버조각'}};
 const MOF={bow:'wood',staff:'wood',spear:'iron',shield:'wood',hheavy:'iron',aheavy:'iron',hlight:'leather',alight:'leather',hrobe:'cloth',arobe:'cloth',ward:'ember',thorn:'ember'};
