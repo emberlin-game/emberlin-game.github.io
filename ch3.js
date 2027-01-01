@@ -35,7 +35,7 @@ const LONE3={saeum:['다들 가고 나니까… 잎이 한 장도 안 돋아.',[
   yeoul:['다들 가 버려서… 문 안이 너무 조용해졌어.',['윤슬','저 아이의 소라 껍데기에는, 요즘 제 울음만 담기더구나.'],'나도… 따라가도 돼?']};
 const ITEM3={h:'나무 자루',b:'손자국 찍힌 가죽',e:'은빛 끈',d:'무뎌지지 않는 쇳조각'};
 const LAST3=()=>[['정령의 문','네가 품은 물건을 꺼내 보아라.'],['',`${iga(ITEM3[RC]||ITEM3.h)} 떨린다. 멀리서 똑같은 떨림이 세 번 돌아온다.`],['정령의 문','그것은 넷 가운데 하나다. 나머지 셋도 지금 깨어났다.'],['','길을 막은 뿌리가 풀린다. 문 너머에 이끼 할멈이 서 있다.','open'],[ME,'할머니는 알고 있었죠. 나무가 베였다는 거.'],['이끼 할멈','나는 거기 있었느니. 막지도, 말하지도 못했지.'],['','할멈의 눈에서 처음으로 눈물이 떨어졌다. 떨어진 자리에 결정이 맺혔다.']];
-const END3=()=>`<div class="qp"><div class="qst" style="background-image:url(${SPIRITBG});background-position:50% 22%"></div><h3>베인 나무</h3><p>세계수는 쓰러진 것이 아니라 베였다.</p><p>네 종족의 발소리가 그 밤 그 자리에 있었다.</p><p>그리고 나와 닮은 얼굴 하나가, 이 카드를 들고 도망쳤다.</p><div class="sum" style="display:block"><b>4장</b>은 준비 중이에요. 그동안 정령의 뜰을 지나 <b>다른 종족의 땅</b>에서 새 엠버린을 만나 봐요!</div></div>`,SPIRITBG='img/battle_s.webp';
+const END3=()=>`<div class="qp"><div class="qst" style="background-image:url(${SPIRITBG});background-position:50% 22%"></div><h3>베인 나무</h3><p>세계수는 쓰러진 것이 아니라 베였다.</p><p>네 종족의 발소리가 그 밤 그 자리에 있었다.</p><p>그리고 나와 닮은 얼굴 하나가, 이 카드를 들고 도망쳤다.</p><div class="sum" style="display:block">돌계단 너머 <b>호박빛 해안</b>으로 가는 길이 열렸어요!<br>새 엠버린 여덟 쌍이 기다려요.</div></div>`,SPIRITBG='img/battle_s.webp';
 // ── 퀘스트 ──
 const kq=(k,go)=>({id:'k_'+k,ch:3,n:`${KSP[k].king} ${KSP[k].n}에게 인정받기`,need:1,ring:15,gold:1500,gc:2,go:()=>goKing(k),h:()=>'',ok:()=>kOk(k),
  t:()=>`<div class="qst" style="background-image:url(${SPIRITBG});background-position:50% 22%"></div><table class="qt"><tr><th>속성</th><td>${KSP[k].el} (${EWK[KSP[k].el]}에 약해요)</td></tr><tr><th>조심</th><td>${{aram:'다치면 숨을 골라 회복해요',neoruk:'바위 등이 피해를 되돌려줘요',ure:'아주 빨라서 잘 피해요',ingeol:'절반이 남으면 훨씬 뜨거워져요',yunseul:'안개 속에서는 잘 안 맞아요'}[k]}</td></tr></table><p>쓰러뜨리는 싸움이 아니에요. <b>나를 보여 주는</b> 시험이에요.</p>`,how:'정령의 뜰에서 <b>일렁이는 빛</b>을 찾아가요. 져도 잃는 건 없어요'});
@@ -77,7 +77,7 @@ async function five3(){if(G.busy||B.on||!Q.is('five3'))return;const[s,s2]=pickSp
   if(s2){const L=LONE3[s2],n=SPEC[s2].n;await chat3([['','…똑.'],[ME,'…하나 더 있어?'],['',`안개 속에 ${iga(n)} 혼자 서 있다.`,'spirit'],[n,L[0]],L[1],[n,L[2]]],{spirit:()=>{SPV={s:s2,t0:performance.now()};sfx('seal')}});
     G.busy=1;vox({s:s2},'cry',{at:.2});await scene({img:s2+1,t:`${iga(n)} 카드 안으로 들어갔다!`,s:`${SPEC[s2].el} 속성 중급정령 · 이제 혼자가 아니에요`});G.busy=0;SPV=null;await chat3([['아람','이제 다섯이 다 모였구나. 사이좋게 지내거라.']])}
   FV=0;G.d.c3=2;G.d.spr=s;G.busy=1;for(const x of s2?[s,s2]:[s]){const m=newMon(x,1,roll(RULE.reP));m.lock=true;await addMon(m)}G.busy=0;G.save();hud()}
-async function last3(){if(G.busy||B.on)return;if(!Q.is('last3'))return hush('',(G.d.c3||0)>=3?'계단 너머로 바람이 분다. 다음 땅은 아직 준비 중이다.':'굵은 뿌리가 돌문을 단단히 막고 있다.');
+async function last3(){if(G.busy||B.on)return;if(!Q.is('last3'))return hush('',(G.d.c3||0)>=3?'계단 너머에서 짠 바람이 불어온다.':'굵은 뿌리가 돌문을 단단히 막고 있다.');
   G.p.up=true;await chat3(LAST3(),{open:()=>{OP3=performance.now();sfx('boom')}});G.d.c3=3;G.save();sheet('3장 끝',END3())}
 // ── 뜰에 그리는 것: 문과 자리 이름, 일렁이는 빛, 불이 켜진 돌기둥 ──
 const DOTS=(()=>{const O={};return c=>O[c]||(O[c]=(()=>{const v=document.createElement('canvas');v.width=v.height=96;const g=v.getContext('2d'),r=g.createRadialGradient(48,48,0,48,48,48);r.addColorStop(0,c+'ff');r.addColorStop(.3,c+'e0');r.addColorStop(.6,c+'55');r.addColorStop(1,c+'00');g.fillStyle=r;g.fillRect(0,0,96,96);return v})())})();
@@ -85,7 +85,7 @@ const dot=(g,c,x,y,r)=>g.drawImage(DOTS(c),x-r,y-r,r*2,r*2);
 function spiritFx(g,t){g.globalCompositeOperation='lighter';KS.forEach((k,i)=>{if(!kOk(k))return;const[x,y]=PILL[i],q=LIT&&LIT.k==k?Math.min(1,(performance.now()-LIT.t0)/900):1,r=(46+7*Math.sin(t*2.4+i))*q;g.globalAlpha=.75;dot(g,KC[k][1],x,y-4,r*1.25);g.globalAlpha=.8;dot(g,KC[k][0],x,y-10,r*.42)});
   if((G.d.c3||0)>=3||OP3){const q=OP3?Math.min(1,(performance.now()-OP3)/1600):1;g.globalAlpha=q*(.8+.1*Math.sin(t*1.7));dot(g,'#bfeaff',...DOOR3,120);dot(g,'#fff4c0',DOOR3[0],DOOR3[1]+10,70)}
   g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-function spiritLab(lab){for(const r in SG){const[x,y]=SG[r].at;lab(HIGHS[r].n,x,r=='h'?y+118:r=='d'?y-215:y-205)}lab((G.d.c3||0)>=3?'새로 열린 길':'뿌리에 막힌 길',DOOR3[0]-20,DOOR3[1]-110)}
+function spiritLab(lab){for(const r in SG){const[x,y]=SG[r].at;lab(HIGHS[r].n,x,r=='h'?y+118:r=='d'?y-215:y-205)}lab((G.d.c3||0)>=3?'호박빛 해안으로':'뿌리에 막힌 길',DOOR3[0]-20,DOOR3[1]-110)}
 // 일렁이는 빛 덩어리와 빌려 입은 모습. 모습은 물결치며 잡히고, 물결치며 풀린다
 function kingDraw(g,o,t){const k=o.kg,v=o.v,i=o.img,h=o.th,w=i.width?h*i.width/i.height:h;shadow(g,o.x,o.y-3,(w*.3)*(.55+.45*v));
   if(v<1){g.save();g.globalAlpha=(1-v)*.62;const R=66+4*Math.sin(t*2);for(let j=0;j<4;j++){const a=t*(.9+j*.17)+j*1.7;dot(g,KC[k][1],o.x+Math.cos(a)*16*(1+v*2),o.y-72+Math.sin(a*1.3)*13-v*h*.2,R*(1+v*.9))}g.globalAlpha=(1-v)*.9;dot(g,KC[k][0],o.x,o.y-72-v*h*.2,27+4*Math.sin(t*3.1));for(let j=0;j<7;j++){const a=t*.7+j*.9,q=(t*.35+j/7)%1;g.globalAlpha=(1-v)*(1-q);dot(g,KC[k][0],o.x+Math.sin(a*2)*44,o.y-30-q*120,6)}g.restore()}

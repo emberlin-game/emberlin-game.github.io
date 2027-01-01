@@ -80,9 +80,9 @@ async function thornScene(){if(G.busy||B.on)return;if(!Q.is('thorn')){TQ=[];talk
   G.p.up=true;await chat(chap().thorn);
   G.d.c1=3;G.save();sheet('1장 끝',chap().end)}
 // 지도에 서 있는 인물
-function npcList(){const L=G.map=='s'?npcList3():RL!=RC&&G.map!='town'?[]:npcList0();if(mapS()<1)for(const o of L)o.h*=mapS()+.06;return L}
+function npcList(){const L=isCo(G.map)?npcList4():G.map=='s'?npcList3():RL!=RC&&G.map!='town'?[]:npcList0();if(mapS()<1)for(const o of L)o.h*=mapS()+.06;return L}
 function npcList0(){const C=chap();if(!C)return[];const L=[];if(G.map=='town')L.push({k:'maru',n:elder().n,img:NIMG[C.npc],x:832,y:1268,h:({dusk:134,moru:104,sia:140})[C.npc]||114,go:goMaru});
   else if(G.map=='high'){if(typeof CH2=='object'&&roanAt()){const[x,y]=MAPS.high.start;L.push({k:'roan',n:'로안',img:NIMG.roan,x:x-95,y:y-85,h:122,go:goRoan})}}
   else if(G.map=='field'){if(c1()==0&&Q.is('boar'))L.push({k:'boar',n:SPEC[C.boss].n,img:IMG[C.boss+1],x:965,y:488,h:178,red:1,go:goBoar});if(c1()>=2){const o=highOn()?70:0; /* 길이 열리면 양옆으로 비켜선다 */L.push({k:'roan',n:'로안',img:NIMG.roan,x:900-o,y:478,h:112,go:goThorn},{k:'moss',n:'이끼 할멈',img:NIMG.moss,x:1032+o,y:484,h:112,go:goThorn})}}return L}
-function npcDraw(g,o,t){if(o.kg)return kingDraw(g,o,t);const i=o.img;if(!i.width)return;const w=o.h*i.width/i.height;shadow(g,o.x,o.y-3,w*.36);g.save();g.translate(o.x,o.y);g.scale(1,1+.012*Math.sin(t*2.1+o.x));if(o.al!=null)g.globalAlpha=o.al;g.drawImage(i,-w/2,-o.h,w,o.h);g.restore()}
-const npcAt=(x,y)=>npcList().find(o=>{const w=o.img.width?o.h*o.img.width/o.img.height:80;return Math.abs(x-o.x)<w/2+8&&y>o.y-o.h-8&&y<o.y+12});
+function npcDraw(g,o,t){if(o.kg)return kingDraw(g,o,t);if(o.sp)return sparkDraw(g,o,t);const i=o.img;if(!i.width)return;const w=o.h*i.width/i.height;shadow(g,o.x,o.y-3,w*.36);g.save();g.translate(o.x,o.y);g.scale(o.face&&G.p.x<o.x?-1:1,1+.012*Math.sin(t*2.1+o.x));if(o.al!=null)g.globalAlpha=o.al;g.drawImage(i,-w/2,-o.h,w,o.h);g.restore()}
+const npcAt=(x,y)=>npcList().reverse().find(o=>{const w=o.img.width?o.h*o.img.width/o.img.height:80;return Math.abs(x-o.x)<w/2+8&&y>o.y-o.h-8&&y<o.y+12});
