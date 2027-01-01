@@ -335,8 +335,10 @@ Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',e
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
-const NM=m=>m.s!='hero'&&m.ev&&SPEC[m.s].en||SPEC[m.s].n,ro=w=>{const j=(w.charCodeAt(w.length-1)-44032)%28;return w+(j&&j!=8?'으로':'로')}; // 이름: 성체는 en. ro: 으로/로
-const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를'),iga=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'이':'가');
+// 마지막 글자의 받침 번호 (8 = ㄹ). 별명에는 숫자와 영문도 온다
+const bat=w=>{const c=w.charCodeAt(w.length-1);if(c>=44032&&c<=55203)return(c-44032)%28;const x=w.slice(-1).toLowerCase();return/[178lr]/.test(x)?8:/[036mn]/.test(x)?1:0};
+const KN=m=>m.s!='hero'&&m.ev&&SPEC[m.s].en||SPEC[m.s].n,NM=m=>m.nk||KN(m), /* KN: 종류 이름, NM: 별명(m.nk)이 있으면 별명 */ro=w=>{const j=bat(w);return w+(j&&j!=8?'으로':'로')}; // 이름: 성체는 en. ro: 으로/로
+const eul=w=>w+(bat(w)?'을':'를'),iga=w=>w+(bat(w)?'이':'가');
 const tot=a=>a[0]/4+a[1]+a[2]+a[3];
 // 희귀도(rk): 없음 일반, 1 희귀, 2 퓨전·복권. 카드에는 보석, 이름에는 색으로 보인다. 급수(테두리)나 이로치(색이 다름, m.rare)와는 다른 것
 // 화면에 보이는 합은 공격+방어+속도뿐이다(보이는 숫자 그대로 더한다). 급수는 체력/4까지 넣은 tot으로 따로 매기고, 그 식은 화면에 쓰지 않는다
@@ -502,7 +504,7 @@ let RL='h';for(const r of['h','e','d','b']){const P=PETS[r],Z=ZNAME[r],c=(k,o)=>
 const spOpen=()=>(G.d.c3||0)>=1,landOf=k=>SPOT[k].rc||RC,mapOf=k=>SPOT[k].m||'field',fk=k=>RL==RC?k:RL+'_'+k; // fk: 지금 땅의 앞마당 자리 이름
 const zoneOf=s=>{const r=(GET[s]||[]).find(r=>r.t=='zone');if(!r)return null;const h=homeOf(s);return h!=RC&&!SPOT[r.k].rc?h+'_'+r.k:r.k}; // Lv.1이 나오는 자리
 const spOn=()=>bookR4().flatMap(x=>x.L); // 카드북에 보이는 종류
-const jo=(w,a,b)=>w+((w.charCodeAt(w.length-1)-44032)%28?a:b); // 받침에 따라 은/는, 과/와
+const jo=(w,a,b)=>w+(bat(w)?a:b); // 받침에 따라 은/는, 과/와
 const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='c'?'cmid':G.map=='cs'?'cs0':G.map=='high'?HPX[RL]+'mid':fk(y>1330&&x>650?'rat':'mid')};
 const avLv=k=>{const[a,b]=SPOT[k].lv;return Math.round((a+b)/2)},teamAv=()=>{const L=G.party();return L.length?Math.round(L.reduce((a,m)=>a+m.lv,0)/L.length):1};
 // 권장 레벨: 장비 없는 평범한 팀(캐릭터 + C~A급 엠버린 둘)이 이어서 사냥해도 90% 넘게 이기는 가장 낮은 팀 평균 레벨. 자리마다 수백 판씩 싸워서 잰 값 (여러 팀 가운데 약한 쪽). 사냥터 레벨이나 전투 규칙을 바꾸면 다시 잰다
