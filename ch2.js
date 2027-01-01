@@ -11,7 +11,7 @@ const CH2=[
  {id:'one2',ch:2,get n(){return SPOT[hz(3)].n+'에서 Lv.1 봉인하기'},need:1,ring:15,gold:300,at:()=>hip()[0],go:()=>{F.seal=0;sealTab()},h:()=>sealH(()=>hip()[0])(),pg:()=>[Math.min(1,kindN()),1],ok:()=>kindN()>0,
   t:()=>`${imgs(hip()[0]+1,hip()[1]+1)}<p><b>Lv.1</b>은 <b>노란 이름</b>의 자리에서만 나와요.<br>함께 나오는 엠버린은 <b>Lv.${lvT(hz(3))}</b></p>`,get how(){return`<b>포획</b> → ${SPEC[hip()[0]].n} → <b>잡으러 가기</b>`}},
  winQ('win1',0,{ring:10,gold:500,t:()=>`${imgs(...SPOT[hz(0)].ps.map(s=>s+1))}<table class="qt"><tr><th>사냥터</th><td>경험치와 골드가 많아요</td></tr><tr><th>Lv.1 자리</th><td>새 엠버린을 잡아요</td></tr></table>`}),
- lvQ('lv15',15,0,{ring:20,gold:800,t:()=>`<p>다음은 <b>${SPOT[hz(1)].n}</b>이에요.<br>Lv.${lvT(hz(1))} 엠버린이 나와요.</p>`}),
+ lvQ('lv15',20,0,{ring:20,gold:800,t:()=>`<p>다음은 <b>${SPOT[hz(1)].n}</b>이에요.<br>Lv.${lvT(hz(1))} 엠버린이 나와요.</p>`}),
  winQ('win2',1,{ring:15,gold:800,talk:1,t:()=>`${imgs(...SPOT[hz(1)].ps.map(s=>s+1))}<p>속성을 보고 팀을 바꾸면 훨씬 쉬워요.</p>`}),
  {id:'kind',ch:2,n:'새 엠버린 3종류 봉인하기',need:3,ring:20,scent:50,at:()=>nextKind(),go:()=>{F.seal=0;sealTab()},h:()=>sealH(nextKind)(),pg:()=>[Math.min(3,kindN()),3],ok:()=>kindN()>=3,
   t:()=>`${imgs(...hip().filter(s=>!SPEC[s].rk).slice(0,4).map(s=>s+1))}<p><b>Lv.1</b>로 잡은 것만 세요.<br>카드북이 차오를 거예요!</p>`,how:'<b>포획</b> → 아직 없는 엠버린 → <b>잡으러 가기</b>'},
