@@ -344,7 +344,7 @@ const t3=a=>+[1,2,3].reduce((s,i)=>s+ +(+a[i]).toFixed(2),0).toFixed(2);
 const RKN=['','희귀','특급'],rkOf=s=>SPEC[s]&&SPEC[s].rk||0,rkC=s=>rkOf(s)?' rk'+rkOf(s):'',GEM='<svg viewBox="0 0 20 22"><path class="ga" d="M10 1L18 7L10 21L2 7Z"/><path class="gb" d="M10 1L13.500 7L10 21L6.500 7Z"/><path class="gc" d="M2 7H18"/></svg>';
 const gem=s=>rkOf(s)?`<span class="gem g-rk${rkOf(s)}" role="img" aria-label="${RKN[rkOf(s)]}">${GEM.repeat(rkOf(s))}</span>`:'',rkB=s=>rkOf(s)?`<span class="rkb rb${rkOf(s)}">${GEM}${RKN[rkOf(s)]}</span>`:'',rkNm=(s,t)=>rkOf(s)?`<b class="rkn${rkC(s)}">${t}</b>`:t;
 const form=m=>m.s=='hero'?(B.on&&stance()?poseK():'hero1'):m.s+(big(m)?2:1),big=m=>!!m.ev&&!SPEC[m.s].noev; // big: 모습이 바뀐 성체인가 (정령은 모습이 바뀌지 않는다)
-const STN=['체력','공격','방어','순발력'],SPN=['활력','완력','근력','민첩'],S1=['체','공','방','순'],evoGot=m=>Array.isArray(m.evp)?m.evp.reduce((a,b)=>a+b,0):0,evoWait=m=>!!m.ev&&evoGot(m)<RULE.evoPt; // 진화했지만 아직 다 나누지 않음. 10포인트이던 때 진화한 엠버린은 모자란 만큼만 더 받는다 (m.evp: 체공방속에 준 포인트)
+const STN=['체력','공격','방어','순발력'],SPN=['활력','완력','근력','민첩'],S1=['체','공','방','순'],SPE=['체력','공격력','방어력','순발력'],evoGot=m=>Array.isArray(m.evp)?m.evp.reduce((a,b)=>a+b,0):0,evoWait=m=>!!m.ev&&evoGot(m)<RULE.evoPt; // 진화했지만 아직 다 나누지 않음. 10포인트이던 때 진화한 엠버린은 모자란 만큼만 더 받는다 (m.evp: 체공방속에 준 포인트)
 const lack=m=>tot(SPEC[m.s].ss)-tot(m.i0);           // 최고(SS) 초기치 총합과의 차이. S 기준은 최고보다 1포인트(체력 4) 낮다
 function initG(m){const d=lack(m);return d<.4?5:d<1.2?4:d<1.9?3:d<3.9?2:d<5.2?1:0}
 function rollInit(s,g){const d=[pick([5.5,6,6.5]),pick([4,4.5,5]),pick([2,2.5,3]),1.5,1,0][g],a=[...SPEC[s].ss];let r=d;
