@@ -51,9 +51,13 @@ function qev(k,at){const q=Q.cur();if(!q)return;
   if(q.id=='kind'&&k=='got'&&Q.s.a&&G.d.auto.on&&G.d.auto.k==Q.s.a&&gotI(Q.s.a)&&!q.ok()){const n=Q.s.a=nextKind();setTimeout(()=>{if(G.d.auto.on&&!B.on)startAuto(n)},700)} /* 퀘스트로 떠난 포획은 다음 종류로 이어진다 */
   if(q.id=='door'&&k=='win'&&heroM().lv>=30&&!Q.s.up){Q.s.up=1;toast('캐릭터 Lv.30! 이제 정령의 문으로 가 봐요')}
   if(k=='win'&&q.z&&q.z()==at||k=='win'&&(q.id=='hunt'||q.id=='grass'&&G.d.auto.k=='grass')||k=='heal'&&q.id=='heal'||k=='detail'&&(q.id=='stat'||q.id=='grade')&&Q.s.s||k=='quiz'&&q.id=='elem'||k=='got'&&q.id=='auto'){Q.s.c++;G.save()}}
+// 전투가 끝나자마자 완료한다: 다음 싸움이 시작되기 전에
+const qFin=()=>{const q=Q.cur();if(q&&!G.chat&&!$('ghost')&&q.ok(Q.s))qDone()};
+// Lv.1만 세는 봉인 퀘스트에서 Lv.2 이상을 잡았을 때
+const qNeed1=m=>{const q=Q.cur();return!!q&&isWild(m)&&!q.ok(Q.s)&&(q.sp?q.sp==m.s:['one2','kind','one4'].includes(q.id))};
 const gift=q=>[q.ring?`빈 카드 ${q.ring}장`:'',q.gold?`골드 ${q.gold.toLocaleString()}`:'',q.gc?`금빛 카드 ${q.gc}장`:'',q.scent?`향수 ${q.scent}번`:''].filter(Boolean).join(', ');
 // 화면 왼쪽에 띄우는 진행도 [지금, 목표]. 레벨 퀘스트는 목표 레벨이 된 엠버린 수
-const qPg=q=>q.pg?q.pg():[Math.min(Q.s.c,q.need),q.need],lvN=(L,n)=>[Math.min(2,L.filter(m=>m.lv>=n).length),2];
+const qPg=q=>q.pg?q.pg():[q.ok(Q.s)?q.need:Math.min(Q.s.c,q.need),q.need],lvN=(L,n)=>[Math.min(2,L.filter(m=>m.lv>=n).length),2];
 function questPage(){const s=Q.s,q=Q.cur();if(!q)return;s.s=1;G.save();sheet('퀘스트',`<div class="qp"><span class="qn">${q.ch?`${qNo()[0]} · `:''}${qNo()[1]} / ${qNo()[2]}</span><h3>${q.n}</h3>${q.t()}<div class="sum" style="display:block"><b>할 일</b>${q.need>1?` (${Math.min(s.c,q.need)}/${q.need})`:''}<br>${q.how}</div><p class="mut">보상: ${gift(q)}</p><div class="row"><button class="go" data-a="qgo">하러 가기</button></div></div>`);hud()}
 const QZ=()=>({땅:['번개',['숲','번개','물']],번개:['물',['땅','불','물']],물:['불',['숲','불','땅']]})[SPEC[pT()].el]||['땅',['불','땅','물']]; // [정답, 보기]
 function quiz(no){sheet('퀘스트',`<div class="qp"><div class="wh" style="width:min(100%,240px)">${wheelSvg(1)}</div><h3>${SPEC[pT()].el} 속성 ${jo(nT(),'은','는')}<br>누구에게 강할까요?</h3>${no?'<p style="color:var(--red)">아쉬워요! 화살표를 따라가 보세요.</p>':''}<div class="row">${QZ()[1].map(e=>`<button data-a="qans" data-v="${e}" style="background:${EC[e][1]};color:#fff">${e}</button>`).join('')}</div></div>`)}
@@ -81,7 +85,7 @@ let qT=0,qEl=null;function qTick(now){if(now-qT<140||$('ghost'))return;qT=now;co
   {const w=qNew();if(bar.classList.contains('qnew')!=w)bar.classList.toggle('qnew',w)}
   if(talks().length&&free&&!qBusy()){if(!SH.open&&hid('talk'))talk2();return}
   if(q){const[n,t]=qPg(q),h=`<span>${qNew()?'새 퀘스트!':'퀘스트 진행'}</span><b>${q.n}</b><i>( ${n} / ${t} )</i>`;if(bar.dataset.h!=h){bar.dataset.h=h;bar.innerHTML=h}}
-  let el=null;if(q&&free){const s=Q.s;if(q.ok(s)&&hid('talk')||q.ok(s)&&SH.open&&q.need){qDone();return}if(!s.s&&!SH.open&&hid('talk')&&!qBusy()){questPage();return}
+  let el=null;if(q&&free){const s=Q.s;if(q.ok(s)){qDone();return} /* 혼잣말이 떠 있어도 기다리지 않는다 */if(!s.s&&!SH.open&&hid('talk')&&!qBusy()){questPage();return}
     if(s.s&&q.h&&!inS('퀘스트')){const c=q.h();if(c)el=[...document.querySelectorAll(c)].find(e=>e.offsetWidth)||null}}
   if(el!==qEl){if(qEl)qEl.classList.remove('hint');if(el)el.classList.add('hint');qEl=el}
   const a=$('qarrow');a.classList.toggle('hide',!el);if(el){const r=el.getBoundingClientRect(),up=r.top<70;a.style.left=r.left+r.width/2+'px';a.style.top=(up?r.bottom+8:r.top-40)+'px';a.classList.toggle('up',up);if(SH.open){const b=$('shB').getBoundingClientRect();if(r.bottom>b.bottom+4||r.top<b.top-4)el.scrollIntoView({block:'center'})}}}
