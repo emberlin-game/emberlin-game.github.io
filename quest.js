@@ -11,6 +11,10 @@ const QS=[
   t:()=>`<table class="qt"><tr><th>공격</th><td>엠버 0</td></tr><tr><th>기술</th><td>숫자만큼 엠버 사용</td></tr><tr><th>방어</th><td>피해 절반</td></tr><tr><th>봉인</th><td><b>캐릭터</b>만 할 수 있어요</td></tr></table>`,get how(){return jo(elder().c,'과','와')+' <b>연습 전투</b>'}},
  {id:'hunt',n:'들쥐를 3번 이기기',need:3,ring:5,at:()=>'rat',go:()=>huntTab(),h:huntH('rat'),ok:q=>q.c>=3||topLv()>=4,
   t:()=>`${imgs('rat1')}<p>가면 <b>알아서 싸워요.</b><br>이기면 경험치와 골드!</p>`,how:'<b>사냥</b> → 들쥐 굴 <b>가기</b>'},
+ /* 다시 태어나기 연습: 들쥐는 언제나 무료. 여기서만 고른 뒤 원래 레벨로 돌려준다 (reBack) */
+ {id:'re1',n:'들쥐 다시 태어나게 하기',need:1,ring:5,go:()=>{monTab()},pg:()=>{const r=own('rat');return[r&&r.rd?1:0,1]},
+  h:()=>{const r=own('rat');return!r?'':!SH.open?'#nMon':inS('엠버린')?(inP('rat')?'.cel.rat':'.store .mon.rat'):inS(NM(r))&&reN(r)>0?'.reb [data-a="reroll"]':''},ok:()=>{const r=own('rat');return!r||!!r.rd||reN(r)<=0&&!(r.rh||[]).length},
+  t:()=>`<p>성장이 마음에 안 들면 <b>처음부터 다시</b> 뽑을 수 있어요.<br><b>더 낮아질까 걱정 마세요!</b> 다섯 번을 다 쓴 다음, 나온 값 중에서 골라요.</p><table class="qt"><tr><th>급수</th><td><b class="g0">D</b> · <b class="g1">C</b> · <b class="g2">B</b> · <b class="g3">A</b> · <b class="g4">S</b> · <b class="g5">S+</b> 순서로 좋아요</td></tr><tr><th>성장</th><td><b>키워 봐야</b> 보여요. 많이 키운 뒤에 돌릴수록 정확해요</td></tr><tr><th>들쥐</th><td>다섯 번 모두 <b>무료</b></td></tr><tr><th>다른 엠버린</th><td><b>${RULE.reCost[0]}골드</b>부터, 할수록 비싸져요</td></tr><tr><th>레벨</th><td>다시 태어나면 <b>Lv.1</b>부터 키워요. <b>이번 연습만 특별히</b> 원래 레벨로 돌려줘요!</td></tr><tr><th>야생 엠버린</th><td>다시 뽑기 대신 <b>새로 잡아요</b></td></tr></table>`,how:'<b>엠버린</b> → <b>들쥐</b> → <b>다시 뽑기</b>'},
  {id:'heal',n:'치료소에 들르기',need:1,gold:30,go:()=>visit('heal'),ok:q=>q.c>=1,
   t:()=>`<p>모두 쓰러져도 <b>잃는 건 없어요.</b><br>치료소에서 바로 회복돼요.</p>`,how:'마을 <b>치료소</b> 들르기'},
  {id:'cap1',get n(){return nT()+' 봉인하기'},need:1,ring:5,get sp(){return pT()},at:()=>petAt(pT()),go:()=>{F.seal=0;sealTab()},h:sealH(pT),ok:()=>!!own(pT()),

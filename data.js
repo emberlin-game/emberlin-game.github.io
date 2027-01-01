@@ -365,7 +365,9 @@ function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(
 function splitFix(m){const n=m.lv-m.cl;if(m.cl==1&&m.lv>=RULE.knowLv-6){m.g=m.st.map((v,i)=>(v-m.c0[i])/n);m.nd=[0,0,0,0]}}
 const isWild=m=>m.cl>1;
 // 돌릴 때마다 값을 m.rh에 적어 둔다({n:몇 번째, i0, g}). 다섯 번을 다 쓰면 그중 하나를 딱 한 번 고른다(m.rd). 총성장률이나 급수 구간을 옮기는 저장 변환을 만들 때는 rh도 함께 옮길 것
-const reborn=(m,o)=>{Object.assign(m,{lv:1,cl:1,xp:0,ev:0,i0:[...o.i0],g:[...o.g],st:[...o.i0],c0:[...o.i0],evp:0,nd:[0,0,0,0]});delete m.fd;m.hp=maxHp(m)},reRec=m=>(m.rh=m.rh||[]).push({n:m.rr||0,i0:[...m.i0],g:[...m.g]});
+const reborn=(m,o)=>{Object.assign(m,{lv:1,cl:1,xp:0,ev:0,i0:[...o.i0],g:[...o.g],st:[...o.i0],c0:[...o.i0],evp:0,nd:[0,0,0,0]});delete m.fd;m.hp=maxHp(m)},reRec=m=>(m.rh=m.rh||[]).push({n:m.rr||0,i0:[...m.i0],g:[...m.g]}),
+  // 떠나보내는 값에는 그때까지 키워 본 만큼의 성장만 남긴다. 타고난 성장(g)은 끝까지 보여주지 않는다
+  reSee=m=>{const h=m.rh&&m.rh[m.rh.length-1],o=growth(m);if(h&&o)h.o={lv:m.lv,h:o.h,g:o.g,sure:o.sure}};
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
 function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
