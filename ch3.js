@@ -27,6 +27,12 @@ const COME3=()=>[['','돌기둥 다섯 개가 둥글게 서 있다. 모두 불�
 const ROAN3=()=>[['','로안이 꺼진 돌기둥에 기대앉아 있다. 물에 흠뻑 젖어 있다.'],[ME,'졌어?'],['로안','싸우지도 못했어. 물의 왕이 그러더라. 거짓말하는 사람하고는 안 싸운대.'],[ME,'무슨 거짓말을 했는데?'],['로안','부적, 주운 거라고 했거든.'],['로안','우리 아버지도 여기 왔었대. 다섯 왕한테 다 인정받았대. 그런데 왜 안 돌아왔을까.'],['로안','…먼저 가. 이번엔 진짜로 쉬는 거야.']];
 const FIVE3=()=>[['아람','바람은 없었다.'],['너럭','발소리는 넷이었다.'],['우레','벼락은 안 쳤어.'],['잉걸','밤새 쇠를 벼렸다.'],['윤슬','그리고 수액이 강처럼 흘렀다.'],['정령의 문','성인식의 마지막이다. 네 입으로 말해라. 그 밤에 무슨 일이 있었느냐.'],[ME,'…쓰러진 게 아니에요. 누가, 벤 거예요.'],['','다섯 빛이 한꺼번에 흔들렸다. 아무도 아니라고 말하지 않았다.'],['아람','어른이 되었구나. 헌데 아까부터 네 뒤에 숨은 아이가 있다.'],['','똑, 똑. 안개 속에서 작은 손이 내 카드를 두드린다.'],[ME,'너였구나. 문 두드리던 거.'],['','안개가 걷힌다.','spirit'],['우레','우리가 고른 거 아냐. 쟤가 고른 거지.'],['우레','왜 꼬맹이 모습이냐고? 문틈으로 너를 훔쳐보다가 따라 한 거야.']];
 const HI3={saeum:'네 발소리, 문 너머에서도 좋았어.',dodam:'…무거울까 봐 걱정했어. 안 무거워?',chalna:'왜 이렇게 늦었어! 백 번은 두드렸잖아!',modak:'손 시리지? 내가 옆에 있을게.',yeoul:'울 것 같은 얼굴이네. 괜찮아, 아무한테도 말 안 할게.'};
+// 네 번째 시험: 마지막으로 남은 정령이 외로워서 따라온다 [혼자 남은 말, 정령왕이 거드는 말, 부탁]
+const LONE3={saeum:['다들 가고 나니까… 잎이 한 장도 안 돋아.',['아람','그 아이는 네가 떠난 길목에 매일 씨앗을 심어 두더구나.'],'나도… 네 옆에서 자라도 돼?'],
+  dodam:['…혼자는, 조금 무거웠어.',['너럭','저 아이가 짐을 무겁다 한 것은 처음이다.'],'…나도, 따라가도 돼?'],
+  chalna:['아무도 없으니까… 뛰어갈 데가 없더라.',['우레','쟤가 사흘을 가만히 앉아 있었다니까? 쟤가!'],'나, 나도 가면 안 돼? 이번엔 기다릴게. 진짜로!'],
+  modak:['장갑을 꼈는데도… 손이 시렸어. 이상하지?',['잉걸','불은 곁에 누가 있어야 오래 타는 법이지.'],'나도 네 손 잡아도 돼? 안 뜨겁게 할게.'],
+  yeoul:['다들 가 버려서… 문 안이 너무 조용해졌어.',['윤슬','저 아이의 소라 껍데기에는, 요즘 제 울음만 담기더구나.'],'나도… 따라가도 돼?']};
 const ITEM3={h:'나무 자루',b:'손자국 찍힌 가죽',e:'은빛 끈',d:'무뎌지지 않는 쇳조각'};
 const LAST3=()=>[['정령의 문','네가 품은 물건을 꺼내 보아라.'],['',`${iga(ITEM3[RC]||ITEM3.h)} 떨린다. 멀리서 똑같은 떨림이 세 번 돌아온다.`],['정령의 문','그것은 넷 가운데 하나다. 나머지 셋도 지금 깨어났다.'],['','길을 막은 뿌리가 풀린다. 문 너머에 이끼 할멈이 서 있다.','open'],[ME,'할머니는 알고 있었죠. 나무가 베였다는 거.'],['이끼 할멈','나는 거기 있었느니. 막지도, 말하지도 못했지.'],['','할멈의 눈에서 처음으로 눈물이 떨어졌다. 떨어진 자리에 결정이 맺혔다.']];
 const END3=()=>`<div class="qp"><div class="qst" style="background-image:url(${SPIRITBG});background-position:50% 22%"></div><h3>베인 나무</h3><p>세계수는 쓰러진 것이 아니라 베였다.</p><p>네 종족의 발소리가 그 밤 그 자리에 있었다.</p><p>그리고 나와 닮은 얼굴 하나가, 이 카드를 들고 도망쳤다.</p><div class="sum" style="display:block"><b>4장</b>은 준비 중이에요. 그동안 정령의 뜰을 지나 <b>다른 종족의 땅</b>에서 새 엠버린을 만나 봐요!</div></div>`,SPIRITBG='img/battle_s.webp';
@@ -64,10 +70,13 @@ async function kingScene(k){if(G.busy||B.on||kOk(k))return;const K=KT[k],P=KPOS[
 let LIT=null,FV=0,SPV=null,OP3=0;
 async function roan3(){if(G.busy||B.on)return;if(!Q.is('roan3'))return hush('로안',G.d.rn3?'…먼저 가라니까.':'정답 같은 건 없어. 그냥 솔직하면 돼.');await chat3(ROAN3());G.d.rn3=1;G.save()}
 // 다섯 정령 가운데 아직 카드북에 없는 하나가 따라온다
-const pickSpr=()=>{const L=SPR.filter(s=>!(G.d.book[s]||{}).n);return pick(L.length?L:SPR)};
-async function five3(){if(G.busy||B.on||!Q.is('five3'))return;const s=pickSpr();FV=performance.now();sfx('charge');G.p.up=false;
+const pickSpr=()=>{const L=SPR.filter(s=>!(G.d.book[s]||{}).n);return L.length==2?shuf2(L):[pick(L.length?L:SPR)]},shuf2=L=>Math.random()<.5?[L[0],L[1]]:[L[1],L[0]];
+async function five3(){if(G.busy||B.on||!Q.is('five3'))return;const[s,s2]=pickSpr();FV=performance.now();sfx('charge');G.p.up=false;
   await chat3(FIVE3(),{spirit:()=>{SPV={s,t0:performance.now()};sfx('seal')}});G.busy=1;vox({s},'cry',{at:.2});await scene({img:s+1,t:`${iga(SPEC[s].n)} 카드 안으로 들어갔다!`,s:`${SPEC[s].el} 속성 중급정령 · 스스로 나를 골랐어요`});G.busy=0;
-  await chat3([[SPEC[s].n,HI3[s]]]);SPV=null;FV=0;const m=newMon(s,1,roll(RULE.reP));m.lock=true;G.d.c3=2;G.d.spr=s;G.busy=1;await addMon(m);G.busy=0;G.save();hud()}
+  await chat3([[SPEC[s].n,HI3[s]]]);SPV=null;
+  if(s2){const L=LONE3[s2],n=SPEC[s2].n;await chat3([['','…똑.'],[ME,'…하나 더 있어?'],['',`안개 속에 ${iga(n)} 혼자 서 있다.`,'spirit'],[n,L[0]],L[1],[n,L[2]]],{spirit:()=>{SPV={s:s2,t0:performance.now()};sfx('seal')}});
+    G.busy=1;vox({s:s2},'cry',{at:.2});await scene({img:s2+1,t:`${iga(n)} 카드 안으로 들어갔다!`,s:`${SPEC[s2].el} 속성 중급정령 · 이제 혼자가 아니에요`});G.busy=0;SPV=null;await chat3([['아람','이제 다섯이 다 모였구나. 사이좋게 지내거라.']])}
+  FV=0;G.d.c3=2;G.d.spr=s;G.busy=1;for(const x of s2?[s,s2]:[s]){const m=newMon(x,1,roll(RULE.reP));m.lock=true;await addMon(m)}G.busy=0;G.save();hud()}
 async function last3(){if(G.busy||B.on)return;if(!Q.is('last3'))return hush('',(G.d.c3||0)>=3?'계단 너머로 바람이 분다. 다음 땅은 아직 준비 중이다.':'굵은 뿌리가 돌문을 단단히 막고 있다.');
   G.p.up=true;await chat3(LAST3(),{open:()=>{OP3=performance.now();sfx('boom')}});G.d.c3=3;G.save();sheet('3장 끝',END3())}
 // ── 뜰에 그리는 것: 문과 자리 이름, 일렁이는 빛, 불이 켜진 돌기둥 ──

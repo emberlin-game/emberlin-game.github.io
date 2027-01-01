@@ -163,7 +163,9 @@ const RULE={
   frontHit:3, rowBonus:1.05,                       // 앞줄이 노려질 비중(뒷줄 1) / 앞줄은 체력·방어, 뒷줄은 공격·속도 보너스
   foeW:[15,20,22,20,14,9], // 사냥터에서 1~6마리가 나올 확률(%). 떼로 나오는 건 가끔
   foes:6,                                          // 사냥터에서 한 번에 나오는 최대 엠버린 수(1~6). 자리(SPOT)나 맵에 foes가 있으면 그 값을 따른다
-  cardCost:8, bag:20, wh:200, offRate:.5, offMaxH:12, offSec:13
+  cardCost:8, bag:20, wh:200, offRate:.5, offXp:.4, offGold:.2, offMaxH:8, offSec:13, // 꺼둔 사냥: 판수는 절반, 경험치와 골드는 거기서 다시 줄여 직접 할 때의 20%·10%
+  slow:{lv:30,to:40,n:[6.3,100,135],foe:3.3},      // 정령왕까지는 예전 속도. Lv.30부터 레벨 하나에 드는 판수를 Lv.40에 100판, 만렙 앞에 135판까지 늘린다 (첫 환생까지 일주일)
+  xpLow:[[5,1],[8,.7],[10,.5],[15,.1]], xpHigh:[[10,1],[15,.5],[20,.1]], catchUp:[.2,5] // 몬스터가 낮을 때·높을 때 경험치, 캐릭터보다 낮은 엠버린은 차이 1마다 +20%, 최대 5배
 };
 // 그림 안에서 움직이는 관절: [x,y,범위,위상,가로폭,세로폭], 5번째는 꼬리
 const J={
@@ -370,12 +372,17 @@ const isWild=m=>m.cl>1;
 const reborn=(m,o)=>{Object.assign(m,{lv:1,cl:1,xp:0,ev:0,i0:[...o.i0],g:[...o.g],st:[...o.i0],c0:[...o.i0],evp:0,nd:[0,0,0,0]});delete m.fd;m.hp=maxHp(m)},reRec=m=>(m.rh=m.rh||[]).push({n:m.rr||0,i0:[...m.i0],g:[...m.g]}),
   // 떠나보내는 값에는 그때까지 키워 본 만큼의 성장만 남긴다. 타고난 성장(g)은 끝까지 보여주지 않는다
   reSee=m=>{const h=m.rh&&m.rh[m.rh.length-1],o=growth(m);if(h)h.o={lv:m.lv,st:[...m.st],...o?{h:o.h,g:o.g,a:[...o.a],sure:o.sure}:{}}};
-const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
+const xpNeed=l=>{const S=RULE.slow,[a,b,c]=S.n;if(l<S.lv)return Math.round(12*Math.pow(l,1.5));return Math.round((l<S.to?a+(b-a)*(l-S.lv)/(S.to-S.lv):b+(c-b)*(l-S.to)/(RULE.maxLv-S.to))*S.foe*RULE.heroXp*(8+4*l))};
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
 function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
-const xpOf=(m,foes)=>{let g=0;for(const f of foes)g+=(8+4*f.lv)*clamp(1-(m.lv-f.lv-3)*.06,.15,1);return Math.round(g*(m.s=='hero'?RULE.heroXp:1))};
-function gainXp(m,foes){m.xp+=xpOf(m,foes);let u=0;while(m.lv<RULE.maxLv&&m.xp>=xpNeed(m.lv)){m.xp-=xpNeed(m.lv);levelUp(m);u++}return u}
-const goldOf=f=>f.reduce((a,m)=>a+3+m.lv,0);
+// 레벨 차이 패널티. 낮은 몬스터는 캐릭터와 그 엠버린 가운데 높은 쪽, 높은 몬스터는 캐릭터를 기준으로 본다(새로 키우는 Lv.1은 손해가 없다)
+const ramp=(T,d)=>{if(d<=T[0][0])return 1;for(let i=1;i<T.length;i++)if(d<=T[i][0]){const[a,p]=T[i-1],[b,q]=T[i];return p+(q-p)*(d-a)/(b-a)}return T[T.length-1][1]};
+const xpPen=(f,m)=>{const h=heroM().lv,d=Math.max(h,m?m.lv:0)-f;return d>0?ramp(RULE.xpLow,d):ramp(RULE.xpHigh,f-h)};
+const xpOf=(m,foes,k=1)=>{const H=m.s=='hero',up=H?1:clamp(1+(heroM().lv-m.lv)*RULE.catchUp[0],1,RULE.catchUp[1]);let g=0;for(const f of foes)g+=(8+4*f.lv)*xpPen(f.lv,m);return Math.round(g*(H?RULE.heroXp:up)*k)};
+// 사냥터에서 받는 경험치 비율(캐릭터 기준)과, 그 가운데 가장 잘 오르는 곳
+const xpPc=k=>{const[a,b]=SPOT[k].lv;let s=0;for(let l=a;l<=b;l++)s+=xpPen(l);return Math.round(s/(b-a+1)*20)*5},bestHunt=L=>{const v=k=>(8+2*(SPOT[k].lv[0]+SPOT[k].lv[1]))*xpPc(k),O=L.filter(k=>recGap(k)<=0);return(O.length?O:L.slice(0,1)).reduce((a,b)=>v(b)>v(a)?b:a)};
+function gainXp(m,foes,k){m.xp+=xpOf(m,foes,k);let u=0;while(m.lv<RULE.maxLv&&m.xp>=xpNeed(m.lv)){m.xp-=xpNeed(m.lv);levelUp(m);u++}return u}
+const goldOf=(f,k=1)=>Math.round(f.reduce((a,m)=>a+5+m.lv*.1,0)*k);
 // 사냥 장소 (x, y는 그림 좌표)
 const SPOT={
   snake:{n:'그을린 땅',x:1400,y:1120,r:150,s:'snake',lv:[2,3],one:1,l1:[.35,.6]},

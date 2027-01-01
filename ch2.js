@@ -1,6 +1,6 @@
 // ── 2장: 둘째 지역(메아리 고원, 안개 호수숲, 별빛 갱도, 달무리 고개)을 차례로 배우고 정령의 문 앞까지. G.d.c2 = 1 이면 2장 끝 ──
 // 종족마다 장소와 엠버린 이름만 다르고 흐름은 같다. 둘째 지역이 생긴 종족(HIPS)에게만 이어진다
-const hz=i=>({e:['ei1','ei2','ei3','ec1','ec2','ec3'],d:['di1','di2','di3','dc1','dc2','dc3'],b:['bi1','bi2','bi3','bc1','bc2','bc3']}[RC]||['hi1','hi2','hi3','cp1','cp2','cp3'])[i],gotI=s=>!!((G.d.book[s]||{}).i),kindN=()=>hip().filter(gotI).length,rkS=()=>hip().find(s=>SPEC[s].rk);
+const hz=i=>({e:['ei1','ei2','ei3','ec1','ec2','ec3'],d:['di1','di2','di3','dc1','dc2','dc3'],b:['bi1','bi2','bi3','bc1','bc2','bc3']}[RC]||['hi1','hi2','hi3','cp1','cp2','cp3'])[i],gotI=s=>!!(G.d.own||{})[s],kindN=()=>hip().filter(gotI).length,rkS=()=>hip().find(s=>SPEC[s].rk);
 const nextKind=()=>{const L=hip().filter(s=>!gotI(s)&&!SPEC[s].rk),lv=teamAv();return L.find(s=>SPOT[SPOT[s].g].lv[0]<=lv)||L[0]||hip()[0]};
 const HN=()=>MAPS.high?MAPS.high.n:'';
 const winQ=(id,i,o)=>({id,ch:2,z:()=>hz(i),get n(){return SPOT[hz(i)].n+'에서 5번 이기기'},need:5,at:()=>hz(i),go:()=>huntTab(),h:()=>huntH(hz(i))(),ok:q=>q.c>=5,get how(){return`<b>사냥</b> → ${SPOT[hz(i)].n} <b>가기</b>`},...o});
