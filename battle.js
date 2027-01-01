@@ -34,7 +34,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms/B.spd));
 const BG=new Image;BG.src='img/battle.webp';BG.onload=()=>B.w=0;
 // 종족마다 전투 배경이 다르다. 그림이 없는 종족은 낮 숲
 const BGL='img/battle_s.webp',BGS={b:'img/battle_b.webp',d:'img/battle_d.webp',e:'img/battle_e.webp'};function setBg(r){const u=isCo(G.map)?MAPS[G.map].bg:G.map=='s'?BGL:G.map=='high'&&MAPS.high?MAPS.high.bg:BGS[RL]||'img/battle.webp';if(BG.dataset.u!=u){BG.dataset.u=u;BG.src=u}}
-function layout(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight,d=Math.min(devicePixelRatio||1,2);if(B.w==w&&B.h==h)return;B.w=w;B.h=h;B.d=d;for(const i of['bbg','bgl','bfx']){$(i).width=w*d;$(i).height=h*d}drawBg();place()}
+function layout(){const s=$('stage'),w=s.clientWidth,h=s.clientHeight,d=Math.min(devicePixelRatio||1,2);if(B.w==w&&B.h==h)return;B.w=w;B.h=h;B.d=d;{const a=$('bauto');B.pt=a.offsetTop+a.offsetHeight+45} /* 이름표가 위쪽 버튼 밑으로 들어가지 않는 가장 높은 자리 */for(const i of['bbg','bgl','bfx']){$(i).width=w*d;$(i).height=h*d}drawBg();place()}
 // 아군 칸: 0~2 뒷줄(위·가운데·아래), 3~5 앞줄
 const ROWY=[.435,.69,.945],CELLS=[...ROWY.map((y,i)=>[.14,y]),...ROWY.map((y,i)=>[.385,y])];
 // 적 칸: 0~2 앞줄(위·가운데·아래), 3~5 뒷줄. 마릿수에 따라 서는 칸
@@ -58,7 +58,7 @@ function render(t){layout();const d=B.d,f=$('bfx').getContext('2d');f.setTransfo
     if(u.m.s=='hero')drawWeapon(f,u,X,Y,wd,ht,po);
     if(B.sel===u&&B.wait){f.strokeStyle='#f2cf3f';f.lineWidth=4;f.beginPath();f.ellipse(X,Y-4,wd*.5,wd*.13,0,0,7);f.stroke()}
     if(B.act===u){f.fillStyle='#f3e7c6';f.strokeStyle=INK;f.lineWidth=2.5;f.beginPath();f.moveTo(X-9,Y+4);f.lineTo(X+9,Y+4);f.lineTo(X,Y-9+Math.sin(t*6)*2);f.closePath();f.fill();f.stroke()}
-    const p=u.pl;p.style.left=clamp(u.x,48,B.w-48)+'px';p.style.top=Math.max(92,u.y-u.k*im.height/im.width-3)+'px';p.style.opacity=u.op<.6?0:1}
+    const p=u.pl;p.style.left=clamp(u.x,48,B.w-48)+'px';p.style.top=Math.max(B.pt+(p.querySelector('.tn')?10:0),u.y-u.k*im.height/im.width-3)+'px';p.style.opacity=u.op<.6?0:1}
   // 이펙트
   const now=performance.now();B.fx=B.fx.filter(e=>(now-e.t0)*B.spd<e.d);for(const e of B.fx){const q=(now-e.t0)*B.spd/e.d;if(q<0)continue;f.save();
     if(e.k=='num'){f.globalAlpha=q>.7?(1-q)/.3:1;f.font=`400 ${(e.big?36:e.xp?20:27)*(FONTS[FNT].s||1)}px ${FT()}`;f.textAlign='center';f.lineWidth=6;f.lineJoin='round';f.strokeStyle=INK;const y=e.y-36*Math.sqrt(q);f.strokeText(e.s,e.x,y);f.fillStyle=e.c;f.fillText(e.s,e.x,y)}
@@ -188,7 +188,7 @@ async function battle(foes,opt={}){const D=G.d;fixPos();B.on=true;B.fx=[];B.got=
   const win=live(0).length>0&&!B.fled,beat=B.u.filter(u=>u.side&&(u.dead||u.gone)).map(u=>u.m),res={win,lost:!live(0).length,got:B.got,beat};const kg=B.u.find(u=>u.yes);if(kg){say(`${SPEC[kg.m.s].king}에게 인정받았다!`);sfx('evo');moPlay(kg,'guard');fx('star',mid(kg));await sleep(1500)}
   if(win){if(!kg)say('승리!');for(const u of live(0))moPlay(u,'cheer');for(const u of live(0))fx('num',{x:mid(u).x,y:mid(u).y+u.k*.34,s:`+${xpOf(u.m,beat)} EXP`,c:'#ffe37a',xp:1,d:1500*Math.max(1,B.spd*.6)});await sleep(500+550*Math.max(1,B.spd*.6))}else if(res.lost){say(foes.some(f=>SPEC[f.s].king)?'아직 때가 아니다':'모두 카드로 돌아갔다…');await sleep(900)}
   for(const u of B.u)if(!u.side)u.m.hp=u.dead?0:Math.max(1,Math.round(u.m.hp/u.mx*maxHp(u.m)));B.on=false;B.act=null;$('battle').classList.add('hide');$('hud').classList.remove('hide');return res}
-function ui(){const st=$('bstop');st.classList.toggle('hide',!G.d.auto.on);st.classList.toggle('on',!!G.stopNext);st.textContent=G.stopNext?'이 전투 후 멈춤':autoN()+' 멈추기';$('bspd').textContent=B.spd+'배속';$('bauto').className=B.auto?'on':'';if(B.auto){$('who').textContent='자동으로 싸우는 중이에요. 왼쪽 위 자동을 누르면 직접 조종해요.';$('acts').innerHTML=''}}
+function ui(){const st=$('bstop');st.classList.toggle('hide',!G.d.auto.on||!B.auto);st.classList.toggle('on',!!G.stopNext);st.textContent=G.stopNext?'이 전투 후 멈춤':autoN()+' 멈추기';$('bspd').textContent=B.spd+'배속';$('bauto').className=B.auto?'on':'';if(B.auto){$('who').textContent='자동으로 싸우는 중이에요. 왼쪽 위 자동을 누르면 직접 조종해요.';$('acts').innerHTML=''}}
 $('bspd').onclick=()=>{B.spd=B.spd>=4?1:B.spd*2;G.d.spd=B.spd;ui()};
 $('bstop').onclick=()=>{G.stopNext=!G.stopNext;ui()};
 $('bauto').onclick=()=>{if(LES.on)lesEnd();B.auto=!B.auto;ui();if(B.auto&&B.wait){const a=B.act;B.wait(ai(a))}else if(!B.auto)$('who').textContent='다음 차례부터 직접 조종해요.'};
