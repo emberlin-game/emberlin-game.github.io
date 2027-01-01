@@ -138,6 +138,7 @@ const RULE={
   evB:.05, evS:3.47, evP:3, hideEv:.2, hideN:3, hitMin:.15, // 명중 = 95% - 347% x (속도 차 / 속도 합)의 세제곱. 상대가 1.5배 92%, 2배 82%, 3배 52%, 4배 20%. 내가 빠르면 100%까지. 숨기는 3턴 -20%, 방어형에게 명중 보너스는 주지 않는다 (역할은 앞줄에서 대신 맞기, 중급부터 도발과 피해 감소). 무엇이 겹쳐도 15%는 맞는다
   midC:4,                                         // 이 소모량부터 중급 기술
   eg:2, egMax:10,                                 // 엠버 게이지: 턴마다 쌓이는 양(흔함 2, 귀함·보스 3, 퓨전 4 예정 — SPEC의 eg로 따로 정함)과 한계. 기술의 c가 소모량 (1~3 초급 기술, 4 이상 중급 기술. 초급 엠버린은 1~3만 쓴다)
+  reP:[0,.57,.37,.05,.008,.002],                   // 리롤할 수 있는 엠버린(정령 선물, 다시 태어나기)의 초기 급수 확률. 여섯 값 중에서 고르므로 필드보다 조금만 후하다
   initP:[.2375,.545,.20,.015,.002,.0005],           // 1레벨 초기 급수 확률 D C B A S SS
   growP:{                                          // 초기 급수별 성장 급수 확률 D C B A S SS
     D:[.40,.45,.14,.01,0,0], C:[.268,.45,.25,.03,.002,0], B:[.17,.3955,.35,.07,.01,.0045],
@@ -363,6 +364,8 @@ function growth(m){const n=m.lv-m.cl;if(!n)return null;const a=m.st.map((v,i)=>(
 // 급수를 하나로 매기던 때의 엠버린: 이미 확정된 녀석은 실제로 자란 만큼을 타고난 값으로 굳힌다. 능력치는 그대로다
 function splitFix(m){const n=m.lv-m.cl;if(m.cl==1&&m.lv>=RULE.knowLv-6){m.g=m.st.map((v,i)=>(v-m.c0[i])/n);m.nd=[0,0,0,0]}}
 const isWild=m=>m.cl>1;
+// 돌릴 때마다 값을 m.rh에 적어 둔다({n:몇 번째, i0, g}). 다섯 번을 다 쓰면 그중 하나를 딱 한 번 고른다(m.rd). 총성장률이나 급수 구간을 옮기는 저장 변환을 만들 때는 rh도 함께 옮길 것
+const reborn=(m,o)=>{Object.assign(m,{lv:1,cl:1,xp:0,ev:0,i0:[...o.i0],g:[...o.g],st:[...o.i0],c0:[...o.i0],evp:0,nd:[0,0,0,0]});delete m.fd;m.hp=maxHp(m)},reRec=m=>(m.rh=m.rh||[]).push({n:m.rr||0,i0:[...m.i0],g:[...m.g]});
 const xpNeed=l=>Math.round(12*Math.pow(l,1.5));
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
 function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}

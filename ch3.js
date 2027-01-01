@@ -67,7 +67,7 @@ async function roan3(){if(G.busy||B.on)return;if(!Q.is('roan3'))return hush('로
 const pickSpr=()=>{const L=SPR.filter(s=>!(G.d.book[s]||{}).n);return pick(L.length?L:SPR)};
 async function five3(){if(G.busy||B.on||!Q.is('five3'))return;const s=pickSpr();FV=performance.now();sfx('charge');G.p.up=false;
   await chat3(FIVE3(),{spirit:()=>{SPV={s,t0:performance.now()};sfx('seal')}});G.busy=1;vox({s},'cry',{at:.2});await scene({img:s+1,t:`${iga(SPEC[s].n)} 카드 안으로 들어갔다!`,s:`${SPEC[s].el} 속성 중급정령 · 스스로 나를 골랐어요`});G.busy=0;
-  await chat3([[SPEC[s].n,HI3[s]]]);SPV=null;FV=0;const m=newMon(s,1);m.lock=true;G.d.c3=2;G.d.spr=s;G.busy=1;await addMon(m);G.busy=0;G.save();hud()}
+  await chat3([[SPEC[s].n,HI3[s]]]);SPV=null;FV=0;const m=newMon(s,1,roll(RULE.reP));m.lock=true;G.d.c3=2;G.d.spr=s;G.busy=1;await addMon(m);G.busy=0;G.save();hud()}
 async function last3(){if(G.busy||B.on)return;if(!Q.is('last3'))return hush('',(G.d.c3||0)>=3?'계단 너머로 바람이 분다. 다음 땅은 아직 준비 중이다.':'굵은 뿌리가 돌문을 단단히 막고 있다.');
   G.p.up=true;await chat3(LAST3(),{open:()=>{OP3=performance.now();sfx('boom')}});G.d.c3=3;G.save();sheet('3장 끝',END3())}
 // ── 뜰에 그리는 것: 문과 자리 이름, 일렁이는 빛, 불이 켜진 돌기둥 ──
