@@ -98,6 +98,14 @@ const RIG={
   talon1:{n:[.58,.53],d:[.2,-.98],r:[0,.2],xl:.3,paw:[.7,.9,.12],px:.45},talon2:{n:[.76,.34],d:[.35,-.93],r:[0,.18],xl:.52,paw:[.78,.85,.13],px:.6},
   scarab1:{n:[.64,.56],d:[.97,-.1],r:[0,.2],paw:[.85,.82,.16],px:.35},scarab2:{n:[.64,.5],d:[.95,-.25],r:[0,.2],paw:[.84,.82,.12],px:.25},
   clock1:{n:[.5,.5],d:[.05,-1],r:[0,.25],paw:[.82,.48,.14],px:.5},clock2:{n:[.5,.23],d:[.1,-1],r:[0,.08],xl:.32,paw:[.87,.6,.16],px:.5},
+  horse1:{n:[.58,.46],d:[.15,-.98],r:[0,.15],paw:[.85,.6,.14],px:.35},horse2:{n:[.7,.45],d:[.35,-.93],r:[0,.2],xl:.48,paw:[.78,.9,.12],px:.35},
+  clam1:{n:[.5,.48],d:[0,-1],r:[0,.2],paw:[.65,.7,.16],px:.3},clam2:{n:[.5,.5],d:[0,-1],r:[0,.2],paw:[.34,.9,.12],px:.3},
+  leafy1:{n:[.68,.54],d:[.25,-.97],r:[0,.18],xl:.36,paw:[.66,.7,.12],px:.3},leafy2:{n:[.7,.42],d:[.4,-.9],r:[0,.18],xl:.5,paw:[.52,.62,.14],px:.4},
+  jelly1:{n:[.5,.54],d:[0,-1],r:[0,.25],paw:[.55,.86,.16],px:.5},jelly2:{n:[.5,.36],d:[0,-1],r:[0,.2],paw:[.5,.8,.18],px:.5},
+  octo1:{n:[.5,.42],d:[.05,-1],r:[0,.15],paw:[.35,.5,.14],px:.45},octo2:{n:[.45,.4],d:[0,-1],r:[0,.12],xl:.18,paw:[.76,.2,.2],px:.6},
+  mossy1:{n:[.5,.55],d:[.05,-1],r:[0,.15],paw:[.54,.6,.1],px:.3},mossy2:{n:[.55,.34],d:[.05,-1],r:[0,.1],paw:[.9,.68,.16],px:.5},
+  lobst1:{n:[.55,.62],d:[.5,-.87],r:[0,.2],xl:.4,paw:[.87,.5,.18],px:.45},lobst2:{n:[.6,.5],d:[.7,-.7],r:[0,.2],xl:.5,paw:[.56,.8,.2],px:.4},
+  whale1:{n:[.55,.5],d:[1,-.05],r:[0,.25],paw:[.43,.85,.18],px:.4},whale2:{n:[.56,.55],d:[1,-.1],r:[0,.25],paw:[.4,.85,.2],px:.4},
   grim1:{n:[.7,.46],d:[.97,-.24],r:[.05,.18],paw:[.83,.88,.12],px:.17}};
 // 걷는 다리 [x, 위쪽 끝 y, 반너비, 박자]: 대각선 다리가 함께 움직인다
 const PI=Math.PI,LEG={
@@ -148,6 +156,8 @@ const PI=Math.PI,LEG={
   talon1:[[.46,.9,.1,0],[.7,.88,.1,PI],[-9,0,.1,0],[-9,0,.1,0]],talon2:[[.55,.74,.1,0],[.76,.74,.1,PI],[-9,0,.1,0],[-9,0,.1,0]],
   scarab1:[[.14,.74,.1,0],[.33,.76,.09,PI],[.58,.72,.06,0],[-9,0,.1,0]],scarab2:[[.13,.76,.1,0],[.3,.8,.08,PI],[.57,.78,.09,PI],[.85,.76,.1,0]],
   clock1:[[.38,.93,.08,0],[.7,.92,.08,PI],[-9,0,.1,0],[-9,0,.1,0]],clock2:[[.33,.74,.12,0],[.74,.74,.12,PI],[-9,0,.1,0],[-9,0,.1,0]],
+  horse2:[[.38,.7,.08,0],[.75,.66,.08,PI],[.9,.66,.07,0],[-9,0,.1,0]],clam2:[[.1,.76,.08,0],[.33,.8,.1,PI],[.62,.8,.08,0],[.88,.78,.09,PI]],
+  mossy2:[[.33,.72,.13,0],[.72,.72,.13,PI],[-9,0,.1,0],[-9,0,.1,0]],lobst1:[[.28,.84,.08,0],[.42,.84,.06,PI],[.7,.78,.06,0],[-9,0,.1,0]],lobst2:[[.18,.7,.06,0],[.28,.74,.06,PI],[.4,.76,.05,0],[.78,.68,.06,PI]],
   grim1:[[.16,.72,.08,0],[.36,.76,.07,PI],[.55,.72,.09,PI],[.82,.72,.08,0]]},NOLEG=[-9,0,.1,0,-9,0,.1,0,-9,0,.1,0,-9,0,.1,0];
 const PK=['x','y','b','sq','sh','h','hx','hy','pw','ph'],REST={x:0,y:0,b:0,sq:1,sh:0,h:0,hx:0,hy:0,pw:0,ph:0};
 // [시점 0~1, 자세] — .53이 상대에게 닿는 순간
@@ -228,6 +238,8 @@ MO.aram={...MO.boar};MO.neoruk={...MO.golem,slam:MO.anvil.slam};MO.ure={...MO.ga
 MO.crab=MO.wreck=MO.urn=MO.phoca=MO.boar;MO.sandy=MO.chesty=MO.golem;MO.pelly={...MO.boar,atk:MO.cock.atk};MO.snaily=MO.mist;MO.kelp={...MO.mist,atk:MO.coal.atk};MO.jar={...MO.coal,bolt:MO.golem.bolt};
 // 뿌리 사막
 MO.cactu={...MO.golem,cast:MO.dew.cast};MO.fenn={...MO.wolf,cast:MO.dew.cast};MO.camel={...MO.boar,cast:MO.dew.cast};MO.mirage={...MO.boar,atk:MO.wolf.atk,cast:MO.dew.cast};MO.fossil={...MO.boar,atk:MO.wolf.atk};MO.talon={...MO.boar,atk:MO.cock.atk};MO.scarab=MO.boar;MO.clock={...MO.golem,cast:MO.dew.cast};
+// 가라앉은 숲
+MO.horse={...MO.boar,cast:MO.dew.cast};MO.clam=MO.octo=MO.mossy={...MO.golem,cast:MO.dew.cast};MO.leafy={...MO.coal,cast:MO.dew.cast};MO.jelly={...MO.mist,atk:MO.coal.atk};MO.lobst=MO.boar;MO.whale={...MO.mist,atk:MO.boar.atk};
 MO.tail={atk:MO.rat.atk,hurt:MO.rat.hurt,die:MO.boar.die};MO.spike=MO.grim=MO.boar;
 const MOD={atk:710,gnaw:710,bolt:710,bash:710,slam:900,hurt:420,die:950,roar:900,cast:750,dodge:420,hide:620,guard:520,cheer:600,throw:700};
 const moOf=(s,k)=>(MO[s]&&MO[s][k])||MO.all[k]||(MO[s]&&MO[s].atk)||MO.all.cast;
