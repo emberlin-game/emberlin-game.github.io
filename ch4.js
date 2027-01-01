@@ -17,7 +17,7 @@ const LET4=()=>[['','열쇠를 돌린다. 삼백 년 동안 잠겨 있던 문이
 const LETTER=()=>`<div class="qp"><h3>병 속의 편지</h3><div class="ltr"><p>이 글을 읽는 이에게.</p><p>나는 이 배의 선장이자, 카드에 이름을 새기던 마지막 봉인술사다. 나무가 쓰러진 밤, 나는 그 자리에 있었고, 막으려 했으며, 끝내 막지 못하였다.</p><p>네 사람이 저마다 한 가지씩을 내놓아 도끼를 만들었다. 자루와, 가죽과, 끈과, 날. 누구도 악하지 않았다. 저마다 살려야 할 것이 있었을 뿐이다. 그래서 나는 아직도 누구를 미워해야 하는지 알지 못한다.</p><p>쓰러지는 나무가 마지막으로 내게 이것을 쥐여 주었다. 아무것도 그려지지 않은 카드 한 장. 사람들은 내가 나무의 심장을 훔쳐 달아났다고 말할 것이다. 폭풍이 뱃전까지 쫓아왔으니 변명할 시간은 없다.</p><p>그러니 이 한마디만 병에 담아 둔다.</p><p>나는 훔친 것이 아니라,</p></div><p class="mut">글은 여기서 끊겨 있다. 마지막 획이 길게 아래로 그어져 있다.</p></div>`;
 const LET4B=()=>[[ME,'…훔친 게 아니라. 그다음은 뭐예요. 뭐라고 쓰려고 했어요.'],['','빈 병이 내 손안에서 아주 작게 떨렸다. 창밖, 절벽 아래에서 똑같은 떨림이 수없이 대답한다.'],[ME,'폭풍을 가둔 병들이야. 아직도 저기 남아 있어.'],['','절벽 아래를 덮고 있던 먹구름이 천천히 물러난다.'],[ME,'네 사람이 만든 도끼. 그중 하나가… 지금 내 품에 있는 이거야.']];
 const CAVE4=()=>[['','거대한 조개가 천천히 숨을 쉰다. 빛이 부풀었다가, 가라앉는다.'],['','물 위에 내 얼굴이 비쳤다. 그리고 그 뒤로, 똑같이 생긴 얼굴 하나가 더 비쳤다.'],[ME,'…!'],['','돌아보았지만 아무도 없다. 물속의 얼굴만 남아서, 입 모양으로 천천히 말한다.'],['','‘더. 깊이.’'],[ME,'바닷속에… 그 사람이 남긴 게 더 있는 거야.'],['','수면이 다시 잠잠해졌다. 조개 안쪽에는 누군가 오래 앉아 있었던 자리가 비어 있다.']];
-const END4=()=>`<div class="qp"><div class="qst" style="background-image:url(img/battle_c.webp);background-position:50% 14%"></div><h3>끊긴 편지</h3><p>카드를 들고 도망친 사람은 도둑이 아니었다.</p><p>네 종족은 저마다 한 가지씩 내놓아 도끼를 만들었다.</p><p>그는 무엇을 쓰다가 펜을 놓쳤을까. 물속의 얼굴은 누구였을까.</p><div class="sum" style="display:block"><b>5장</b>은 준비 중이에요. 그동안 <b>호박빛 해안</b>에서 엠버린 여덟 쌍을 모두 만나 봐요!</div></div>`;
+const END4=()=>`<div class="qp"><div class="qst" style="background-image:url(img/battle_c.webp);background-position:50% 14%"></div><h3>끊긴 편지</h3><p>카드를 들고 도망친 사람은 도둑이 아니었다.</p><p>네 종족은 저마다 한 가지씩 내놓아 도끼를 만들었다.</p><p>그는 무엇을 쓰다가 펜을 놓쳤을까. 물속의 얼굴은 누구였을까.</p><div class="sum" style="display:block">해안 동쪽 돌문이 열렸어요!<br><b>뿌리 사막</b>에서 새 엠버린 여덟 쌍을 만나 봐요. <b>5장</b>은 준비 중이에요.</div></div>`;
 document.head.insertAdjacentHTML('beforeend','<style>.ltr{background:#fbf1d3;border:2px solid #b9975a;border-radius:6px;padding:16px 18px;text-align:left;line-height:1.75;word-break:keep-all}.ltr p{margin:0 0 .8em}.ltr p:last-child{margin:0}</style>');
 // ── 퀘스트 ──
 const cKind=()=>COP.filter(gotI).length,qst4=(p='50% 14%',b='battle_c')=>`<div class="qst" style="background-image:url(img/${b}.webp);background-position:${p}"></div>`;
@@ -43,6 +43,9 @@ const go4=(m,x,y,f)=>{off3();if(isCo(m)&&!isCo(G.map)&&G.d.c4){if(ctOn())setPos(
 const goCoast=()=>go4('c',MAPS.c.start[0]+30,MAPS.c.start[1]),goKeep=()=>go4('ct',940,352,keepScene),goShip=()=>go4('cs',960,1700),goCave=()=>go4('cv',970,625,caveScene),goWreck=()=>go4('cs',970,990,wreckScene),goLetter=()=>go4('cs',970,715,letterScene);
 const goKey=()=>{const k=Object.keys(KEY4).find(k=>!(G.d.ky||[]).includes(k));k?goK(k):goShip()},goK=k=>go4('cs',...KEY4[k].at,()=>keyScene(k));
 async function coastIn(){if(c4()>=1)return;G.d.c4=1;G.task=null;G.save();await chat3(COME4());hud()}
+// 사막에 처음 들어설 때
+const DS4=()=>[['','문을 넘어서자 바다 냄새가 뚝 끊기고, 발목까지 차오르는 마른 모래가 걸음을 붙잡는다.','look'],['','언덕보다 굵은 뿌리들이 모래를 뚫고 솟아, 하늘을 떠받치다 그대로 굳어 버린 것처럼 지평선 끝까지 누워 있다.'],[ME,'이게 전부… 그 나무의 뿌리야?'],['','돌처럼 식은 껍질에 손을 얹자, 아주 깊은 곳에서 한 번, 두근, 하고 울린 것만 같았다.'],[ME,'쓰러진 지 삼백 년인데. 아직도 물을 찾고 있는 거야.']];
+async function dsIn(){if(G.d.ds0)return;G.d.ds0=1;G.save();await chat3(DS4());hud()}
 async function keepScene(){if(G.busy||B.on)return;G.p.up=true;
   if(!G.d.kp){await chat3(KEEP1());G.d.kp=1;G.save();toast('이제 등대 마을로도 귀환할 수 있어요');return hud()}
   if(Q.is('keep4b')&&c4()<2){await chat3(KEEP2());G.d.c4=2;G.save();return hud()}
@@ -63,12 +66,13 @@ async function letterScene(){if(G.busy||B.on)return;if(!Q.is('let4')||c4()!=3)re
 async function caveScene(){if(G.busy||B.on)return;if(!Q.is('cave4'))return hush('',c4()>=5?'조개가 천천히 숨을 쉰다. 아직은 더 깊이 내려갈 방법이 없다.':'조개 안에서 빛이 부풀었다가 가라앉는다.');
   G.p.up=true;G.look=[970,360];await chat3(CAVE4());G.look=null;G.d.c4=5;G.save();sheet('4장 끝',END4())}
 // 막힌 길 앞에서 한 번씩 말한다
-const SAY4={c:[[3330,1790,170,()=>'빛은 도는데 문은 열리지 않는다. 마른 모래 냄새가 새어 나온다.'],[1850,160,170,()=>'길이 바닷속으로 이어진다. 숨을 쉴 방법이 없이는 갈 수 없다.'],[1965,3085,110,()=>c4()>=4?'':'먹구름이 길을 막고 있다. 구름 속에서 유리 부딪치는 소리가 난다.'],[2610,620,130,()=>c4()>=2?'':'부서진 배다. 안쪽이 너무 어두워 들어갈 엄두가 나지 않는다.'],[1762,1830,110,()=>c4()>=4?'':'동굴 안에서 숨 쉬는 소리가 들린다. 지금은 돌아가는 게 좋겠다.']]};
+const SAY4={ds:[[1770,2240,150,()=>'뿌리 밑으로 어두운 굴이 입을 벌리고 있다. 안에서 모래가 거꾸로, 위로 흘러오른다. 지금은 들어갈 수 없다.'],[3080,530,140,()=>'문 너머에서 눈보라가 운다. 빛은 도는데 문은 아직 열리지 않는다.']],c:[[3330,1790,170,()=>c4()>=5?'':'빛은 도는데 문은 열리지 않는다. 마른 모래 냄새가 새어 나온다.'],[1850,160,170,()=>'길이 바닷속으로 이어진다. 숨을 쉴 방법이 없이는 갈 수 없다.'],[1965,3085,110,()=>c4()>=4?'':'먹구름이 길을 막고 있다. 구름 속에서 유리 부딪치는 소리가 난다.'],[2610,620,130,()=>c4()>=2?'':'부서진 배다. 안쪽이 너무 어두워 들어갈 엄두가 나지 않는다.'],[1762,1830,110,()=>c4()>=4?'':'동굴 안에서 숨 쉬는 소리가 들린다. 지금은 돌아가는 게 좋겠다.']]};
 let SD4='';function coastSay(m,p){if(m.k=='cs')return void shipIn();const L=SAY4[m.k]||[],i=L.findIndex(s=>Math.hypot(p.x-s[0],p.y-s[1])<s[2]);if(i<0){SD4='';return}if(SD4==m.k+i||G.d.auto.on||G.task&&G.task.then)return;SD4=m.k+i;const t=L[i][3]();if(t)hush('',t)}
 // ── 지도에 그리는 것 ──
 function coastFx(g,t){if(G.map=='c'&&c4()<4){/* 병 공터를 덮은 먹구름 */const C=[[1990,3080,120],[2130,3060,150],[2290,3110,170],[2460,3120,150],[2240,3220,160],[2420,3250,140],[2600,3200,120],[2080,3180,110]];C.forEach(([x,y,r],i)=>{const a=t*.25+i*1.7;g.globalAlpha=.9;dot(g,'#4b4a63',x+Math.cos(a)*16,y+Math.sin(a*1.3)*10,r*1.25);g.globalAlpha=.5;dot(g,'#85839c',x+Math.cos(a)*16-20,y-34+Math.sin(a)*8,r*.7)});
     const z=t*.7%1;if(z<.07){g.globalCompositeOperation='lighter';g.globalAlpha=.75;dot(g,'#ffe89a',2130+((t*.7|0)*173%420),3130,190);g.globalCompositeOperation='source-over'}g.globalAlpha=1}}
-function coastLab(lab){if(G.map=='c'){lab('뿌리 사막으로 (닫힘)',3370,1440,'#c9c4b0');lab('바닷속으로 (닫힘)',1870,130,'#c9c4b0');lab('등대 마을로',330,1470);if(c4()>=2)lab('난파선 안으로',2640,470);lab('물의 동굴',1790,1470,c4()>=4?'':'#c9c4b0');if(c4()<4)lab('병 공터 (막힘)',2330,2960,'#c9c4b0')}
+function coastLab(lab){if(G.map=='c'){lab(c4()>=5?'뿌리 사막으로':'뿌리 사막으로 (닫힘)',3370,1440,c4()>=5?'':'#c9c4b0');lab('바닷속으로 (닫힘)',1870,130,'#c9c4b0');lab('등대 마을로',330,1470);if(c4()>=2)lab('난파선 안으로',2640,470);lab('물의 동굴',1790,1470,c4()>=4?'':'#c9c4b0');if(c4()<4)lab('병 공터 (막힘)',2330,2960,'#c9c4b0')}
+  if(G.map=='ds'){lab('눈 덮인 산맥으로 (닫힘)',3090,130,'#c9c4b0');lab('땅의 동굴 (닫힘)',1770,1830,'#c9c4b0')}
   if(G.map=='cs')lab('선장실',970,415);if(G.map=='cv')lab('숨 쉬는 조개',970,90)}
 function sparkDraw(g,o,t){const r=34+7*Math.sin(t*3.2);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.85;dot(g,'#ffcf5a',o.x,o.y-20,r);g.globalAlpha=1;dot(g,'#fffbe0',o.x,o.y-20,r*.36);g.strokeStyle='#fff6c8';g.lineWidth=3;for(let i=0;i<4;i++){const a=t*.8+i*Math.PI/2,q=r*(.9+.25*Math.sin(t*4+i));g.beginPath();g.moveTo(o.x+Math.cos(a)*8,o.y-20+Math.sin(a)*8);g.lineTo(o.x+Math.cos(a)*q,o.y-20+Math.sin(a)*q);g.stroke()}g.restore()}
 function npcList4(){const L=[],D=G.d,sp={width:0};if(G.map!='cs')return L;

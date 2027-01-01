@@ -1,5 +1,5 @@
-// ── 드랍, 분해, 재료. 앞마당과 고원은 낡은 장비, 해안과 난파선은 튼튼한 장비. 다른 사냥터가 생기면 DROP에 지도 이름으로 더한다 ──
-const DROP={field:{t:0,p:.05,rare:.5,acc:.06}};DROP.high=DROP.field;DROP.c=DROP.cs={...DROP.field,t:1}; // acc 떨어진 장비가 목걸이·반지일 확률, t 장비 단계, p 이긴 싸움마다 확률, rare 이로치를 쓰러뜨릴 때마다 확률
+// ── 드랍, 분해, 재료. 앞마당과 고원은 낡은 장비, 해안과 난파선은 튼튼한 장비, 사막은 튼튼한 장비에 가끔 정교한 장비(up). 다른 사냥터가 생기면 DROP에 지도 이름으로 더한다 ──
+const DROP={field:{t:0,p:.05,rare:.5,acc:.06}};DROP.high=DROP.field;DROP.c=DROP.cs={...DROP.field,t:1};DROP.ds={...DROP.c,up:.1}; // acc 떨어진 장비가 목걸이·반지일 확률, t 장비 단계, p 이긴 싸움마다 확률, rare 이로치를 쓰러뜨릴 때마다 확률
 // 재료: r 분해해서 얻는 것, n 100개를 모아 만드는 것
 const MATS={cloth:{r:'낡은 원단',n:'원단'},iron:{r:'부식된 철',n:'철'},leather:{r:'찢어진 가죽',n:'가죽'},wood:{r:'갈라진 나무',n:'나무'},ember:{r:'엠버가루',n:'엠버조각'}};
 const MOF={bow:'wood',staff:'wood',spear:'iron',shield:'wood',hheavy:'iron',aheavy:'iron',hlight:'leather',alight:'leather',hrobe:'cloth',arobe:'cloth',ward:'ember',thorn:'ember'};
@@ -11,7 +11,7 @@ const dropK=acc=>{const m=Math.random()<acc?'ember':pick(Object.keys(MATS).filte
 // 떨어진 장비 한 개 처리: 자동분해 등급이면 재료로. 가진 것보다 나은 점이 하나라도 있으면 남긴다
 function lootTake(x){if(x.t<=asal()&&gInv().some(o=>o.k==x.k&&(o.t>x.t||o.t==x.t&&gSt(o).every((v,i)=>v>=gSt(x)[i]))))return{x,m:MOF[x.k],n:salvOne(x)};const N=gNew();gInv().push(x);G.d.gnew=[...N,x.id];return{x}}
 // 쓰러뜨린 상대에게서만 나온다 (봉인한 상대는 빼고 센다)
-function lootRoll(down,map=G.map){const D=DROP[map];if(!D||!down.length)return[];let n=Math.random()<D.p?1:0;for(const f of down)if(f.rare&&Math.random()<D.rare)n++;return Array.from({length:n},()=>lootTake(gRoll({id:'g'+(++uid),k:dropK(D.acc),t:D.t})))}
+function lootRoll(down,map=G.map){const D=DROP[map];if(!D||!down.length)return[];let n=Math.random()<D.p?1:0;for(const f of down)if(f.rare&&Math.random()<D.rare)n++;return Array.from({length:n},()=>lootTake(gRoll({id:'g'+(++uid),k:dropK(D.acc),t:D.t+(Math.random()<(D.up||0)?1:0)})))}
 function lootWin(r){const L=lootRoll(r.beat.filter(m=>!r.got.includes(m)));for(const o of L){if(o.n)G.gain&&G.gain.s.push(`${MATS[o.m].r} +${o.n}`);else{sfx('seal');toast(`${gName(o.x)}${gBest(o.x)?' 최상':''}: 얻었어요!`)}}return L}
 // ── 재료 화면 ──
 const MSVG={cloth:c=>`<path d="M10 13L32 7L41 14L40 35L19 42L9 35Z" fill="${c[0]}"/><path d="M10 13L19 20L41 14M19 20V42" fill="none"/><path d="M24 24l11-3M24 30l11-3" stroke="${c[1]}"/>`,iron:c=>`<path d="M4 34L11 20H37L44 34Z" fill="${c[1]}"/><path d="M11 20L15 13H33L37 20Z" fill="${c[0]}"/><path d="M4 34H44V39H4Z" fill="${c[1]}"/>`,leather:c=>`<path d="M14 5L20 10H28L34 5L36 14L44 18L38 26L41 40L31 37L24 43L17 37L7 40L10 26L4 18L12 14Z" fill="${c[0]}"/><path d="M18 18L30 30M30 18L20 28" stroke="${c[1]}" fill="none"/>`,ember:c=>c[2]?`<path d="M24 4L36 17L31 42L17 43L11 19Z" fill="${c[0]}"/><path d="M24 4L22 20L17 43M22 20L36 17M22 20L11 19" fill="none" stroke="${c[1]}"/>`:`<path d="M5 38C9 27 17 20 24 20C31 20 39 27 43 38C36 43 12 43 5 38Z" fill="${c[0]}"/><path d="M15 32h1M24 27h1M32 33h1M22 36h1M12 15l3 3M34 10l-2 4M24 8v3" stroke="${c[1]}" stroke-width="3"/>`,wood:c=>`<path d="M7 27L31 10L41 20L17 39Z" fill="${c[0]}"/><ellipse cx="12" cy="33" rx="7.500" ry="8" transform="rotate(-38 12 33)" fill="${c[1]}"/><path d="M22 23l11-8M26 28l9-7" fill="none"/>`};
