@@ -5,7 +5,7 @@ const canRe=m=>!isWild(m)&&(m.sp||!(GET[m.s]||[]).some(r=>r.t=='zone')),reN=m=>R
 const reT=m=>m.s=='rat'&&Q.is('re1')&&canRe(m),reC=m=>m.s=='rat'?0:RULE.reCost[m.rr||0];
 // 기록 i번째를 떠나보낼 때(마지막 줄은 지금) 보이던 레벨·능력치·성장
 const reO=(m,i)=>{if(i<m.rh.length-1)return m.rh[i].o;const g=growth(m);return{lv:m.lv,st:m.st,...g?{h:g.h,g:g.g,a:g.a,sure:g.sure}:{}}},reN0=h=>h.n?h.n+'번째':'처음';
-const reTab=(h,o)=>{const f=a=>a.map(v=>Math.floor(v+1e-6)),tr=(n,a)=>`<tr><th>${n}</th>${[...a,a[1]+a[2]+a[3]].map(v=>`<td>${v}</td>`).join('')}</tr>`,i0=f(h.i0);return`<table class="mxt"><tr><th></th>${[...STN,'공방속'].map(n=>`<th>${n}</th>`).join('')}</tr>${tr('Lv.1',i0)}${o&&o.lv>1&&o.st?tr('Lv.'+o.lv,f(o.st)):''}${o&&o.a?`<tr><th>성장률</th>${o.a.map(v=>`<td>+${v.toFixed(2)}</td>`).join('')}<td>+${t3(o.a).toFixed(2)}</td></tr>`:''}</table>`};
+const reTab=(h,o)=>{const f=a=>a.map(v=>Math.floor(v+1e-6)),tr=(n,a)=>`<tr><th>${n}</th>${[...a,a[1]+a[2]+a[3]].map(v=>`<td>${v}</td>`).join('')}</tr>`,i0=f(h.i0);return`<table class="mxt"><tr><th></th>${[...STN,'공방순'].map(n=>`<th>${n}</th>`).join('')}</tr>${tr('Lv.1',i0)}${o&&o.lv>1&&o.st?tr('Lv.'+o.lv,f(o.st)):''}${o&&o.a?`<tr><th>성장률</th>${o.a.map(v=>`<td>+${v.toFixed(2)}</td>`).join('')}<td>+${t3(o.a).toFixed(2)}</td></tr>`:''}</table>`};
 // 마지막 알림: 낮은 레벨의 급수는 예상이라 세부 스탯을 보고 정하게 한다. 1초 뒤부터 누를 수 있다
 const reAsk=(m,i)=>new Promise(res=>{const h=m.rh[i],o=reO(m,i),last=i==m.rh.length-1,e=document.createElement('div');e.id='rask';
   const w=!o||o.g==null?`<b>성장을 전혀 모르는 값이에요!</b><br>키워 보면 낮을 수도 있어요. 꼭 확인하고 선택하세요!`:o.sure?'':`<b>레벨이 낮으면 등급이 바뀔 수 있어요.</b><br>꼭 세부 스탯을 확인하고 선택하세요!`;
@@ -23,8 +23,8 @@ Object.assign(A,{repick(v){const[id,x]=String(v).split(':'),m=G.mon(id),i=+x;if(
   const og=initG(m),ot=t3(m.i0),ig=roll(m.rare?RULE.rareI:RULE.reP),gg=roll(m.rare?RULE.rareG[GR[ig]]:RULE.growP[GR[ig]]),n=newMon(m.s,1,ig,gg,!!m.rare);G.d.gold-=c;if(!(m.rh||[]).length)reRec(m);reSee(m);
   // 새로 태어난 셈: 레벨, 경험치, 진화, 초기치, 성장률을 모두 처음부터. 색과 잠금, 팀 자리는 그대로
   reborn(m,n);m.rr=(m.rr||0)+1;reRec(m);if(T){while(m.lv<m.rl)levelUp(m);m.hp=maxHp(m)}const g=initG(m),b=rec(m.s);b.i|=1<<g;
-  sfx(g>=3?'evo':g>og?'seal':'throw');toast(`초기 ${GR[og]} → ${GR[g]}급 (공방속 ${ot} → ${t3(m.i0)})`);redraw(()=>detail(m));if(T&&reN(m)<=0){const e=$('shB').querySelector('.reb');if(e)e.scrollIntoView({block:'start'})}const t=$('shB').querySelector('.it');if(t)t.classList.add('flash');
-  if(g>=4)scene({img:form(m),rare:m.rare,t:`초기 ${GR[g]}급!`,s:`${NM(m)} · 초기 공방속 ${t3(m.i0)}`,auto:false})}});
+  sfx(g>=3?'evo':g>og?'seal':'throw');toast(`초기 ${GR[og]} → ${GR[g]}급 (공방순 ${ot} → ${t3(m.i0)})`);redraw(()=>detail(m));if(T&&reN(m)<=0){const e=$('shB').querySelector('.reb');if(e)e.scrollIntoView({block:'start'})}const t=$('shB').querySelector('.it');if(t)t.classList.add('flash');
+  if(g>=4)scene({img:form(m),rare:m.rare,t:`초기 ${GR[g]}급!`,s:`${NM(m)} · 초기 공방순 ${t3(m.i0)}`,auto:false})}});
 // 첫 연습의 특별 선물: 고른 들쥐를 원래 레벨로 돌려주고, 이번만이라는 것을 마을 어른이 말해 준다
 const BACK={h:['허허, 첫 연습이니 이번만 특별히 원래 레벨로 돌려주마.','다음부터는 Lv.1부터 다시 키워야 한다. 신중하게 고르거라.'],e:['처음이니까 이번만 특별히 원래 레벨로 돌려줄게.','다음부터는 Lv.1부터 다시 키워야 해. 신중하게 골라.'],d:['첫 담금질이니 이번만 특별히 원래 레벨로 돌려주지.','다음부턴 Lv.1부터 다시 두드려야 해. 잘 골라!'],b:['첫 연습이다. 이번만 특별히 원래 레벨로 돌려주겠다.','다음부터는 Lv.1부터 다시 키워야 한다. 신중히 골라라.']};
 async function reBack(m){const to=Math.max(m.rl||1,m.lv);delete m.rl;G.busy=1;while(m.lv<to)levelUp(m);m.hp=maxHp(m);G.save();await scene({img:form(m),rare:m.rare,t:`특별 선물! Lv.1 → Lv.${to}`,s:'첫 연습이라 이번만 원래 레벨로 돌려줘요',auto:false});sheet();G.busy=0;const e=elder();await chat((BACK[RC]||BACK.h).map(x=>[e.n,x]));G.save()}

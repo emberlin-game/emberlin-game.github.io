@@ -3,7 +3,7 @@ const LES={on:0,s:0};
 const lesSk=a=>{const S=SPEC[a.m.s].sk;return S[0].c<=S[1].c?0:1}; // 싼 기술로 배운다
 // 누를 것: next(다음 단추) / 0 공격 / sk 기술 / def 방어 / auto 자동
 const LESSON=[
-  {k:'next',t:()=>'<b>번갈아</b> 싸워요. <b>속도</b>가 빠르면 먼저!'},
+  {k:'next',t:()=>'<b>번갈아</b> 싸워요. <b>순발력</b>이 빠르면 먼저!'},
   {k:'next',h:'eg',t:()=>`이게 <b>엠버 게이지</b>예요. 차례마다 <b>${RULE.eg}칸</b>씩 차요.`},
   {k:'atk',t:()=>'<b>공격</b>을 눌러 보세요. 엠버는 <b>0</b>!'},
   {k:'sk',t:a=>{const s=SPEC[a.m.s].sk[lesSk(a)];return`엠버 <b>${a.eg}칸</b>! 숫자만큼 써서 <b>기술</b>을 써요.<br>${ecB(s.c)}<b>${s.n}</b>${eul(s.n).slice(s.n.length)} 눌러 보세요.`}},
