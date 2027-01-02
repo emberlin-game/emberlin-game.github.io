@@ -4,7 +4,7 @@ const SPEC={
   // sk: 고유 기술 2개 (c = 엠버 게이지 소모량. 효과가 클수록 많이 쓴다)
   // ss: 1레벨 SS급 초기치 [체력,공격,방어,속도] / gr: SS급 성장률 (총성장률 = 체력/4+공격+방어+속도)
   // 분배도 급을 나눈다: 앞마당은 주력 능력치에 55% 안팎만 몰리고, 다음 지역 60~65%, 귀한 엠버린 70%, 퓨전 75%로 갈수록 또렷해진다
-  rat:{n:'찌토리',en:'도토랫',el:'무',ss:[25,6,4,6],gr:[8.6,1.35,1.1,1.3],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 악 앞에서도 흔들리지 않는다.',
+  rat:{n:'찌토리',en:'도토랫',el:'무',ss:[25,6,4,6],gr:[8.6,1.35,1.1,1.3],note:'결정의 힘을 받지 않은 겁 많은 친구. 빛과 어둠 앞에서도 흔들리지 않는다.',
     sk:[{n:'갉아먹기',t:'gnaw',p:.8,c:1},{n:'재빨리 숨기',t:'hide',c:2}]},
   turtle:{n:'이끼거북',en:'고목귀',el:'숲',ss:[45,6,10,3],gr:[10.1923,1.5288,1.7,1.2231],note:'등껍질 틈의 결정이 자라면 숲의 수호신이 된다고 전해진다.',
     sk:[{n:'이끼 회복',t:'heal',p:.18,c:3},{n:'등껍질 박치기',t:'hit',p:1.3,c:2,fx:'leaf'}]},
@@ -159,6 +159,23 @@ const SPEC={
     sk:[{n:'불씨 부리',t:'hit',p:1.3,c:2,fx:'fire'},{n:'다섯 번 쪼기',t:'multi',p:.33,n1:5,c:4,fx:'fire'}]},
   owl:{n:'꾸벅이',en:'나이테부엉',el:'번개',rk:1,eg:3,ss:[41,10,7,7],gr:[10.4,2.05,1.45,1.55],fx:1,note:'거목의 나이테를 모두 세고 나서야 눈을 떴다. 마지막 고리는 삼백 년 전에 멈춰 있었다.',
     sk:[{n:'번개 깃',t:'hit',p:1.3,c:2,fx:'bolt'},{n:'나이테 멈춤',t:'halt',p:.9,q:.25,n1:2,c:3,fx:'bolt'}]},
+  // 시든 잎의 숲 (100~120)
+  lion:{n:'바스락',en:'단풍사자',el:'숲',ss:[42,8,7,6],gr:[10.4,1.9,1.4,1.3],fx:1,note:'떨어진 잎만 주워 갈기를 엮는다. 아직 매달린 잎은 절대 따지 않는다.',
+    sk:[{n:'앞발 치기',t:'hit',p:1.2,c:2,fx:'leaf'},{n:'낙엽 포효',t:'roarD',p:.5,q:.15,n1:2,c:4,fx:'leaf'}]},
+  crow:{n:'까막이',en:'밤깃까마귀',el:'어둠',ss:[36,10,6,8],gr:[9,2.0,1.25,1.65],fx:1,note:'반짝이는 것을 모은다. 가장 아끼는 것은 누군가 흘린 눈물 한 방울이다.',
+    sk:[{n:'밤깃 쪼기',t:'hit',p:1.2,c:2,fx:'dark'},{n:'반짝이 훔치기',t:'steal',p:1,q:2,c:3,fx:'dark'}]},
+  hern:{n:'갈대꽁',en:'안개왜가리',el:'물',ss:[43,8,6,6],gr:[10.8,1.75,1.35,1.4],fx:1,note:'검은 수액 위에 백 일을 서 있었더니, 선 자리부터 물이 맑아졌다.',
+    sk:[{n:'물살 부리',t:'hit',p:1.2,c:2,fx:'water'},{n:'안개 목욕',t:'bath',p:.06,c:4,fx:'water'}]},
+  badg:{n:'오솔이',en:'흑요오소리',el:'땅',ss:[45,6,11,3],gr:[11.2,1.4,2.15,.85],fx:1,note:'굴 하나를 파는 데 한 해가 걸린다. 비 오는 날이면 아무에게나 내어 준다.',
+    sk:[{n:'발톱 긁기',t:'hit',p:1.2,c:2,fx:'rock'},{n:'흑요 가죽',t:'tough',q:.05,n1:5,c:0,pas:1}]},
+  spid:{n:'눈망울',en:'달그물거미',el:'어둠',ss:[39,9,7,6],gr:[9.6,1.85,1.5,1.45],fx:1,note:'그물에 걸린 달빛을 먹고 산다. 나비가 걸리면 조용히 풀어 준다.',
+    sk:[{n:'실뭉치',t:'hit',p:1.2,c:2,fx:'dark'},{n:'달그물',t:'net',p:1,n1:2,c:4,fx:'dark'}]},
+  rpan:{n:'노을이',en:'황혼판다',el:'불',ss:[37,10,5,7],gr:[9.2,2.05,1.2,1.6],fx:1,note:'해가 지면 꼬리에 불을 붙여 길목에 앉는다. 늦게 돌아오는 이를 위해서다.',
+    sk:[{n:'불꼬리',t:'hit',p:1.3,c:2,fx:'fire'},{n:'노을 불씨',t:'burn',p:.9,q:.25,n1:3,c:3,fx:'fire'}]},
+  goat:{n:'뿔망이',en:'흑뢰산양',el:'번개',ss:[40,9,8,4],gr:[10,1.95,1.7,1.05],fx:1,note:'벼락이 치면 숨지 않고 뿔을 든다. 대신 맞아 주고 있다는 것은 아무도 모른다.',
+    sk:[{n:'뿔 박치기',t:'hit',p:1.2,c:2,fx:'bolt'},{n:'벼락 돌진',t:'ram',p:1.5,c:4,fx:'bolt'}]},
+  pant:{n:'그늘냥',en:'월식표범',el:'어둠',rk:1,eg:3,ss:[40,11,6,8],gr:[10,2.15,1.3,1.69],fx:1,note:'달이 사라지는 밤에만 발소리가 난다. 따라간 이들은 모두 집 앞에서 깨어났다고 한다.',
+    sk:[{n:'달 발톱',t:'hit',p:1.3,c:2,fx:'dark'},{n:'월식',t:'hunt',p:1.2,p2:1.8,h:.4,c:3,fx:'dark'}]},
   // 중급정령: 정령왕의 시험을 마치면 한 명이 따라온다. 진화가 없고(noev), Lv.40에 원기를 흡수해 포인트를 받는다
   saeum:{n:'새움',el:'숲',rk:1,eg:3,noev:1,ss:[45,7,8,4],gr:[11.6018,1.5265,1.85,1.323],note:'도토리 모자 밑에서 새싹이 자란다. 기분이 좋으면 잎이 한 장 더 돋는다.',
     sk:[{n:'새싹 주먹',t:'hit',p:1.4,c:2,fx:'leaf'},{n:'푸른 숨결',t:'healA',p:.15,c:5}]},
@@ -174,12 +191,12 @@ const SPEC={
 // 기술 설명은 실제 값에서 만든다. 짧은 것은 전투 단추, 긴 것은 카드 상세
 const pc=v=>+(v*100).toFixed(v<.2?1:0)+'%';
 // 진화하면 기술이 10% 세진다: 피해, 회복, 보호막, 다시 일어나는 체력만. 확률·턴·막기 비율과 엠버는 그대로
-const EVF={p:'hit multi poison gnaw all volley pierce over hunt rend tide storm splash leech roll kick dash shock crush hop stomp slide doze glide halt heal healA spa regen rewind ward wardA again'.split(' '),p2:['hunt','splash','dash','glide'],q:['roll','stomp','crack'],h:['ward'],up:['multi']},EVC={};
+const EVF={p:'hit multi poison gnaw all volley pierce over hunt rend tide storm splash leech roll kick dash shock crush hop stomp slide doze glide halt roarD steal bath net burn ram heal healA spa regen rewind ward wardA again'.split(' '),p2:['hunt','splash','dash','glide'],q:['roll','stomp','crack','burn'],h:['ward'],up:['multi']},EVC={};
 const evSk=s=>{const o={...s};for(const k in EVF)if(s[k]&&EVF[k].includes(s.t))o[k]=+(s[k]*RULE.evoSk).toFixed(4);if(s.t=='heal'&&s.mix)o.mix=s.mix.map(v=>v*RULE.evoSk);return o};
 const SKS=m=>{const S=SPEC[m.s];return!m.ev||m.s=='hero'||S.boss?S.sk:EVC[m.s]||(EVC[m.s]=S.sk.map(evSk))};
 const x2=v=>+v.toFixed(2);
 const skD=(s0,long)=>{const s={...s0};for(const k of['p','p2','up'])if(s[k]>=.3||k=='up'&&s[k])s[k]=s.t=='heal'||s.t=='again'?s[k]:x2(s[k]);return skD0(s,long)};
-const skD0=(s,long)=>({doze:long?`적 모두에게 ${s.p}배 피해 · ${s.n1}턴 명중 -${pc(s.q)}`:`모두 ${s.p}배 · 명중 -${pc(s.q)}`,glide:long?`뒷줄 적에게 ${s.p2}배, 앞줄 적에게 ${s.p}배 피해`:`뒷줄 ${s.p2}배 · 앞줄 ${s.p}배`,curl:long?`${s.n1}턴 동안 받는 피해 -${pc(s.q)}, 맞은 피해의 ${pc(s.p)}를 되돌려 줌`:`피해 -${pc(s.q)} · 반사 ${pc(s.p)}`,halt:long?`${s.p}배 피해 · 그 적의 차례를 맨 뒤로 미루고 ${s.n1}턴 순발력 -${pc(s.q)}`:`${s.p}배 · 맨 뒤로`,slide:long?`고른 적과 같은 줄에 선 적 모두에게 ${s.p}배 피해`:`같은 줄 모두 ${s.p}배`,hop:long?`${s.p}배 피해 · 맞히면 다음에 받는 공격 한 번을 반드시 피함`:`${s.p}배 · 다음 공격 피함`,spa:long?`우리 편 모두 ${s.n1}턴 동안 차례마다 최대 체력 ${pc(s.p)} 회복`:`모두 ${s.n1}턴 · ${pc(s.p)}씩 회복`,stomp:long?`${s.p}배 피해에 내 최대 체력의 ${pc(s.q)}만큼 힘을 더함`:`체력이 높을수록 세짐`,fur:long?`체력이 ${pc(s.h)} 넘게 남아 있으면 받는 피해 -${pc(s.q)}`:`체력 ${pc(s.h)} 위 피해 -${pc(s.q)}`,bless:long?`우리 편 모두 회피 +${pc(s.q)}, 감전 같은 나쁜 효과를 전투마다 한 번씩 막음`:`회피 +${pc(s.q)} · 나쁜 효과 막기`,dash:long?`${s.p}배 피해 · 아직 움직이지 않은 적이면 ${s.p2}배로 한 번 더`:`${s.p}배 · 먼저면 한 번 더`,amb:long?`${s.n1}턴 회피 +${pc(RULE.hideEv)}, 다음 공격 피해 +${pc(s.q)}`:`숨기 · 다음 공격 +${pc(s.q)}`,shock:long?`${s.p}배 피해 · ${pc(s.q)} 확률로 감전시켜 한 차례 쉬게 함 (우두머리 제외)`:`${s.p}배 · 감전 ${pc(s.q)}`,ink:long?`적 모두 ${s.n1}턴 동안 명중 -${pc(s.q)}`:`적 명중 -${pc(s.q)}`,crush:long?`${s.p}배 피해 · 적 방어의 ${pc(s.q)}를 무시`:`${s.p}배 · 방어 무시`,song:long?`내 차례가 올 때마다 다른 동료 모두 엠버 +${s.q}`:`동료 엠버 +${s.q}`,regen:long?`${s.n1}턴 동안 차례마다 최대 체력 ${pc(s.p)} 회복`:`${s.n1}턴 · ${pc(s.p)}씩 회복`,sure:long?'다음에 받는 공격 한 번을 반드시 피함':'다음 공격 피함',decoy:long?'가장 다친 동료 앞에 신기루를 세움. 다음 피해 한 번을 신기루가 대신 맞음':'피해 한 번 막기',leech:long?`${s.p}배 피해 · 준 피해의 ${pc(s.q)}만큼 회복${s.q2?` (내 체력이 절반 아래면 ${pc(s.q2)})`:''}`:`${s.p}배 · 흡수 ${pc(s.q)}`,kick:long?`체력이 가장 적게 남은 적을 찾아가 ${s.p}배 피해`:`약한 적 ${s.p}배`,roll:long?`${s.p}배 피해 · 쓸 때마다 ${s.q}배씩 세짐 (전투마다 최대 ${+(s.p+s.q*s.n1).toFixed(1)}배)`:`${s.p}배부터 점점↑`,rewind:long?`가장 많이 다친 동료의 체력을 한 턴 전으로 되돌림 (적어도 ${pc(s.p)} 회복)`:'한 턴 전 체력으로',again:long?`쓰러지면 전투마다 한 번, 체력 ${pc(s.p)}로 다시 일어남`:'한 번 다시 일어남',crack:long?`체력 70% 아래면 공격 +${pc(s.p)}, 50% 아래면 +${pc(s.p2)}. 30% 아래로 내려가면 한 번 병이 터져 적 모두에게 ${s.q}배 피해`:'다칠수록 강해짐',beacon:long?`우리 편 모두 ${s.n1}턴 동안 명중 +${pc(s.q)}, 숨거나 안개에 가린 적을 드러냄`:`모두 명중 +${pc(s.q)}`,tide:long?`${s.p}배 피해 · ${s.n1}턴 순발력 -${pc(s.q)}`:`${s.p}배 · 순발력 -${pc(s.q)}`,healA:long?`우리 편 모두 체력 ${pc(s.p)} 회복`:`모두 회복 ${pc(s.p)}`,wardA:long?`우리 편 모두 ${s.n1}턴 보호막 (내 체력의 ${pc(s.p)})`:`모두 ${s.n1}턴 보호막`,storm:long?`아무 적에게나 ${s.p}배로 ${s.n1}번`:`${s.p}배 × ${s.n1}번`,splash:long?`고른 적에게 ${s.p}배, 나머지 적에게 ${s.p2}배`:`${s.p}배 · 나머지 ${s.p2}배`,dull:long?`${s.n1}턴 동안 적 모두 공격 -${pc(s.q)}`:`적 공격 -${pc(s.q)}`,hunt:long?`공격력의 ${s.p}배 피해, 체력이 절반 아래인 적에게는 ${s.p2}배`:`${s.p}배 · 약한 적 ${s.p2}배`,rend:long?`${s.p}배 피해 · ${s.n1}턴 방어 -${pc(s.q)}`:`${s.p}배 · 방어 -${pc(s.q)}`,heat:long?`${s.n1}턴 동안 공격 +${pc(s.p)}, 대신 방어 -${pc(s.q)}`:`공격 +${pc(s.p)} 방어 -${pc(s.q)}`,over:long?`공격력의 ${s.p}배 피해, 대신 ${s.n1}턴 동안 내 방어 -${pc(s.q)}`:`${s.p}배 · 내 방어 -${pc(s.q)}`,cover:long?`${s.n1}턴 동안 한 명을 노린 공격을 모두 대신 맞고, 받는 피해 -${pc(s.q)}`:`${s.n1}턴 모두 대신 맞기`,
+const skD0=(s,long)=>({roarD:long?`적 모두에게 ${s.p}배 피해 · ${s.n1}턴 공격 -${pc(s.q)}`:`모두 ${s.p}배 · 공격 -${pc(s.q)}`,steal:long?`${s.p}배 피해 · 적의 엠버 ${s.q}칸을 빼앗음`:`${s.p}배 · 엠버 훔치기`,bath:long?`우리 편 모두 체력 ${pc(s.p)} 회복, 나쁜 효과를 하나씩 지움`:`모두 회복 ${pc(s.p)}`,tough:long?`맞을 때마다 방어 +${pc(s.q)}, 전투마다 최대 ${s.n1}번`:`맞을수록 단단`,net:long?`${s.p}배 피해 · 그 적은 ${s.n1}턴 동안 엠버가 차지 않음`:`${s.p}배 · 엠버 막기`,burn:long?`${s.p}배 피해 · ${s.n1}턴 동안 차례마다 ${x2(s.q||0)}배 화상`:`${s.p}배 · 화상 ${s.n1}턴`,ram:long?`${s.p}배 피해 · 보호막을 부수고 들어감`:`${s.p}배 · 보호막 부숨`,doze:long?`적 모두에게 ${s.p}배 피해 · ${s.n1}턴 명중 -${pc(s.q)}`:`모두 ${s.p}배 · 명중 -${pc(s.q)}`,glide:long?`뒷줄 적에게 ${s.p2}배, 앞줄 적에게 ${s.p}배 피해`:`뒷줄 ${s.p2}배 · 앞줄 ${s.p}배`,curl:long?`${s.n1}턴 동안 받는 피해 -${pc(s.q)}, 맞은 피해의 ${pc(s.p)}를 되돌려 줌`:`피해 -${pc(s.q)} · 반사 ${pc(s.p)}`,halt:long?`${s.p}배 피해 · 그 적의 차례를 맨 뒤로 미루고 ${s.n1}턴 순발력 -${pc(s.q)}`:`${s.p}배 · 맨 뒤로`,slide:long?`고른 적과 같은 줄에 선 적 모두에게 ${s.p}배 피해`:`같은 줄 모두 ${s.p}배`,hop:long?`${s.p}배 피해 · 맞히면 다음에 받는 공격 한 번을 반드시 피함`:`${s.p}배 · 다음 공격 피함`,spa:long?`우리 편 모두 ${s.n1}턴 동안 차례마다 최대 체력 ${pc(s.p)} 회복`:`모두 ${s.n1}턴 · ${pc(s.p)}씩 회복`,stomp:long?`${s.p}배 피해에 내 최대 체력의 ${pc(s.q)}만큼 힘을 더함`:`체력이 높을수록 세짐`,fur:long?`체력이 ${pc(s.h)} 넘게 남아 있으면 받는 피해 -${pc(s.q)}`:`체력 ${pc(s.h)} 위 피해 -${pc(s.q)}`,bless:long?`우리 편 모두 회피 +${pc(s.q)}, 감전 같은 나쁜 효과를 전투마다 한 번씩 막음`:`회피 +${pc(s.q)} · 나쁜 효과 막기`,dash:long?`${s.p}배 피해 · 아직 움직이지 않은 적이면 ${s.p2}배로 한 번 더`:`${s.p}배 · 먼저면 한 번 더`,amb:long?`${s.n1}턴 회피 +${pc(RULE.hideEv)}, 다음 공격 피해 +${pc(s.q)}`:`숨기 · 다음 공격 +${pc(s.q)}`,shock:long?`${s.p}배 피해 · ${pc(s.q)} 확률로 감전시켜 한 차례 쉬게 함 (우두머리 제외)`:`${s.p}배 · 감전 ${pc(s.q)}`,ink:long?`적 모두 ${s.n1}턴 동안 명중 -${pc(s.q)}`:`적 명중 -${pc(s.q)}`,crush:long?`${s.p}배 피해 · 적 방어의 ${pc(s.q)}를 무시`:`${s.p}배 · 방어 무시`,song:long?`내 차례가 올 때마다 다른 동료 모두 엠버 +${s.q}`:`동료 엠버 +${s.q}`,regen:long?`${s.n1}턴 동안 차례마다 최대 체력 ${pc(s.p)} 회복`:`${s.n1}턴 · ${pc(s.p)}씩 회복`,sure:long?'다음에 받는 공격 한 번을 반드시 피함':'다음 공격 피함',decoy:long?'가장 다친 동료 앞에 신기루를 세움. 다음 피해 한 번을 신기루가 대신 맞음':'피해 한 번 막기',leech:long?`${s.p}배 피해 · 준 피해의 ${pc(s.q)}만큼 회복${s.q2?` (내 체력이 절반 아래면 ${pc(s.q2)})`:''}`:`${s.p}배 · 흡수 ${pc(s.q)}`,kick:long?`체력이 가장 적게 남은 적을 찾아가 ${s.p}배 피해`:`약한 적 ${s.p}배`,roll:long?`${s.p}배 피해 · 쓸 때마다 ${s.q}배씩 세짐 (전투마다 최대 ${+(s.p+s.q*s.n1).toFixed(1)}배)`:`${s.p}배부터 점점↑`,rewind:long?`가장 많이 다친 동료의 체력을 한 턴 전으로 되돌림 (적어도 ${pc(s.p)} 회복)`:'한 턴 전 체력으로',again:long?`쓰러지면 전투마다 한 번, 체력 ${pc(s.p)}로 다시 일어남`:'한 번 다시 일어남',crack:long?`체력 70% 아래면 공격 +${pc(s.p)}, 50% 아래면 +${pc(s.p2)}. 30% 아래로 내려가면 한 번 병이 터져 적 모두에게 ${s.q}배 피해`:'다칠수록 강해짐',beacon:long?`우리 편 모두 ${s.n1}턴 동안 명중 +${pc(s.q)}, 숨거나 안개에 가린 적을 드러냄`:`모두 명중 +${pc(s.q)}`,tide:long?`${s.p}배 피해 · ${s.n1}턴 순발력 -${pc(s.q)}`:`${s.p}배 · 순발력 -${pc(s.q)}`,healA:long?`우리 편 모두 체력 ${pc(s.p)} 회복`:`모두 회복 ${pc(s.p)}`,wardA:long?`우리 편 모두 ${s.n1}턴 보호막 (내 체력의 ${pc(s.p)})`:`모두 ${s.n1}턴 보호막`,storm:long?`아무 적에게나 ${s.p}배로 ${s.n1}번`:`${s.p}배 × ${s.n1}번`,splash:long?`고른 적에게 ${s.p}배, 나머지 적에게 ${s.p2}배`:`${s.p}배 · 나머지 ${s.p2}배`,dull:long?`${s.n1}턴 동안 적 모두 공격 -${pc(s.q)}`:`적 공격 -${pc(s.q)}`,hunt:long?`공격력의 ${s.p}배 피해, 체력이 ${s.h?pc(s.h):'절반'} 아래인 적에게는 ${s.p2}배`:`${s.p}배 · 약한 적 ${s.p2}배`,rend:long?`${s.p}배 피해 · ${s.n1}턴 방어 -${pc(s.q)}`:`${s.p}배 · 방어 -${pc(s.q)}`,heat:long?`${s.n1}턴 동안 공격 +${pc(s.p)}, 대신 방어 -${pc(s.q)}`:`공격 +${pc(s.p)} 방어 -${pc(s.q)}`,over:long?`공격력의 ${s.p}배 피해, 대신 ${s.n1}턴 동안 내 방어 -${pc(s.q)}`:`${s.p}배 · 내 방어 -${pc(s.q)}`,cover:long?`${s.n1}턴 동안 한 명을 노린 공격을 모두 대신 맞고, 받는 피해 -${pc(s.q)}`:`${s.n1}턴 모두 대신 맞기`,
   multi:s.up?long?`한 적을 ${s.n1}번 물어 ${Array.from({length:s.n1},(_,i)=>+(s.p+s.up*i).toFixed(2)+'배').join(', ')} 피해`:`${s.n1}번 · 점점 세짐`:long?`한 적에게 ${s.p}배 피해를 ${s.n1}번`:`${s.p}배 ${s.n1}번`,hit:long?`공격력의 ${s.p}배 피해${s.gb?` · 이 기술로 쓰러뜨리면 그 적의 골드 +${pc(s.gb)}`:''}`:`${s.p}배 공격`,all:long?`적 모두에게 ${s.p}배 피해`:`모두 ${s.p}배`,
   gnaw:long?`${s.p}배 피해 · ${RULE.lowN}턴 방어 -${pc(RULE.lowD)}`:`${s.p}배 · 방어 -${pc(RULE.lowD)}`,poison:long?`${s.p}배 피해 · ${RULE.psnN}턴 독 (턴마다 체력 ${pc(RULE.psnD)}, 우두머리는 공격력의 ${RULE.psnB}배)`:`${s.p}배 · ${RULE.psnN}턴 독`,
   volley:long?`${s.p}배 화살을 2~3번. 처음은 고른 적, 다음부터는 아무 적에게나 (같은 적은 피해 ${pc(s.dr?.[1])} → ${pc(s.dr?.[2])})`:`${s.p}배 2~3번`,
@@ -448,13 +465,32 @@ Object.assign(J,{
   owl1:[[.55,.7,.28,0,0,-.01],[.6,.28,.28,-.7,.005,-.008],[.18,.06,.16,1.1,-.01,-.012],[.88,.06,.16,-1,.01,-.012],[.12,.7,.2,1.5,-.018,-.01],[.95,.62,.14,-.8,.014,-.008]],
   owl2:[[.55,.65,.26,0,0,-.008],[.65,.28,.2,-.7,.005,-.008],[.3,.08,.16,1.1,-.012,-.014],[.85,.1,.14,-1,.012,-.014],[.15,.6,.22,1.5,-.018,-.01],[.93,.6,.14,-.8,.014,-.008]]});
 Object.assign(SZ,{geck1:0.52,geck2:1.6,squi1:0.48,squi2:1.04,axo1:0.62,axo2:1.64,pang1:0.53,pang2:1.1,silk1:0.44,silk2:1.17,cbat1:0.41,cbat2:1.32,wood1:0.49,wood2:1.07,owl1:0.45,owl2:0.97});Object.assign(WW,{geck1:67,geck2:205,squi1:62,squi2:133,axo1:79,axo2:210,pang1:68,pang2:142,silk1:56,silk2:150,cbat1:53,cbat2:169,wood1:63,wood2:138,owl1:58,owl2:124});
-const LIGHT=['빛','악'];
-// 속성 배율: 무속성은 다섯 속성에 90%, 빛·악에 110%. 다섯 속성은 빛·악에 90%, 무속성에 110%. 빛↔악은 서로 125%. 다섯 속성은 불>숲>땅>번개>물>불 순서로 이긴다(125%/75%)
+// 시든 잎의 숲
+Object.assign(J,{
+  lion1:[[.5,.68,.28,0,0,-.012],[.63,.36,.26,-.7,.008,-.012],[.08,.38,.16,1.8,-.026,-.016],[.35,.1,.16,-1.2,-.006,-.01],[.88,.1,.14,-1,.006,-.01],[.5,.58,.18,.5,0,-.008]],
+  lion2:[[.45,.62,.26,0,0,-.01],[.78,.3,.2,-.7,.006,-.01],[.1,.35,.18,1.8,-.026,-.018],[.5,.3,.2,1,-.012,-.01],[.7,.06,.16,-1.1,.005,-.012],[.62,.55,.16,.4,-.004,-.008]],
+  crow1:[[.55,.7,.28,0,0,-.012],[.58,.3,.26,-.7,.007,-.01],[.62,.04,.16,-1.2,.006,-.014],[.15,.65,.2,1.4,-.018,-.01],[.06,.85,.14,1.7,-.016,-.006],[.95,.62,.14,-.8,.014,-.008]],
+  crow2:[[.65,.55,.24,0,0,-.01],[.75,.22,.18,-.7,.007,-.01],[.5,.08,.16,-1.2,-.012,-.014],[.4,.65,.2,1.3,-.012,-.008],[.08,.88,.18,1.8,-.022,-.008],[.95,.25,.12,-.6,.008,-.008]],
+  hern1:[[.5,.68,.26,0,0,-.012],[.58,.35,.24,-.7,.007,-.01],[.35,.08,.2,-1.2,-.014,-.016],[.15,.62,.18,1.4,-.016,-.01],[.93,.45,.14,-.6,.01,-.006],[.85,.6,.14,-.8,.012,-.008]],
+  hern2:[[.45,.52,.22,0,0,-.01],[.72,.15,.16,-.8,.01,-.01],[.5,.08,.16,-1.2,-.012,-.014],[.25,.55,.18,1.4,-.012,-.01],[.15,.48,.16,1.8,-.018,-.01],[.9,.55,.16,-1,.016,-.01]],
+  badg1:[[.55,.7,.3,0,0,-.01],[.62,.3,.28,-.7,.007,-.012],[.06,.75,.18,1.7,-.022,-.008],[.4,.06,.14,-1.2,-.006,-.01],[.9,.08,.13,-1,.006,-.01],[.9,.6,.14,-.5,.008,-.006]],
+  badg2:[[.45,.5,.28,0,0,-.01],[.83,.25,.2,-.7,.008,-.01],[.05,.72,.18,1.7,-.022,-.008],[.35,.28,.18,.7,-.003,-.01],[.68,.07,.13,-1.1,-.004,-.01],[.65,.55,.18,-.3,.004,-.008]],
+  spid1:[[.3,.4,.3,0,-.006,-.014],[.7,.45,.28,-.7,.006,-.012],[.12,.75,.16,1.5,-.01,.008],[.5,.85,.16,.4,0,.006],[.92,.78,.16,-.8,.01,.008],[.7,.12,.14,-1,.004,-.01]],
+  spid2:[[.28,.28,.28,0,-.006,-.014],[.68,.45,.22,-.7,.006,-.012],[.1,.78,.16,1.5,-.01,.008],[.42,.85,.16,.4,0,.006],[.92,.75,.16,-.8,.01,.008],[.5,.3,.14,1,-.004,-.01]],
+  rpan1:[[.6,.72,.28,0,0,-.012],[.68,.32,.26,-.7,.008,-.012],[.12,.4,.24,1.8,-.03,-.018],[.45,.08,.14,-1.2,-.006,-.01],[.9,.07,.13,-1,.006,-.01],[.9,.66,.14,-.5,.01,-.006]],
+  rpan2:[[.5,.55,.24,0,0,-.01],[.83,.3,.18,-.7,.007,-.01],[.16,.22,.24,1.8,-.03,-.02],[.1,.55,.18,1.4,-.018,-.008],[.68,.07,.12,-1.1,-.004,-.01],[.7,.5,.16,.3,.006,-.01]],
+  goat1:[[.45,.68,.28,0,0,-.012],[.7,.35,.26,-.7,.008,-.012],[.08,.52,.14,1.8,-.022,-.016],[.3,.3,.14,1.2,-.016,-.006],[.94,.28,.12,-1,.014,-.006],[.62,.06,.16,-1.1,.004,-.008]],
+  goat2:[[.4,.55,.28,0,0,-.01],[.8,.25,.18,-.7,.007,-.01],[.08,.43,.14,1.8,-.022,-.016],[.42,.14,.2,-.9,-.006,-.008],[.8,.08,.14,-1,.006,-.008],[.65,.5,.18,.4,.004,-.01]],
+  pant1:[[.45,.65,.28,0,0,-.012],[.72,.35,.26,-.7,.008,-.012],[.06,.15,.24,1.8,-.03,-.018],[.48,.08,.14,-1.2,-.006,-.01],[.92,.07,.13,-1,.006,-.01],[.65,.62,.16,-.3,.005,-.008]],
+  pant2:[[.45,.52,.26,0,0,-.01],[.86,.22,.18,-.7,.007,-.01],[.3,.1,.26,1.8,-.03,-.022],[.06,.45,.18,1.4,-.02,-.01],[.72,.06,.12,-1.1,-.004,-.01],[.7,.38,.18,.5,.005,-.01]]});
+Object.assign(SZ,{lion1:0.56,lion2:1.33,crow1:0.44,crow2:1.14,hern1:0.49,hern2:1.06,badg1:0.54,badg2:1.41,spid1:0.6,spid2:1.39,rpan1:0.5,rpan2:1.4,goat1:0.63,goat2:1.29,pant1:0.59,pant2:1.43});Object.assign(WW,{lion1:72,lion2:171,crow1:57,crow2:146,hern1:63,hern2:136,badg1:69,badg2:181,spid1:77,spid2:178,rpan1:64,rpan2:180,goat1:80,goat2:166,pant1:76,pant2:183});
+const LIGHT=['빛','어둠'];
+// 속성 배율: 무속성은 다섯 속성에 90%, 빛·어둠에 110%. 다섯 속성은 빛·어둠에 90%, 무속성에 110%. 빛↔어둠은 서로 125%. 다섯 속성은 불>숲>땅>번개>물>불 순서로 이긴다(125%/75%)
 const CYC=['불','숲','땅','번개','물'];
 function elem(a,b){if(a==b)return 1;const la=LIGHT.includes(a),lb=LIGHT.includes(b);if(la&&lb)return 1.25;if(a=='무')return lb?1.1:.9;if(b=='무')return la?1:1.1;if(lb)return .9;if(la)return 1;const i=CYC.indexOf(a),j=CYC.indexOf(b);return[1,1.25,1,1,.75][(j-i+5)%5]}
 // 두 속성: 모든 짝의 +와 -를 더한다 (50~150%)
 const els=s=>SPEC[s].el2?[SPEC[s].el,SPEC[s].el2]:[SPEC[s].el];
-// 캐릭터도 무속성 규칙을 그대로 받는다: 장비·환생으로 세질 것을 미리 누르고, 빛·악을 잡는 역할을 맡긴다
+// 캐릭터도 무속성 규칙을 그대로 받는다: 장비·환생으로 세질 것을 미리 누르고, 빛·어둠을 잡는 역할을 맡긴다
 function elemS(a,b){let v=1;for(const x of els(a))for(const y of els(b))v+=elem(x,y)-1;return clamp(v,.5,1.5)}
 // 캐릭터: 엠버린과 같은 방식으로 싸우지만 기술이 없고 봉인을 맡는다
 Object.defineProperty(SPEC,'hero',{value:{get n(){return G.d.hero?G.d.hero.name:'조련사'},el:'무',get sk(){return ['w','n','r'].map(gAt).filter(Boolean).map(gSk).filter(Boolean)},get eg(){return RULE.eg+gOn().reduce((a,x)=>a+(x.eg||0),0)}}});
@@ -481,7 +517,7 @@ Object.defineProperty(SPEC,'anvil',{value:{n:'망치 골렘 쿵쇠',sn:'쿵쇠',
 // 바람 정령 소소리: 엘프 1장의 우두머리
 Object.defineProperty(SPEC,'gale',{value:{n:'바람 정령 소소리',sn:'소소리',el:'숲',el2:'번개',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[210,32,24,15],sk:[{n:'번개 깃',t:'hit',p:1.45,c:3,fx:'bolt'},{n:'삼킨 바람',t:'all',p:.62,c:6,fx:'leaf'}],rage:'소소리의 목이 부풀어 오른다! 바람이 울부짖는다!',cap:'세찬 바람이 카드를 날려 버렸다!'}});
 // 큰뿔 마수 그믐: 수인 1장의 우두머리
-Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',el:'땅',el2:'악',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[210,32,24,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
+Object.defineProperty(SPEC,'grim',{value:{n:'큰뿔 마수 그믐',sn:'그믐',el:'땅',el2:'어둠',boss:1,eg:3,ss:[60,12,10,4],gr:[20,2.2,2,.9],st:[210,32,24,15],sk:[{n:'결정 돌진',t:'hit',p:1.45,c:3,fx:'dark'},{n:'검은 심장',t:'all',p:.62,c:6,fx:'dark'}],rage:'그믐의 심장이 빨라진다! 쿵, 쿵, 쿵!',cap:'검은빛이 카드를 밀어냈다!'}});
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const gauss=()=>{let s=0;for(let i=0;i<6;i++)s+=Math.random();return(s-3)*1.414};
 const roll=p=>{let r=Math.random();for(let i=p.length-1;i>=0;i--){if(r<p[i])return i;r-=p[i]}return 0};
@@ -668,22 +704,32 @@ const SPOT={
   gc1:{n:'버섯 고리',m:'ho',co:1,need:6,x:1450,y:2850,r:120,lv:[73,77],foes:3,one:1,cp:1,ps:['geck','squi']},
   gc2:{n:'호박돌 마당',m:'ho',co:1,need:6,x:1350,y:690,r:120,lv:[77,81],foes:3,one:1,cp:1,ps:['axo','pang']},
   gc3:{n:'고치 앞',m:'ho',co:1,need:6,x:2990,y:1370,r:115,lv:[81,85],foes:3,one:1,cp:1,ps:['silk','cbat']},
-  gc4:{n:'도토리 마당',m:'ho',co:1,need:6,x:2350,y:3310,r:125,lv:[85,89],foes:3,one:1,cp:1,ps:['wood'],rs:['owl',.1]}
+  gc4:{n:'도토리 마당',m:'ho',co:1,need:6,x:2350,y:3310,r:125,lv:[85,89],foes:3,one:1,cp:1,ps:['wood'],rs:['owl',.1]},
+  // 시든 잎의 숲: 속 빈 줄기에서 Lv.1을 하나 봉인하면 열린다
+  wi1:{n:'낙엽 언덕',m:'wi',co:1,need:6,x:740,y:2940,r:200,lv:[100,105],foes:6,pw:1.05,ps:['lion','crow']},
+  wi2:{n:'검은 수액 늪',m:'wi',co:1,need:6,x:820,y:960,r:190,lv:[105,110],foes:6,pw:1.05,ps:['hern','badg']},
+  wi3:{n:'가시덤불 미로',m:'wi',co:1,need:6,x:2880,y:700,r:190,lv:[110,115],foes:6,pw:1.05,ps:['spid','rpan']},
+  wi4:{n:'달그림자 공터',m:'wi',co:1,need:6,x:2560,y:2960,r:190,lv:[115,120],foes:6,pw:1.04,ps:['goat'],rs:['pant',.1]},
+  wimid:{n:'시든 잎의 숲',m:'wi',co:1,need:6,lv:[100,103],foes:2,ps:['lion','crow']},
+  kc1:{n:'말린 잎 아래',m:'wi',co:1,need:6,x:1280,y:3110,r:110,lv:[88,92],foes:3,one:1,cp:1,ps:['lion','crow']},
+  kc2:{n:'다리 건너편',m:'wi',co:1,need:6,x:1500,y:610,r:110,lv:[92,96],foes:3,one:1,cp:1,ps:['hern','badg']},
+  kc3:{n:'돌등 앞',m:'wi',co:1,need:6,x:3070,y:1350,r:115,lv:[96,100],foes:3,one:1,cp:1,ps:['spid','rpan']},
+  kc4:{n:'초승달 바위',m:'wi',co:1,need:6,x:3090,y:2450,r:105,lv:[100,104],foes:3,one:1,cp:1,ps:['goat'],rs:['pant',.1]}
 };
 // 포획 화면에서 고르는 엠버린: 저마다 제 Lv.1 자리(g)로 간다
-for(const g of['cp1','cp2','cp3','ec1','ec2','ec3','dc1','dc2','dc3','bc1','bc2','bc3','cc1','cc2','cc3','cc4','cc5','sc1','sc2','sc3','sc4','wc1','wc2','wc3','wc4','fc1','fc2','fc3','fc4','gc1','gc2','gc3','gc4']){const Z=SPOT[g];for(const s of[...Z.ps,...Z.rs?[Z.rs[0]]:[]])SPOT[s]={n:Z.n,m:Z.m,rc:Z.rc,co:Z.co,need:Z.need,g,hid:1,x:Z.x,y:Z.y,r:Z.r,s,lv:Z.lv,foes:Z.foes,one:1}}
+for(const g of['cp1','cp2','cp3','ec1','ec2','ec3','dc1','dc2','dc3','bc1','bc2','bc3','cc1','cc2','cc3','cc4','cc5','sc1','sc2','sc3','sc4','wc1','wc2','wc3','wc4','fc1','fc2','fc3','fc4','gc1','gc2','gc3','gc4','kc1','kc2','kc3','kc4']){const Z=SPOT[g];for(const s of[...Z.ps,...Z.rs?[Z.rs[0]]:[]])SPOT[s]={n:Z.n,m:Z.m,rc:Z.rc,co:Z.co,need:Z.need,g,hid:1,x:Z.x,y:Z.y,r:Z.r,s,lv:Z.lv,foes:Z.foes,one:1}}
 // 얻는 방법: zone(1레벨 출현지) / start(시작 엠버린) / quest(퀘스트, at이 있으면 바로 가기)
 //   퀘스트 예: {t:'quest',n:'퀘스트 이름',d:'설명',at:['field',960,600]}
 const GET={rat:[{t:'start'}],turtle:[{t:'zone',k:'turtle'}],snake:[{t:'zone',k:'snake'}],spike:[{t:'zone',k:'turtle'}],tail:[{t:'zone',k:'snake'}],golem:[{t:'zone',k:'turtle'}],coal:[{t:'zone',k:'snake'}],dew:[{t:'zone',k:'turtle'}],pine:[{t:'zone',k:'snake'}]};
 // 둘째 지역 엠버린은 종족마다 다르다. RC = 지금 캐릭터의 종족
 let RC='h';const HIPS={h:['mole','otter','cock','deer','bear','wolf'],e:['spore','bee','slime','lamp','drum','mist'],d:['root','mill','bell','frost','cog','quartz'],b:['hedge','toad','lynx','croc','rhino','saber']},hip=()=>HIPS[RC]||[],HPX={h:'h',e:'e',d:'d',b:'b'},hi0=()=>(HPX[RC]||'h')+'i1',hmid=()=>(HPX[RC]||'h')+'mid';for(const s of Object.values(HIPS).flat())GET[s]=[{t:'zone',k:s}];
-const COP=['crab','sandy','pelly','snaily','chesty','kelp','phoca','jar'];const DEP=['cactu','fenn','camel','mirage','fossil','talon','scarab','clock'];const SEP=['horse','clam','leafy','jelly','octo','mossy','lobst','whale'];const ICP=['peng','hare','jang','mart','monk','mamo','snow','aur'];const HOP=['geck','squi','axo','pang','silk','cbat','wood','owl'];for(const s of[...COP,...DEP,...SEP,...ICP,...HOP])GET[s]=[{t:'zone',k:s}]; // 해안과 사막의 엠버린
-const LANDN={s:'정령의 뜰',c:'호박빛 해안',ds:'뿌리 사막',dw:'가라앉은 숲',ic:'서리 등줄기',ho:'속 빈 줄기'},hoOn=()=>icOn()&&ICP.some(s=>gotI(s)),htOn=()=>!!G.d.ht0&&hoOn(),icOn=()=>dwOn()&&SEP.some(s=>gotI(s)),dsOn=()=>coastOn()&&c4()>=5,dwOn=()=>coastOn()&&c4()>=6;
+const COP=['crab','sandy','pelly','snaily','chesty','kelp','phoca','jar'];const DEP=['cactu','fenn','camel','mirage','fossil','talon','scarab','clock'];const SEP=['horse','clam','leafy','jelly','octo','mossy','lobst','whale'];const ICP=['peng','hare','jang','mart','monk','mamo','snow','aur'];const HOP=['geck','squi','axo','pang','silk','cbat','wood','owl'];const WIP=['lion','crow','hern','badg','spid','rpan','goat','pant'];for(const s of[...COP,...DEP,...SEP,...ICP,...HOP,...WIP])GET[s]=[{t:'zone',k:s}]; // 해안과 사막의 엠버린
+const LANDN={s:'정령의 뜰',c:'호박빛 해안',ds:'뿌리 사막',dw:'가라앉은 숲',ic:'서리 등줄기',ho:'속 빈 줄기',wi:'시든 잎의 숲'},wiOn=()=>hoOn()&&HOP.some(s=>gotI(s)),hoOn=()=>icOn()&&ICP.some(s=>gotI(s)),htOn=()=>!!G.d.ht0&&hoOn(),icOn=()=>dwOn()&&SEP.some(s=>gotI(s)),dsOn=()=>coastOn()&&c4()>=5,dwOn=()=>coastOn()&&c4()>=6;
 // 수중공기소라: 하나로 50판. cch 남은 판, cab 자동 구매(0이면 끔). 바닷속 경험치는 110%
 const CONCH={c:1000,n:50,xp:1.1},conchOk=()=>(G.d.cch||0)>0||(G.d.cab??1)&&G.d.gold>=CONCH.c;
 const breath=()=>{const D=G.d;if(!(D.cch>0)){if(!conchOk())return false;D.gold-=CONCH.c;D.cch=(D.cch||0)+CONCH.n;D.cbn=(D.cbn||0)+1}D.cch--;return true};
 // 해안은 3장을 마치면 열린다. c4: 1 해안에 옴, 2 난파선 이야기를 들음, 3 문지기에게 인정받음, 4 편지를 읽음(병 공터 열림), 5 4장 끝
-const COM=['c','ct','cs','cv','ds','dw','ic','ho','ht'],isCo=m=>COM.includes(m),coastOn=()=>(G.d.c3||0)>=3,c4=()=>G.d.c4||0,spotOk=k=>!SPOT[k].co||coastOn()&&c4()>=(SPOT[k].need||0)&&(SPOT[k].m!='ic'||icOn())&&(SPOT[k].m!='ho'||hoOn());
+const COM=['c','ct','cs','cv','ds','dw','ic','ho','ht','wi'],isCo=m=>COM.includes(m),coastOn=()=>(G.d.c3||0)>=3,c4=()=>G.d.c4||0,spotOk=k=>!SPOT[k].co||coastOn()&&c4()>=(SPOT[k].need||0)&&(SPOT[k].m!='ic'||icOn())&&(SPOT[k].m!='ho'||hoOn())&&(SPOT[k].m!='wi'||wiOn());
 const SPR=['saeum','dodam','chalna','modak','yeoul'];for(const s of SPR)GET[s]=[{t:'gift'}];
 // 종족마다 앞마당 엠버린이 다르다. [버티는 쪽(왼쪽 자리), 때리는 쪽(오른쪽 자리)].
 const PETS={h:['turtle','snake'],b:['spike','tail'],d:['golem','coal'],e:['dew','pine']},ZNAME={h:['이끼 연못','그을린 땅'],b:['파헤친 돌밭','불씨 땅'],d:['자석 구덩이','용암 틈'],e:['이슬 연못','솔잎 마당']};
@@ -692,17 +738,17 @@ const pT=()=>SPOT.turtle.s,pS=()=>SPOT.snake.s,spOf=k=>k=='turtle'?pT():k=='snak
 const FNAME={h:'산들바람 들판',d:'잿불 협곡',e:'속삭임 숲',b:'달그늘 골짜기'},fName=()=>SPOT.mid.n;
 function setRace(r){RL=RC=r||'h';SPOT.mid.n=FNAME[r]||FNAME.h;const P=PETS[r]||PETS.h,Z=ZNAME[r]||ZNAME.h;SPOT.turtle.s=P[0];SPOT.snake.s=SPOT.ash.s=P[1];SPOT.turtle.n=Z[0];SPOT.snake.n=Z[1];SPOT.grass.n={d:'푸른 버섯밭',e:'은빛 풀숲'}[r]||'높은 풀숲'}
 const homeOf=s=>['h','e','d','b'].find(r=>PETS[r].includes(s)||(HIPS[r]||[]).includes(s))||RC; // 어느 종족 땅에 사는지. 시작 엠버린은 내 종족 묶음에
-const bookR4=()=>[RC,...['h','e','d','b'].filter(r=>r!=RC)].map(r=>({r,L:[...r==RC?['rat']:[],...PETS[r],...HIPS[r]||[]]})).concat({r:'s',L:SPR},{r:'c',L:COP},{r:'ds',L:DEP},{r:'dw',L:SEP},{r:'ic',L:ICP},{r:'ho',L:HOP}); // 카드북: 네 종족을 모두, 내 종족부터
+const bookR4=()=>[RC,...['h','e','d','b'].filter(r=>r!=RC)].map(r=>({r,L:[...r==RC?['rat']:[],...PETS[r],...HIPS[r]||[]]})).concat({r:'s',L:SPR},{r:'c',L:COP},{r:'ds',L:DEP},{r:'dw',L:SEP},{r:'ic',L:ICP},{r:'ho',L:HOP},{r:'wi',L:WIP}); // 카드북: 네 종족을 모두, 내 종족부터
 // ── 땅: RL = 지금 서 있는 땅의 종족. 내 종족의 앞마당 자리는 원래 이름(turtle…), 다른 종족의 앞마당 자리는 e_turtle처럼 앞에 종족을 붙인다 ──
 let RL='h';for(const r of['h','e','d','b']){const P=PETS[r],Z=ZNAME[r],c=(k,o)=>SPOT[r+'_'+k]={...SPOT[k],rc:r,fk:1,...o};c('turtle',{s:P[0],n:Z[0]});c('snake',{s:P[1],n:Z[1]});c('rat',{});c('grass',{n:{d:'푸른 버섯밭',e:'은빛 풀숲'}[r]||'높은 풀숲'});c('ash',{s:P[1]});c('mid',{n:FNAME[r]})}
 const spOpen=()=>(G.d.c3||0)>=1,landOf=k=>SPOT[k].rc||RC,mapOf=k=>SPOT[k].m||'field',fk=k=>RL==RC?k:RL+'_'+k; // fk: 지금 땅의 앞마당 자리 이름
 const zoneOf=s=>{const r=(GET[s]||[]).find(r=>r.t=='zone');if(!r)return null;const h=homeOf(s);return h!=RC&&!SPOT[r.k].rc?h+'_'+r.k:r.k}; // Lv.1이 나오는 자리
 const spOn=()=>bookR4().flatMap(x=>x.L); // 카드북에 보이는 종류
 const jo=(w,a,b)=>w+(bat(w)?a:b); // 받침에 따라 은/는, 과/와
-const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='ho'?'homid':G.map=='ic'?'icmid':G.map=='dw'?'sbmid':G.map=='ds'?'samid':G.map=='c'?'cmid':G.map=='cs'?'cs0':G.map=='high'?HPX[RL]+'mid':fk(y>1330&&x>650?'rat':'mid')};
+const spotAt=(x,y)=>{for(const k in SPOT)if(SPOT[k].x&&!SPOT[k].hid&&smap(k)==G.map&&Math.hypot(SPOT[k].x-x,SPOT[k].y-y)<=SPOT[k].r)return k;return G.map=='wi'?'wimid':G.map=='ho'?'homid':G.map=='ic'?'icmid':G.map=='dw'?'sbmid':G.map=='ds'?'samid':G.map=='c'?'cmid':G.map=='cs'?'cs0':G.map=='high'?HPX[RL]+'mid':fk(y>1330&&x>650?'rat':'mid')};
 const avLv=k=>{const[a,b]=SPOT[k].lv;return Math.round((a+b)/2)},teamAv=()=>{const L=G.party();return L.length?Math.round(L.reduce((a,m)=>a+m.lv,0)/L.length):1};
 // 권장 레벨: 장비 없는 평범한 팀(캐릭터 + C~A급 엠버린 둘)이 이어서 사냥해도 90% 넘게 이기는 가장 낮은 팀 평균 레벨. 자리마다 수백 판씩 싸워서 잰 값 (여러 팀 가운데 약한 쪽). 사냥터 레벨이나 전투 규칙을 바꾸면 다시 잰다
-const REC={c:{ho1:87,ho2:91,ho3:95,ho4:98,gc1:66,gc2:70,gc3:74,gc4:78,ic1:72,ic2:76,ic3:80,ic4:84,fc1:53,fc2:57,fc3:61,fc4:65,sb1:57,sb2:61,sb3:65,sb4:69,wc1:37,wc2:41,wc3:46,wc4:50,sa1:57,sa2:61,sa3:65,sa4:69,sc1:37,sc2:41,sc3:46,sc4:50,co1:40,co2:46,co3:49,co4:55,cc1:23,cc2:27,cc3:27,cc4:36,cc5:25},h:{rat:1,turtle:1,snake:2,grass:4,ash:9,hi1:10,cp1:5,hi2:21,cp2:10,hi3:27,cp3:14},e:{rat:1,turtle:1,snake:2,grass:4,ash:9,ei1:12,ec1:6,ei2:19,ec2:10,ei3:28,ec3:17},d:{rat:1,turtle:1,snake:2,grass:5,ash:10,di1:11,dc1:6,di2:20,dc2:10,di3:29,dc3:17},b:{rat:1,turtle:1,snake:2,grass:4,ash:9,bi1:11,bc1:5,bi2:20,bc2:11,bi3:23,bc3:14}};
+const REC={c:{wi1:103,wi2:108,wi3:113,wi4:118,kc1:81,kc2:85,kc3:89,kc4:93,ho1:87,ho2:91,ho3:95,ho4:98,gc1:66,gc2:70,gc3:74,gc4:78,ic1:72,ic2:76,ic3:80,ic4:84,fc1:53,fc2:57,fc3:61,fc4:65,sb1:57,sb2:61,sb3:65,sb4:69,wc1:37,wc2:41,wc3:46,wc4:50,sa1:57,sa2:61,sa3:65,sa4:69,sc1:37,sc2:41,sc3:46,sc4:50,co1:40,co2:46,co3:49,co4:55,cc1:23,cc2:27,cc3:27,cc4:36,cc5:25},h:{rat:1,turtle:1,snake:2,grass:4,ash:9,hi1:10,cp1:5,hi2:21,cp2:10,hi3:27,cp3:14},e:{rat:1,turtle:1,snake:2,grass:4,ash:9,ei1:12,ec1:6,ei2:19,ec2:10,ei3:28,ec3:17},d:{rat:1,turtle:1,snake:2,grass:5,ash:10,di1:11,dc1:6,di2:20,dc2:10,di3:29,dc3:17},b:{rat:1,turtle:1,snake:2,grass:4,ash:9,bi1:11,bc1:5,bi2:20,bc2:11,bi3:23,bc3:14}};
 const recOf=k=>{const S=SPOT[k];if(S.co)return REC.c[S.g||k];return REC[landOf(k)][S.g||(S.fk?k.slice(2):k)]},recGap=k=>G.party().length<RULE.team?0:recOf(k)-teamAv(); // 팀을 다 짜기 전에는 한 마리씩만 나오니 겁주지 않는다
 const recT=k=>{const d=recGap(k);return`<span class="rec ${d>3?'r2':d>0?'r1':'r0'}">권장 Lv.${recOf(k)}${d>3?'<br>아직 벅차요!':''}</span>`};
 const tooHard=k=>recGap(k)>3;

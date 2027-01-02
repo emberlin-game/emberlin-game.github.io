@@ -1,5 +1,5 @@
 // ── 카드 연출: 꺼내기(summon), 던져서 봉인하기(card), 성공(sealed), 실패(shard) ──
-const FXC={무:['#ffd27a','#fff3cf'],불:['#ff7a3c','#ffe08a'],숲:['#8fd44a','#efffb8'],땅:['#d99a52','#ffe6b8'],번개:['#ffe14a','#fffde0'],물:['#5cc4f2','#e0f8ff'],빛:['#fff0a0','#ffffff'],악:['#a767e0','#f0d0ff']};
+const FXC={무:['#ffd27a','#fff3cf'],불:['#ff7a3c','#ffe08a'],숲:['#8fd44a','#efffb8'],땅:['#d99a52','#ffe6b8'],번개:['#ffe14a','#fffde0'],물:['#5cc4f2','#e0f8ff'],빛:['#fff0a0','#ffffff'],어둠:['#a767e0','#f0d0ff']};
 const CKC={1:['#f3e7c6','#c98f1d','#ffe58a'],2:['#e9f0f6','#7f93a6','#d8ecff'],3:['#ffe28a','#b87800','#ffd23c']}; // 카드 바탕, 테두리, 빛
 const TAU=Math.PI*2,ez=x=>1-(1-x)**3,seg01=(q,a,b)=>clamp((q-a)/(b-a),0,1);
 function glow(f,x,y,r,c,a){if(r<=0||a<=0)return;const g=f.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,c+'00');f.globalAlpha=a;f.fillStyle=g;f.beginPath();f.arc(x,y,r,0,TAU);f.fill()}
