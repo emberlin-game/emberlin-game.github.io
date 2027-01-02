@@ -489,7 +489,7 @@ const reborn=(m,o)=>{Object.assign(m,{lv:1,cl:1,xp:0,ev:0,i0:[...o.i0],g:[...o.g
   reSee=m=>{const h=m.rh&&m.rh[m.rh.length-1],o=growth(m);if(h)h.o={lv:m.lv,st:[...m.st],...o?{h:o.h,g:o.g,a:[...o.a],sure:o.sure}:{}}};
 const xpNeed=l=>{const S=RULE.slow,[a,b,c]=S.n;if(l<S.lv)return Math.round(12*Math.pow(l,1.5));return Math.round((l<S.to?a+(b-a)*(l-S.lv)/(S.to-S.lv):b+(c-b)*(l-S.to)/(RULE.maxLv-S.to))*S.foe*RULE.heroXp*(8+4*l))};
 // 인연 포인트: 잡은 뒤 함께 올린 레벨만큼. 3레벨 이하로 키운 녀석은 0, 급수가 확정되면(knowLv) 성장 급수도 반영
-function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(L<4)return 0;const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
+function bondOf(m){const L=m.lv-m.cl-(m.fd||0); /* 먹이로 올린 레벨은 빼고 */if(!(L>=4))return 1; /* 갓 잡은 것도 1. 놓아주면 골드는 없고 인연만 받는다 */ const g=growth(m),k=!isWild(m)&&g&&m.lv>=RULE.knowLv?[1,1.1,1.25,1.5,2,3][g.g]:1;return Math.round((L*.8+L*L*.055)*k*(m.rare?1.5:1)+(m.ev?30:0))}
 // 레벨 차이 패널티. 낮은 몬스터는 캐릭터와 그 엠버린 가운데 높은 쪽, 높은 몬스터는 캐릭터를 기준으로 본다(새로 키우는 Lv.1은 손해가 없다)
 const ramp=(T,d)=>{if(d<=T[0][0])return 1;for(let i=1;i<T.length;i++)if(d<=T[i][0]){const[a,p]=T[i-1],[b,q]=T[i];return p+(q-p)*(d-a)/(b-a)}return T[T.length-1][1]};
 const xpPen=(f,m)=>{const h=heroM().lv,d=Math.max(h,m?m.lv:0)-f;return d>0?ramp(RULE.xpLow,d):ramp(RULE.xpHigh,f-h)};
