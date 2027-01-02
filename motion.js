@@ -67,6 +67,8 @@ const RIG={
   lynx2:{n:[.72,.44],d:[.7,-.7],r:[0,.2],xl:.48,paw:[.86,.86,.11],px:.28},
   croc1:{n:[.66,.42],d:[.98,-.15],r:[0,.2],paw:[.64,.86,.12],px:.33},
   croc2:{n:[.7,.3],d:[.8,-.6],r:[0,.2],xl:.5,paw:[.68,.58,.13],px:.4},
+  ox1:{n:[.66,.42],d:[.97,-.2],r:[.02,.18],paw:[.54,.9,.12],px:.18},dugong1:{n:[.68,.5],d:[.6,-.8],r:[0,.22],paw:[.8,.74,.14],px:.35},haetae1:{n:[.6,.5],d:[.8,-.6],r:[.02,.2],paw:[.64,.9,.13],px:.2},
+  tboar1:{n:[.62,.55],d:[.95,-.2],r:[.05,.19],paw:[.55,.9,.13],px:.14},sapsal1:{n:[.62,.5],d:[.7,-.7],r:[.02,.2],paw:[.66,.9,.13],px:.2},dawn1:{n:[.74,.48],d:[.3,-.95],r:[0,.15],paw:[.73,.92,.1],px:.28},
   rhino1:{n:[.66,.45],d:[.97,-.2],r:[.02,.18],paw:[.54,.88,.12],px:.18},
   rhino2:{n:[.66,.48],d:[.97,-.2],r:[.02,.18],paw:[.54,.88,.12],px:.18},
   saber1:{n:[.72,.45],d:[.6,-.8],r:[0,.2],xl:.46,paw:[.82,.88,.12],px:.27},
@@ -296,6 +298,7 @@ MO.peng={...MO.boar,cast:MO.dew.cast};MO.hare=MO.mart=MO.aur={...MO.coal,cast:MO
 // 가라앉은 숲
 MO.horse={...MO.boar,cast:MO.dew.cast};MO.clam=MO.octo=MO.mossy={...MO.golem,cast:MO.dew.cast};MO.leafy={...MO.coal,cast:MO.dew.cast};MO.jelly={...MO.mist,atk:MO.coal.atk};MO.lobst=MO.boar;MO.whale={...MO.mist,atk:MO.boar.atk};
 MO.tail={atk:MO.rat.atk,hurt:MO.rat.hurt,die:MO.boar.die};MO.spike=MO.grim=MO.boar;
+MO.ox=MO.dugong=MO.tboar={...MO.boar,cast:MO.dew.cast};MO.haetae=MO.sapsal={...MO.wolf,slam:MO.boar.slam,cast:MO.dew.cast};MO.dawn={...MO.deer,cast:MO.dew.cast,slam:MO.boar.slam};
 const MOD={atk:710,gnaw:710,bolt:710,bash:710,slam:900,hurt:420,die:950,roar:900,cast:750,dodge:420,hide:620,guard:520,cheer:600,throw:700};
 const moOf=(s,k)=>(MO[s]&&MO[s][k])||MO.all[k]||(MO[s]&&MO[s].atk)||MO.all.cast;
 // a: 크기(1이 기본). 빠른 배속에서는 같은 비율로 빨라진다
