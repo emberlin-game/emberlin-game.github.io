@@ -1,0 +1,28 @@
+// ── 기록 옮기기 ── 저장은 브라우저마다 따로라서, 캐릭터와 카드북을 글자 코드로 내보내 다른 창에 붙여넣는다
+const MV={
+  b64:u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  u8:t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),
+  pipe:async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer()),
+  async out(){const L=[];for(const n of SLOTS){const s=pkRead(n);if(!s)continue;if(!s.uid){s.uid=Math.random().toString(36).slice(2,12);if(!G.pk&&n==SLOT)G.d.uid=s.uid;localStorage.setItem(keyOf(n),JSON.stringify(s))}L.push(s)}
+    const u=new TextEncoder().encode(JSON.stringify({v:SAVEV,at:Date.now(),L,bk:readBk()}));try{return'EMB1.'+MV.b64(await MV.pipe(u,new CompressionStream('deflate-raw')))+'.'}catch(e){return'EMB0.'+MV.b64(u)+'.'}},
+  // 남이 준 코드일 수 있으니 글자는 모두 씻고, 모르는 엠버린이나 깨진 숫자가 있으면 받지 않는다
+  wash:x=>typeof x=='string'?x.replace(/[<>&"'`\\]/g,''):Array.isArray(x)?x.map(MV.wash):x&&typeof x=='object'?Object.fromEntries(Object.entries(x).filter(([k])=>!/^__proto__$|^constructor$|[<>&"'`]/.test(k)).map(([k,v])=>[k,MV.wash(v)])):x,
+  ok:s=>s&&s.v===SAVEV&&s.hero&&RACE[s.hero.r]&&typeof s.hero.name=='string'&&Array.isArray(s.mons)&&s.mons.length&&s.mons.length<2000&&[...s.mons,...(s.wh||[])].every(m=>SPEC[m.s]&&m.lv>=1&&m.lv<=RULE.maxLv&&[m.st,m.g].every(a=>Array.isArray(a)&&a.length==4&&a.every(Number.isFinite))),
+  async read(t){t=String(t).replace(/\s+/g,'');const m=/EMB([01])\.([\w-]+)(\.?)/.exec(t);if(!m)throw'코드가 아니에요. EMB로 시작하는 글자를 모두 복사해 주세요';if(!m[3])throw'코드가 중간에 잘렸어요. 끝까지 다시 복사해 주세요';
+    let d;try{let u=MV.u8(m[2]);if(m[1]=='1')u=await MV.pipe(u,new DecompressionStream('deflate-raw'));d=MV.wash(JSON.parse(new TextDecoder().decode(u)))}catch(e){throw'코드를 읽지 못했어요. 처음부터 끝까지 다시 복사해 주세요'}
+    if(d.v!==SAVEV||!Array.isArray(d.L)||!d.L.length||d.L.length>SLOTS.length||!d.L.every(MV.ok))throw'이 게임에서 쓸 수 없는 코드예요';return d},
+  // 같은 캐릭터가 이미 있으면 그 칸을 새 것으로 바꾸고, 아니면 빈 칸에 넣는다
+  plan(d){const now=SLOTS.map(n=>({n,s:pkRead(n)})),used=new Set,P=[];for(const s of d.L){const o=now.find(x=>x.s&&s.uid&&x.s.uid==s.uid&&!used.has(x.n));if(o){used.add(o.n);P.push({s,n:o.n,old:o.s})}else P.push({s})}for(const p of P)if(!p.n){const o=now.find(x=>!x.s&&!used.has(x.n));if(!o)throw'빈 캐릭터 칸이 모자라요 (필요 '+P.filter(q=>!q.old).length+'칸)';used.add(o.n);p.n=o.n}return P},
+  put(d,P){for(const p of P){const k=keyOf(p.n),b=localStorage.getItem(k);if(b)try{localStorage.setItem(k+'-mv',b)}catch(e){}p.s.offMs=0;delete p.s.offP;p.s.t=Date.now();localStorage.setItem(k,JSON.stringify(p.s))}
+    const B=readBk();localStorage.setItem(SBK,JSON.stringify({book:mergeBk(B.book||{},(d.bk||{}).book||{}),bkR:mergeR(B.bkR||{},(d.bk||{}).bkR||{})}));localStorage.setItem(SLK,P[0].n)},
+  hl:s=>`<b>${MV.wash(s.hero.name)}</b> ${RACE[s.hero.r].n} Lv.${s.hs?s.hs.lv:1} · 엠버린 ${s.mons.length+(s.wh||[]).length}마리`,
+  box(t,h){const e=$('mvp');e.innerHTML=`<div class="mvb" role="dialog" aria-modal="true"><div class="mvh"><h2>${t}</h2><button data-x>닫기</button></div>${h}</div>`;e.classList.remove('hide');e.querySelector('[data-x]').onclick=MV.close;return e},
+  close(){const e=$('mvp');e.classList.add('hide');e.innerHTML=''},
+  async send(){if(!G.pk){if(G.busy||B.on||G.chat)return toast('지금은 안 돼요. 잠시 뒤에 눌러 주세요');G.save()}const L=SLOTS.map(pkRead).filter(Boolean);if(!L.length)return;const c=await MV.out();
+    const e=MV.box('기록 내보내기',`<ol><li>아래 <b>코드 복사</b>를 눌러요</li><li>옮길 창에서 엠버린을 열어요</li><li><b>기록 가져오기</b>에 붙여넣어요</li></ol><div class="mvl">${L.map(s=>`<p>${MV.hl(s)}</p>`).join('')}</div><textarea readonly rows="4" aria-label="기록 코드"></textarea><button class="go" data-c>코드 복사</button><p class="mvn" role="status"></p>`),a=e.querySelector('textarea'),n=e.querySelector('.mvn');a.value=c;
+    e.querySelector('[data-c]').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(x){a.focus();a.select();a.setSelectionRange(0,c.length);try{ok=document.execCommand('copy')}catch(y){}}n.textContent=ok?'복사했어요! 옮길 창에 붙여넣어 주세요':'위 글자를 길게 눌러 모두 복사해 주세요'}},
+  take(){if(!G.pk&&(G.busy||B.on||G.chat))return toast('지금은 안 돼요. 잠시 뒤에 눌러 주세요');const e=MV.box('기록 가져오기','<p>키우던 창의 <b>설정 → 기록 내보내기</b>에서 복사한 코드를 붙여넣으세요.</p><textarea rows="5" placeholder="EMB1. 으로 시작하는 코드" aria-label="기록 코드" autocomplete="off" spellcheck="false"></textarea><div class="mvr"><button data-p>붙여넣기</button><button class="go" data-o>확인</button></div><p class="mvn" role="status"></p><div class="mvc"></div>'),a=e.querySelector('textarea'),n=e.querySelector('.mvn'),c=e.querySelector('.mvc');
+    const see=async()=>{c.innerHTML='';n.textContent='';try{const d=await MV.read(a.value),P=MV.plan(d);c.innerHTML=`<div class="mvl">${P.map(p=>`<p>${MV.hl(p.s)}${p.old?`<small>이미 있는 같은 캐릭터(Lv.${p.old.hs?p.old.hs.lv:1})를 이걸로 바꿔요</small>`:`<small>${p.n}번 빈 칸에 들어가요</small>`}</p>`).join('')}</div><button class="go" data-y>이대로 가져오기</button>`;c.querySelector('[data-y]').onclick=()=>MV.done(d)}catch(x){n.textContent=typeof x=='string'?x:'가져오지 못했어요'}};
+    a.oninput=()=>{c.innerHTML='';n.textContent=''};e.querySelector('[data-o]').onclick=see;e.querySelector('[data-p]').onclick=async()=>{try{a.value=await navigator.clipboard.readText();see()}catch(x){a.focus();n.textContent='칸을 길게 눌러 붙여넣어 주세요'}}},
+  done(d){const n=$('mvp').querySelector('.mvn');try{if(!G.pk){G.d.offMs=0;G.save();G.pk=1}MV.put(d,MV.plan(d))}catch(x){n.textContent=typeof x=='string'?x:'저장공간이 모자라 가져오지 못했어요';if(typeof x!='string')return;return}MV.close();sheet();pickScreen();const q=$('pick').querySelector('.pkn');if(q)q.textContent='기록을 가져왔어요! 캐릭터를 골라 주세요'}};
+Object.assign(A,{mvOut:()=>MV.send(),mvIn:()=>MV.take()});
